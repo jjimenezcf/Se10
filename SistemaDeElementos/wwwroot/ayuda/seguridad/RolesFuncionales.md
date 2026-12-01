@@ -146,3 +146,10 @@ Los antiguos `AFB: Callejero`, `AFB: Terceros básicos`, `AFB: Sistema documenta
 | `AFB: Sistema documental` | `AFB: Sistema Documental`, `AFB: Sistema Documental.Configuración` y `Archivador: Básico` (el mismo rol renombrado, sólo con sus permisos de datos) |
 
 Los demás roles `AFB: ...` que haya en una BD (creados a mano para una instalación) no se tocan.
+
+## Características
+
+Al definir los roles AFB se crean también los permisos de las **características** (`CARACTERISTICA: <característica>`, por ejemplo
+`CARACTERISTICA: Almacenero`), uno por cada valor de `enumCaracteristica`. No se meten en ningún rol AFB: se añaden al rol de la función
+que las necesita (p.ej. el del almacenero) o como permiso directo de su puesto. Ver *2.6 Características* en
+[ModeloDeSeguridad.md](ModeloDeSeguridad.md).

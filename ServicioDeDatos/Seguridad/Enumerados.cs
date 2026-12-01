@@ -18,11 +18,27 @@ namespace ServicioDeDatos.Seguridad
         Certificado,
         Buzon,
         Exportacion,
-        Plantilla
+        Plantilla,
+        // capacidad funcional de un usuario, independiente de un negocio (p.ej. "CARACTERISTICA: Almacenero", ver enumCaracteristica)
+        Caracteristica
+    }
+
+    // Características: permisos funcionales de la clase Caracteristica (tipo Acceso) que marcan lo que puede hacer un usuario por su función,
+    // sea cual sea el negocio. Su permiso se llama "CARACTERISTICA: <descripción>" y se asigna como cualquier otro: a roles (y éstos a
+    // puestos) o como permiso directo de un puesto (ver ExtensorDeCaracteristicas.TieneLaCaracteristica)
+    public enum enumCaracteristica
+    {
+        // sirve las salidas de obra (total o parcialmente), añade líneas una vez solicitadas y devuelve sobrantes al almacén
+        [System.ComponentModel.Description("Almacenero")]
+        Almacenero
     }
 
     public static class ClaseDePermiso
     {
+        public static string NombreDelPermiso(this enumCaracteristica caracteristica)
+            => $"{ToString(enumClaseDePermiso.Caracteristica).ToUpper()}: {caracteristica.Descripcion()}";
+
+
         public static string ToString(enumClaseDePermiso claseDePermiso)
         {
             return claseDePermiso.Descripcion();

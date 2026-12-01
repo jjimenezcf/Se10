@@ -1,4 +1,5 @@
 ﻿using System;
+using GestorDeElementos.Extensores;
 using System.Collections.Generic;
 using System.Linq;
 using AutoMapper;
@@ -77,6 +78,13 @@ namespace GestoresDeNegocio.Seguridad
             }
 
             return consulta;
+        }
+
+        // las características del usuario se cachean (ver ExtensorDeCaracteristicas): se vacían al cambiar esta relación
+        protected override void EliminarCaches(RolesDeUnPuestoDtm registro, ParametrosDeNegocio parametros)
+        {
+            base.EliminarCaches(registro, parametros);
+            ExtensorDeCaracteristicas.EliminarCacheDeCaracteristicas();
         }
 
         protected override void DespuesDePersistir(RolesDeUnPuestoDtm rolDeUnPt, ParametrosDeNegocio parametros)

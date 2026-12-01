@@ -64,6 +64,13 @@ namespace GestoresDeNegocio.Seguridad
             if (parametros.Insertando)  registro.ValidarQueSePuedeIncluirAlUsuarioEnPuesto(Contexto);
         }
 
+        // las características del usuario se cachean (ver ExtensorDeCaracteristicas): se vacían al cambiar esta relación
+        protected override void EliminarCaches(PuestosDeUnUsuarioDtm registro, ParametrosDeNegocio parametros)
+        {
+            base.EliminarCaches(registro, parametros);
+            ExtensorDeCaracteristicas.EliminarCacheDeCaracteristicas();
+        }
+
         protected override void DespuesDePersistir(PuestosDeUnUsuarioDtm registro, ParametrosDeNegocio parametros)
         {
             base.DespuesDePersistir(registro, parametros);
