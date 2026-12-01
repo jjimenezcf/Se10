@@ -24,12 +24,25 @@ namespace MVCSistemaDeElementos.Descriptores
             Mnt.IncluirMfDeRelacion("<hr>");
             IncluirOpcionDeRelacion(eventosDeMf.Alm_IrAInventario, "Inventario");
             IncluirOpcionDeRelacion(eventosDeMf.Alm_IrAMovimientos, "Movimientos");
+
+            // las mismas en el menú de la edición, separadas de las comunes (tras "Permiso del elemento", si se muestra); las procesa
+            // CrudEdicionAlmacen.DespuesDeProcesarOpcionMf
+            Editor.IncluirMfSeparador();
+            IncluirOpcionDeEdicion(eventosDeMf.Alm_IrACompras, "Compras");
+            IncluirOpcionDeEdicion(eventosDeMf.Alm_IrAVentas, "Ventas");
+            IncluirOpcionDeEdicion(eventosDeMf.Alm_IrARecuentos, "Recuentos");
+            Editor.IncluirMfSeparador();
+            IncluirOpcionDeEdicion(eventosDeMf.Alm_IrAInventario, "Inventario");
+            IncluirOpcionDeEdicion(eventosDeMf.Alm_IrAMovimientos, "Movimientos");
         }
 
         private void IncluirOpcionDeRelacion(string accion, string texto)
         {
             Mnt.IncluirMfDeRelacion($"<li id='{menuDeRelaciones}.{accion}' accion-menu='{accion}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>{texto}</li>");
         }
+
+        private void IncluirOpcionDeEdicion(string accion, string texto)
+            => Editor.IncluirMfIndividual(texto, accion, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor);
 
         public override string RenderControl()
         {
