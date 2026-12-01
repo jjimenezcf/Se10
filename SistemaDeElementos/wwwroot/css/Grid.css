@@ -313,6 +313,20 @@
         content: url("/images/menu/bars-solid.svg");
     }
 
+/* la columna de selección es estrecha (24px, ver atGrid.tamanoFijoChkSel): con el relleno de 10px de .div-th / .div-td la celda crecía
+   y dejaba mucho hueco a la derecha del icono; se deja un margen de 3px a cada lado */
+.div-th[propiedad="chksel"],
+.div-td[propiedad="chksel"] {
+    padding-left: 3px;
+    padding-right: 3px;
+}
+
+    /* en los mantenimientos abre el panel de columnas visibles (ver Grid.cs y CrudMnt.AbrirPanelDeColumnas) */
+    .div-de-columna > .img-menu-chksel.img-panel-de-columnas {
+        content: url("/images/menu/ColumnasVisibles.svg");
+        cursor: pointer;
+    }
+
 
 
 .div-de-columna-resaltado {

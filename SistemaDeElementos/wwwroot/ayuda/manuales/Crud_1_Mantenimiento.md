@@ -27,7 +27,7 @@ plantilla guardada. Sólo está en las vistas de un negocio.
 
 ### ¿Cómo oculto o muestro columnas del grid?
 
-Menú de filtro → **Columnas visibles**: marque las columnas que quiere ver. Se recuerda para su usuario.
+Pulse el icono de columnas de la cabecera de la primera columna del grid (la de selección; al pasar por él dice *Mostrar o ocultar columnas*) y marque las columnas que quiere ver. Se recuerda para su usuario.
 
 ### ¿Cómo ordeno el grid?
 
@@ -107,7 +107,7 @@ exactamente uno.
 
 - Servidor: `DescriptorDeCrud<T>` crea `DescriptorDeMantenimiento<T>` (`Mnt`) con `ZonaDeMenu`, `ZonaDeFiltro` y `ZonaDeDatos`
   (grid). Añade *Crear* y *Editar* al menú, *Exportar datos* al contextual y, si la vista es de un negocio, *Guardar filtros*,
-  *Eliminar filtros*, *Blanquear filtros* y *Columnas visibles* al de filtro. El orden inicial sale del parámetro de usuario
+  *Eliminar filtros* y *Blanquear filtros* al de filtro (tras una raya, las plantillas de filtrado guardadas por el usuario, ordenadas). El panel de columnas visibles se abre desde el icono de la cabecera de la columna de selección (`Grid.cs`, `CrudMnt.AbrirPanelDeColumnas`). El orden inicial sale del parámetro de usuario
   `USU_Ordenacion_Del_Resultado` o, si no hay, de `CreadoEl` / `Referencia` / `Nombre`. Los permisos de crear, editar y borrar
   salen de los atributos del dto (`OpcionDeCrear`, `OpcionDeEditar`, `OpcionDeBorrar`) y de que el negocio esté activo.
 - Cliente: `Crud.CrudMnt` (ts/_Crud/CrudMantenimiento.ts) sobre `GridDeDatos`, con los eventos de `Crud.EventosDelMantenimiento`

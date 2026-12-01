@@ -392,6 +392,20 @@
         return SeleccionarOpcion(lista, opcion);
     }
 
+    // Restrictor (p.e. el almacén al navegar desde él) que en el panel de creación o edición se elige con una lista de elementos que lo
+    // guarda en esa propiedad (p.e. IdAlmacen del pedido): se selecciona en ella, cargándola si aún no lo está. Devuelve si la hay
+    export function RestrictorEnListaDeElementos(panel: HTMLDivElement, propiedad: string, id: number): boolean {
+        const listas = panel.querySelectorAll<HTMLSelectElement>(`select[${atControl.tipo}="${ltrTipoControl.ListaDeElementos}"]`);
+        for (let i = 0; i < listas.length; i++) {
+            const guardarEn = listas[i].getAttribute(atListas.guardarEn);
+            if (!IsNullOrEmpty(guardarEn) && guardarEn.toLowerCase() === propiedad.toLowerCase()) {
+                ListaDeElementos(listas[i], new Array<ClausulaDeFiltrado>(), id);
+                return true;
+            }
+        }
+        return false;
+    }
+
     export function FijarEnListaDeElementos(lista: HTMLSelectElement, id: number): boolean {
 
         if (EsTrue(lista.getAttribute(atListas.yaCargado))) {

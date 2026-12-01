@@ -587,6 +587,8 @@ namespace Utilidades
         public const string FilaPulsada = "fila-pulsada";
         public const string TeclaPulsada = "tecla-pulsada";
         public const string OcultarMostrarColumnas = "ocultar-mostrar-columnas";
+        // abre el panel para elegir las columnas visibles del grid (el icono de la cabecera de la columna de selección)
+        public const string AbrirPanelDeColumnas = "abrir-panel-de-columnas";
         public const string OrdenarPor = "ordenar-por";
         public const string MostrarOcultarVisorDeDetalle = "mostrar-ocultar-visor-detalle";
         public const string MostrarModalConDireccion = "mostrar-modal-con-direccion";

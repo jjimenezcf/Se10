@@ -104,8 +104,10 @@ namespace MVCSistemaDeElementos.Descriptores
 
                 IncluirMfDeFiltro($"<li id='{DescriptorDeCrud<TElemento>.menuDeFiltro}.{eventosDeMf.Comun_BlanquearFiltros}' accion-menu='{eventosDeMf.Comun_BlanquearFiltros}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Blanquear filtros</li>");
 
+                // el panel de columnas visibles se abre desde el icono de la cabecera de la columna de selección del grid (ver Grid.cs y
+                // CrudMnt.AbrirPanelDeColumnas), no desde este menú. Tras estas opciones fijas van, tras una raya, las plantillas de
+                // filtrado del usuario (ver ApiDeFiltro.IncluirPlantillaDeFiltrado)
                 Crud.modalesParaPedirDatos.Add(new ModalParaOcultarColumnas(Crud, eventosDeMf.Comun_OcultarColumnas, $"Mostrar las columnas marcadas"));
-                IncluirMfDeFiltro($"<li id='{DescriptorDeCrud<TElemento>.menuDeFiltro}.{eventosDeMf.Comun_OcultarColumnas}' accion-menu='{eventosDeMf.Comun_OcultarColumnas}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Columnas visibles</li>");
             }
         }
 

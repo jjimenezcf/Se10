@@ -176,6 +176,10 @@
                     crudMnt.OcultarMostrarColumnas(propiedades);
                     break;
                 }
+                case ltrEventos.Mnt.AbrirPanelDeColumnas: {
+                    crudMnt.AbrirPanelDeColumnas();
+                    break;
+                }
                 case ltrEventos.Mnt.OpcionMenuFlotante: {
                     let parIn: Array<string> = parametros.split("#");
                     ProcesarOpcionMf(crudMnt, null, parIn[0], EsTrue(parIn[1]));

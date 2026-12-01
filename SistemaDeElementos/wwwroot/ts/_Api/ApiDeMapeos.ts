@@ -500,7 +500,7 @@ namespace MapearPanelDeCreacion {
             if (Definido(lista)) {
                 MapearAlControl.FijarValorEnListaDinamica(lista, id, texto);
             }
-            else
+            else if (!MapearAlControl.RestrictorEnListaDeElementos(zonaDeCreacion, propiedad, id))
                 MapearAlControl.Propiedad(zonaDeCreacion, propiedad, id, texto, true, false);
         }
     }
@@ -528,7 +528,7 @@ namespace MapearPanelDeEdicion {
             if (Definido(lista)) {
                 MapearAlControl.FijarValorEnListaDinamica(lista, id, texto);
             }
-            else
+            else if (!MapearAlControl.RestrictorEnListaDeElementos(zonaDeEdicion, propiedad, id))
                 MapearAlControl.Propiedad(zonaDeEdicion, propiedad, id, texto, true, false);
         }
     }

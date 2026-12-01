@@ -2490,6 +2490,12 @@
         }
 
 
+        // Icono de la cabecera de la columna de selección del grid: abre el panel para elegir las columnas visibles (en el servidor esta
+        // opción no hace nada, ver BaseController.ProcesarOpcionMf); al abrirse se cumplimenta en ModalDeOcultarColumnas_TrasAbrir
+        public AbrirPanelDeColumnas(): void {
+            ApiPanel.AbrirModalDeDatos(`${this.IdCrud}-${ltrMenus.eventosDeMf.Parametrizacion.Negocio.Comun_OcultarColumnas}`);
+        }
+
         public ModalDeOcultarColumnas_TrasAbrir(modal: HTMLDivElement): void {
 
             var encolumnado = ApiDeGrid.Encolumnado(this.FilaCabecara);
@@ -3785,8 +3791,8 @@
             let menu = document.getElementById(ltrMenus.menu.filtro) as HTMLUListElement;
             let id = `${ltrPropiedades.Negocio.PlantillaDeFiltrado.Plantilla}_${ObtenerPropiedad(peticion.resultado.datos, literal.id)}`;
             ApiDeMenuFlotante.QuitarOpcion(menu, id);
-
-            if (menu.children.length === Numero(ltrMenus.MenuDeFiltrado.NumeroDeOpciones) + 1)
+            // sin plantillas no queda nada tras la raya: se quita
+            if (Definido(menu.lastElementChild) && menu.lastElementChild.tagName === 'HR')
                 ApiDeMenuFlotante.QuitarUltimoHr(menu);
         }
 

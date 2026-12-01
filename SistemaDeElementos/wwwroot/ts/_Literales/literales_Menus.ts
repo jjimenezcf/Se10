@@ -468,8 +468,5 @@ const ltrMenus = {
                 CrearPersona: 'cre-per'
             }
         }
-    },
-    MenuDeFiltrado: {
-        NumeroDeOpciones: '3'
     }
 };

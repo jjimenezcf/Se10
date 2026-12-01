@@ -256,109 +256,42 @@
         let li: HTMLLIElement = ApiDeMenuFlotante.BuscarOpcionMf(menu, opcion);
         if (!Definido(li))
             return;
-        if (mostrar === true) {
+        if (mostrar === true)
             ApiControl.ExcluirCss(li, enumCssOpcionMenu.OcultarLi);
-
-            // Buscar hacia atrás el primer <hr> visible (sin clase OcultarHr)
-            let prev = li.previousElementSibling as HTMLElement | null;
-            while (prev) {
-                if (prev.tagName === 'HR') {
-                    ApiControl.ExcluirCss(prev, enumCssOpcionMenu.OcultarHr);
-                    break;
-                }
-                if (prev && prev.tagName === 'LI' && !prev.classList.contains(enumCssOpcionMenu.OcultarLi))
-                    break;
-                prev = prev.previousElementSibling as HTMLElement | null;
-            }
-        }
-        else {
+        else
             ApiControl.IncluirCss(li, enumCssOpcionMenu.OcultarLi);
+        AjustarRayas(menu);
+    }
 
-            // Similar lógica para buscar hacia atrás <hr>
-            let prev = li.previousElementSibling as HTMLElement | null;
-            while (prev) {
-                if (prev.tagName === 'HR') {
-                    const next = li.nextElementSibling as HTMLElement | null;
-                    if (next === null || next.tagName === 'HR') {
-                        ApiControl.IncluirCss(prev, enumCssOpcionMenu.OcultarHr);
-                    }
-                    break; // Ya procesamos el primer <hr> relevante
+    // Rayas del menú según las opciones visibles: una raya sólo se ve si separa opciones visibles. Si al ocultar opciones quedan dos rayas
+    // seguidas (la anterior y la posterior a lo ocultado) se ve la anterior y se oculta la posterior; tampoco se ven las que quedan al
+    // principio o al final del menú. Al volver a mostrar una opción, sus rayas reaparecen
+    export function AjustarRayas(menu: HTMLUListElement): void {
+        if (!Definido(menu))
+            return;
+        let hayOpcionVisibleAntes: boolean = false;
+        let rayaPendiente: HTMLElement = null;
+        for (const hijo of Array.from(menu.children) as Array<HTMLElement>) {
+            if (hijo.tagName === 'HR') {
+                ApiControl.IncluirCss(hijo, enumCssOpcionMenu.OcultarHr);
+                // de varias seguidas sólo cuenta la primera
+                if (hayOpcionVisibleAntes && rayaPendiente === null)
+                    rayaPendiente = hijo;
+            }
+            else if (hijo.tagName === 'LI' && !hijo.classList.contains(enumCssOpcionMenu.OcultarLi)) {
+                if (rayaPendiente !== null) {
+                    ApiControl.ExcluirCss(rayaPendiente, enumCssOpcionMenu.OcultarHr);
+                    rayaPendiente = null;
                 }
-                if (prev && prev.tagName === 'LI' && !prev.classList.contains(enumCssOpcionMenu.OcultarLi))
-                    break;
-                prev = prev.previousElementSibling as HTMLElement | null;
+                hayOpcionVisibleAntes = true;
             }
         }
     }
+    // las rayas que quedan al final (y las dobles o al principio) no se ven: ver AjustarRayas
     export function OcultarUltimoHr(panel: HTMLDivElement): void {
-        const menu: HTMLUListElement = ObtenerMenuDelContenedor(panel);
-
-        // Función auxiliar para verificar si un <hr> es el 'último visible'
-        const esUltimoHrVisible = (hrElement: Element | null): boolean => {
-            if (!hrElement || hrElement.tagName !== 'HR' || hrElement.classList.contains(enumCssOpcionMenu.OcultarHr)) {
-                return false;
-            }
-
-            let nextElement = hrElement.nextElementSibling as HTMLElement | null;
-
-            // Se considera el 'último visible' si todo lo que le sigue hasta el final
-            // son <li> ocultos o más <hr> ocultos (o no hay más elementos).
-            while (nextElement) {
-                // Si encontramos un <li> visible, este <hr> no es el último visible
-                if (nextElement.tagName === 'LI' && !nextElement.classList.contains(enumCssOpcionMenu.OcultarLi)) {
-                    return false;
-                }
-
-                // Si encontramos un <hr> visible, este <hr> no es el 'último visible'
-                // ya que el visible podría ser el candidato a ocultar en una iteración posterior.
-                if (nextElement.tagName === 'HR' && !nextElement.classList.contains(enumCssOpcionMenu.OcultarHr)) {
-                    return false;
-                }
-
-                // Si llegamos a otro elemento (<li> o <hr>) oculto, o cualquier otro tag, seguimos buscando.
-                nextElement = nextElement.nextElementSibling as HTMLElement | null;
-            }
-
-            // Si el bucle termina sin encontrar un <li> o <hr> visible, entonces este <hr> es el último visible.
-            return true;
-        };
-
-        let hrOcultado: boolean = false;
-
-        do {
-            hrOcultado = false;
-
-            // Iteramos todos los hijos del menú de atrás hacia adelante para encontrar el último visible <hr>
-            let ultimoHrCandidato: HTMLElement | null = null;
-
-            for (let i = menu.children.length - 1; i >= 0; i--) {
-                const child = menu.children[i] as HTMLElement;
-
-                // Si encontramos un <li> visible, salimos porque nada anterior puede ser el "último hr"
-                if (child.tagName === 'LI' && !child.classList.contains(enumCssOpcionMenu.OcultarLi)) {
-                    ultimoHrCandidato = null;
-                    break;
-                }
-
-                // Si encontramos un <hr> *visible*, este es nuestro candidato actual para el último <hr> visible.
-                if (child.tagName === 'HR' && !child.classList.contains(enumCssOpcionMenu.OcultarHr)) {
-                    ultimoHrCandidato = child;
-                    break;
-                }
-            }
-
-            // Si encontramos un candidato y, al verificar con la función auxiliar,
-            // confirmamos que es el último <hr> visible, lo ocultamos.
-            if (ultimoHrCandidato && esUltimoHrVisible(ultimoHrCandidato)) {
-                ApiControl.IncluirCss(ultimoHrCandidato, enumCssOpcionMenu.OcultarHr);
-                hrOcultado = true; // Se ocultó uno, necesitamos volver a checar
-            }
-
-        } while (hrOcultado); // Repetir mientras se haya ocultado al menos un <hr> en la iteración anterior
+        AjustarRayas(ObtenerMenuDelContenedor(panel));
     }
 
-    // Nota: He asumido que tienes acceso a `ObtenerMenuDelContenedor`, `ApiControl`, `enumCssOpcionMenu`
-    // y que la estructura del menú es una `<ul>` conteniendo `<li>` (opciones) y ` <hr> ` (separadores).
     export function CambiarNombre(panel: HTMLDivElement, opcion: string, nombre: string) {
         let menu: HTMLUListElement = ObtenerMenuDelContenedor(panel);
         let li: HTMLLIElement = ApiDeMenuFlotante.BuscarOpcionMf(menu, opcion);
@@ -386,7 +319,24 @@
                     return menu.insertBefore(CrearOpcion(id, accion, origen, titulo, claseDeOpcion), opciones[i]);
                 }
             }
-        return IncluirOpcion(menu, id, titulo, origen, accion);
+        return IncluirOpcion(menu, id, titulo, origen, claseDeOpcion, accion);
+    }
+
+    // Incluye la opción, ordenada por su título, entre las que van tras la primera raya del menú (si no la hay, la añade al final);
+    // si ya hay una con ese título no la repite
+    export function IncluirOpcionTrasLaRaya(menu: HTMLUListElement, id: string, titulo: string, origen: string, claseDeOpcion: string, accion: string = null): HTMLLIElement {
+        let raya: Element = Array.from(menu.children).find(hijo => hijo.tagName === 'HR');
+        if (!Definido(raya))
+            raya = menu.appendChild(document.createElement('hr'));
+
+        for (let siguiente = raya.nextElementSibling; Definido(siguiente); siguiente = siguiente.nextElementSibling) {
+            if (siguiente.tagName !== 'LI')
+                continue;
+            const r = siguiente.textContent.localeCompare(titulo);
+            if (r === 0) return siguiente as HTMLLIElement;
+            if (r > 0) return menu.insertBefore(CrearOpcion(id, accion, origen, titulo, claseDeOpcion), siguiente);
+        }
+        return IncluirOpcion(menu, id, titulo, origen, claseDeOpcion, accion);
     }
 
     export function IncluirOpcion(menu: HTMLUListElement, id: string, titulo: string, origen: string, claseDeOpcion: string, accion: string = null): HTMLLIElement {

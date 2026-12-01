@@ -114,6 +114,9 @@ namespace UtilidadesParaIu
                 ? $" title='{(columna.Ayuda.Contains("[Negocio]") ? columna.Ayuda.Replace("[Negocio]", ((enumNegocio)padre.Negocio).ConArticulo()) : columna.Ayuda)}'"
                 : null;
 
+            // el panel de columnas visibles sólo existe en el mantenimiento de un negocio (ver DescriptorDeMantenimiento.DefinirMfDeFiltro)
+            var mostrarPanelDeColumnas = esUnMantenimientoDeCrud && renderizarIconos && (enumNegocio)padre.Negocio != enumNegocio.No_Definido;
+
             var renderizarTransicion = false;
             if (renderizarIconos)
             {
@@ -145,7 +148,10 @@ namespace UtilidadesParaIu
                                 {htmlRef}
                                 {(columna.Propiedad.ToLower() != ltrColumnasDelGrid.chksel ?
                                              "" :
-                                             $"<img id='{columna.IdHtml}_menu' class='fa-icono img-menu-chksel'>"
+                                             mostrarPanelDeColumnas
+                                             ? $"<img id='{columna.IdHtml}_menu' class='fa-icono img-menu-chksel img-panel-de-columnas' title='Mostrar o ocultar columnas' " +
+                                               $"onclick=¨Crud.EventosDelMantenimiento('{eventosDeMnt.AbrirPanelDeColumnas}', '')¨>"
+                                             : $"<img id='{columna.IdHtml}_menu' class='fa-icono img-menu-chksel'>"
                                 )}
                               </div>
                                 {spanColumnaOcultable}
