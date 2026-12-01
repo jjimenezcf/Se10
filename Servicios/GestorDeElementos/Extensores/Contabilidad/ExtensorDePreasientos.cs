@@ -834,6 +834,15 @@ namespace GestorDeElementos.Extensores
             return pago;
         }
 
+        private static void ValidarQueEsUnMaterialParaPreasentar(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto)
+        {
+            var unitario = movimiento.Unitario(contexto, aplicarJoin: true);
+            var naturaleza = unitario.Naturaleza(contexto, aplicarJoin: true);
+            if (naturaleza.Clase != enumClaseUnitario.Material)
+                GestorDeErrores.Emitir($"No se puede preasentar el movimiento de almacén '{movimiento.Referencia(contexto)}': el unitario '{unitario.Expresion}' " +
+                    $"es de la naturaleza '{naturaleza.Expresion}', de la clase '{naturaleza.Clase.Descripcion()}', y en un asiento de almacén sólo puede haber materiales");
+        }
+
         public static MovimientoDeAlmacenDtm Preasentar(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, bool generandoPreasientosAntiguos = false)
         {
             var almacen = movimiento.Almacen(contexto);
@@ -846,6 +855,10 @@ namespace GestorDeElementos.Extensores
 
             if (!almacen.Sociedad(contexto).UsaPreasientos(contexto, enumNegocio.Almacen))
                 return movimiento;
+
+            // los apuntes de un movimiento de almacén (existencias al debe o al haber) son de un material: la naturaleza del unitario ha de
+            // ser de la clase Material, los servicios no tienen existencias
+            movimiento.ValidarQueEsUnMaterialParaPreasentar(contexto);
 
             var clase = movimiento.TipoDeMovimiento(contexto).ClaseMovimiento;
 
