@@ -261,12 +261,21 @@ namespace GestorDeElementos.Extensores
             return movimiento.Referencia;
         }
 
-        // Recalcula y guarda, en orden, los movimientos posteriores del mismo almacén y unitario
-        public static void Barrer(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto)
+        // Recalcula y guarda, en orden, los movimientos posteriores del mismo almacén y unitario. Si alguno ya no se puede realizar (p.e. al
+        // anular un sobrante, una salida posterior se queda sin stock) se dice qué operación lo impide y qué movimiento posterior falla
+        public static void Barrer(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, string operacion = null)
         {
             foreach (var posterior in movimiento.ObtenerMovimientosPosteriores(contexto))
             {
-                posterior.CalcularTotalesDelMovimiento(contexto);
+                try
+                {
+                    posterior.CalcularTotalesDelMovimiento(contexto);
+                }
+                catch (Exception e)
+                {
+                    var al = operacion.IsNullOrEmpty() ? "Al registrar el movimiento" : operacion;
+                    Emitir($"{al}, los movimientos posteriores no se pueden realizar. Referencia: '{posterior.Referencia(contexto)}' ({e.Message})");
+                }
                 posterior.ModificarComoAdministrador(contexto, parametros: new Dictionary<string, object> { { ltrDeUnMovimientoDeAlmacen.EstoyBarriendo, true } });
             }
         }

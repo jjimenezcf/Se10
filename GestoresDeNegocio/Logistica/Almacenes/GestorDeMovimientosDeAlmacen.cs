@@ -205,7 +205,20 @@ namespace GestoresDeNegocio.Logistica
                 }
             }
 
-            movimiento.Barrer(Contexto);
+            movimiento.Barrer(Contexto, OperacionQueBarre(parametros));
+        }
+
+        // Qué se estaba haciendo cuando un movimiento posterior deja de poder realizarse (ver ExtensorDeAlmacenes.Barrer)
+        private static string OperacionQueBarre(ParametrosDeNegocio parametros)
+        {
+            var accion = parametros.AccionQueSeEjecuta;
+            if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularSobranteDeObra) return "Al anular el sobrante";
+            if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularSalidaDeObra) return "Al anular la salida a obra";
+            if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularEntradaDeCompra) return "Al anular la entrada de la compra";
+            if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeCompra) return "Al anular la devolución de la compra";
+            if (parametros.Eliminando) return "Al eliminar el movimiento";
+            if (parametros.Modificando) return "Al modificar el movimiento";
+            return "Al registrar el movimiento";
         }
 
         protected override void EliminarCaches(MovimientoDeAlmacenDtm movimiento, ParametrosDeNegocio parametros)
