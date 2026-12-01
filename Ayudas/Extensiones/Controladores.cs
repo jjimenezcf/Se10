@@ -295,6 +295,8 @@ namespace Utilidades
                     return enumVistasLogisticas.TiposDeVenta;
                 case enumNegocio.DevolucionVenta:
                     return enumVistasLogisticas.TiposDeDevolucionDeVenta;
+                case enumNegocio.SalidaObra:
+                    return enumVistasLogisticas.TiposDeSalidaDeObra;
                 case enumNegocio.Preasiento:
                     return enumVistasContables.TiposDePreasiento;
             }
@@ -468,7 +470,10 @@ namespace Utilidades
         Ventas,
         LineasDeUnaVenta,
         DevolucionesDeVenta,
-        LineasDeUnaDevolucionDeVenta
+        LineasDeUnaDevolucionDeVenta,
+        SalidasDeObra,
+        LineasDeUnaSalidaDeObra,
+        SobrantesDeObra
     }
 
     public static class ltrVistasTitulos
@@ -522,6 +527,9 @@ namespace Utilidades
         public const string TiposDeDevolucionDeVenta = nameof(TiposDeDevolucionDeVenta);
         public const string CrudDevolucionesDeVenta = nameof(CrudDevolucionesDeVenta);
         public const string MaestrosDeDevolucionesDeVenta = nameof(MaestrosDeDevolucionesDeVenta);
+        public const string TiposDeSalidaDeObra = nameof(TiposDeSalidaDeObra);
+        public const string CrudSalidasDeObra = nameof(CrudSalidasDeObra);
+        public const string MaestrosDeSalidasDeObra = nameof(MaestrosDeSalidasDeObra);
     }
 
     public static class enumVistasGastos

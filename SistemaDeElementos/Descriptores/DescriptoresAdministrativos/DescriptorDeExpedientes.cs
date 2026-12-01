@@ -90,6 +90,7 @@ namespace MVCSistemaDeElementos.Descriptores
             DescriptorDeSpanDeFacturasEmt();
             DescriptorDeApuntes();
             DescriptorDeSpanDeRecepcionesDePedido();
+            DescriptorDeSpanDeEntregasDeAlmacen();
 
             DefinirMf(menuEdicion, Editor.OpcionesMf);
 
@@ -502,6 +503,40 @@ namespace MVCSistemaDeElementos.Descriptores
                { nameof(GridDeRelacion.OrdenarPor), $"{nameof(EntregaDeUnPedidoDto.RecepcionadaEl)}:{enumModoOrdenacion.descendente.Render()}" },
                // la entrega es de una línea del pedido (IdElemento): se edita el pedido
                { nameof(GridDeRelacion.PaginaDondeNavegarAlEditar) , $"{nameof(PedidosController)}/{nameof(PedidosController.CrudPedidos)}?id={nameof(EntregaDeUnPedidoDto.IdElemento)}"},
+               { nameof(GridDeRelacion.OcultarSiVacio), true}
+            };
+
+            var gridDeRelacion = new GridDeRelacion(expansor, columnas, parametros);
+            gridDeRelacion.PermitirBorrar = false;
+        }
+
+        // Entregas de almacén: las líneas de las salidas de obra servidas en la obra del expediente; lo no devuelto suma en sus gastos (ver
+        // ExtensorDeSalidasDeObra.EntregadoDesdeAlmacenes). Se consultan: desde cada una se navega a la edición de su salida de obra
+        private void DescriptorDeSpanDeEntregasDeAlmacen()
+        {
+            var expansor = new DescriptorDeExpansor(Editor, $"{Editor.Id}-entregasdealmacen", "Entregas de almacén", true, "Material servido desde los almacenes a la obra del expediente");
+            Editor.Expanes.Insert(6, expansor);
+
+            var columnas = new DescriptorDeColumnas("entregasDeAlmacen");
+            columnas.Add(titulo: "Salida de obra", propiedad: nameof(LineaDeUnaSalidaDeObraDto.SalidaDeObra), tamano: 150);
+            columnas.Add(titulo: "Almacén", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Almacen));
+            columnas.Add(titulo: "Salida el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), formato: enumFormato.Fecha, tamano: 120);
+            columnas.Add(titulo: "Material", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Unitario));
+            columnas.Add(titulo: "Cantidad", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Cantidad), formato: enumFormato.Numero_6, tamano: 120);
+            columnas.Add(titulo: "Devuelto", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Devuelto), formato: enumFormato.Numero_6, tamano: 120);
+            columnas.Add(titulo: "Precio", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Precio), formato: enumFormato.Moneda, tamano: 120);
+            columnas.Add(titulo: "Importe", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Importe), formato: enumFormato.Moneda, tamano: 150);
+            columnas.Add(titulo: "IdExpediente", propiedad: nameof(LineaDeUnaSalidaDeObraDto.IdExpediente), mostrar: false);
+            columnas.Add(titulo: "IdElemento", propiedad: nameof(LineaDeUnaSalidaDeObraDto.IdElemento), mostrar: false);
+            columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Id), propiedad: nameof(LineaDeUnaSalidaDeObraDto.Id), mostrar: false);
+
+            var parametros = new Dictionary<string, object> {
+               { nameof(GridDeRelacion.Controlador), typeof(LineasDeUnaSalidaDeObraController) },
+               { nameof(GridDeRelacion.AccionDeConsulta), nameof(LineasDeUnaSalidaDeObraController.epLeerElementos)},
+               { nameof(GridDeRelacion.PropiedadRestrictora), nameof(LineaDeUnaSalidaDeObraDto.IdExpediente) },
+               { nameof(GridDeRelacion.OrdenarPor), $"{nameof(LineaDeUnaSalidaDeObraDto.ServidaEl)}:{enumModoOrdenacion.descendente.Render()}" },
+               // la línea es de una salida de obra (IdElemento): se edita la salida
+               { nameof(GridDeRelacion.PaginaDondeNavegarAlEditar) , $"{nameof(SalidasDeObraController)}/{nameof(SalidasDeObraController.CrudSalidasDeObra)}?id={nameof(LineaDeUnaSalidaDeObraDto.IdElemento)}"},
                { nameof(GridDeRelacion.OcultarSiVacio), true}
             };
 

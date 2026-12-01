@@ -894,6 +894,13 @@ namespace GestorDeElementos.Extensores
         // movimiento, que al insertarlo aún no tiene Id (lo engancha GestorDeMovimientosDeAlmacen.DespuesDePersistir)
         public static void PreasentarEntradaDeAlmacen(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, bool generandoPreasientosAntiguos = false)
         {
+            // sobrante de una salida de obra: vuelve de la obra al almacén, al revés que la salida (ver PreasentarConsumoEnObra)
+            if (movimiento.IdSobranteDeObra is not null)
+            {
+                movimiento.PreasentarConsumoEnObra(contexto, generandoPreasientosAntiguos);
+                return;
+            }
+
             // devolución de venta: lo devuelto vuelve a las existencias al precio al que salió, al revés que la venta (al debe existencias y al
             // haber la variación), salvo que el almacén use la variación de existencias (ver PreasentarVariacionDeExistencias)
             if (movimiento.IdLineaDeDevolucionDeVenta is not null)
@@ -923,6 +930,12 @@ namespace GestorDeElementos.Extensores
         // (ver PreasentarVariacionDeExistencias). El resto de salidas aún no se preasientan
         public static void PreasentarSalidaDelmacen(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, bool generandoPreasientosAntiguos = false)
         {
+            if (movimiento.IdLineaDeSalidaDeObra is not null)
+            {
+                movimiento.PreasentarConsumoEnObra(contexto, generandoPreasientosAntiguos);
+                return;
+            }
+
             if (movimiento.IdLineaDeVenta is not null)
             {
                 var lineaDeVenta = contexto.SeleccionarPorId<LineaDeUnaVentaDtm>((int)movimiento.IdLineaDeVenta);
@@ -1259,7 +1272,7 @@ namespace GestorDeElementos.Extensores
         // existencias se cuadran al cerrar, ver CuadreDeExistencias). Como en el resto de preasientos de almacén, el referenciado es el
         // movimiento, que al insertarlo aún no tiene Id (lo engancha GestorDeMovimientosDeAlmacen.DespuesDePersistir), y la fecha contable la
         // del movimiento. El concepto de los apuntes es "{referencia del material}: {concepto}", salvo que se indique otro (conceptoDelApunte)
-        private static void PreasentarVariacionDeExistencias(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, decimal variacion, string concepto, bool generandoPreasientosAntiguos, string conceptoDelApunte = null)
+        private static void PreasentarVariacionDeExistencias(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, decimal variacion, string concepto, bool generandoPreasientosAntiguos, string conceptoDelApunte = null, string cuentaDeGasto = null)
         {
             var importe = Math.Round(Math.Abs(variacion), 2);
             if (importe == 0)
@@ -1272,7 +1285,10 @@ namespace GestorDeElementos.Extensores
                 return;
 
             var existencias = almacen.CuentaDeExistencias(contexto).Codigo;
-            var variacionDeExistencias = almacen.CuentaDeVariacion(contexto).Codigo;
+            // la contrapartida es la variación de existencias o, en el consumo en una obra, la cuenta de gasto indicada (ver PreasentarConsumoEnObra)
+            var variacionDeExistencias = cuentaDeGasto ?? almacen.CuentaDeVariacion(contexto).Codigo;
+            var claseDeLaContrapartida = cuentaDeGasto is null ? enumClaseDeApunte.Alm_Variacion : enumClaseDeApunte.Alm_Gasto;
+            var tipoDeLaContrapartida = cuentaDeGasto is null ? "" : ltrTipoDeApunte.Gasto;
 
             var idTipoPreasiento = VariablesDePreasiento.IdTipoPreasientoDelNegocio(enumNegocio.Almacen.IdNegocio(), enumNegocio.Almacen.Singular());
             var tipoDePreasiento = enumNegocio.Preasiento.Tipos(contexto).FirstOrDefault(x => x.Id == idTipoPreasiento);
@@ -1305,8 +1321,8 @@ namespace GestorDeElementos.Extensores
                 IdElemento = preasiento.Id,
                 Orden = 10,
                 Posicion = enumPosicionContable.Debe,
-                Clase = existenciasAlDebe ? enumClaseDeApunte.Alm_Existencias : enumClaseDeApunte.Alm_Variacion,
-                Tipo = "",
+                Clase = existenciasAlDebe ? enumClaseDeApunte.Alm_Existencias : claseDeLaContrapartida,
+                Tipo = existenciasAlDebe ? "" : tipoDeLaContrapartida,
                 Cuenta = existenciasAlDebe ? existencias : variacionDeExistencias,
                 Importe = importe,
                 Concepto = conceptoDelApunte,
@@ -1317,8 +1333,8 @@ namespace GestorDeElementos.Extensores
                 IdElemento = preasiento.Id,
                 Orden = 20,
                 Posicion = enumPosicionContable.Haber,
-                Clase = existenciasAlDebe ? enumClaseDeApunte.Alm_Variacion : enumClaseDeApunte.Alm_Existencias,
-                Tipo = "",
+                Clase = existenciasAlDebe ? claseDeLaContrapartida : enumClaseDeApunte.Alm_Existencias,
+                Tipo = existenciasAlDebe ? tipoDeLaContrapartida : "",
                 Cuenta = existenciasAlDebe ? variacionDeExistencias : existencias,
                 Importe = importe,
                 Concepto = conceptoDelApunte,
@@ -1326,6 +1342,35 @@ namespace GestorDeElementos.Extensores
 
             movimiento.Preasiento = preasiento;
             movimiento.IdPreasiento = preasiento.Id;
+        }
+
+        // Salida de obra (consumo de lo servido en la línea de una salida de obra en la obra de su expediente) y sobrante (lo que vuelve de la
+        // obra): baja de existencias al precio de salida, al debe la cuenta de consumo del tipo del expediente (si no la tiene, la de gasto de la
+        // naturaleza del material) y al haber la de existencias (3xx); el sobrante, al revés. Como la venta, no se preasienta si el almacén usa
+        // la variación de existencias (ver PreasentarVariacionDeExistencias)
+        private static void PreasentarConsumoEnObra(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, bool generandoPreasientosAntiguos)
+        {
+            var origen = movimiento.OrigenEnSalidaDeObra(contexto);
+            if (origen is null)
+                return;
+
+            var (salida, linea, esSobrante) = origen.Value;
+            var expediente = salida.Expediente(contexto);
+            var unitario = movimiento.Unitario(contexto, aplicarJoin: true);
+            var cuentaDeGasto = ExtensorDeCuentas.LeerCuenta(contexto, contexto.SeleccionarPorId<TipoDeExpedienteDtm>(expediente.IdTipo).IdCuentaDeConsumo);
+            if (cuentaDeGasto is null)
+            {
+                var naturaleza = unitario.Naturaleza(contexto, aplicarJoin: true);
+                if (naturaleza.IdCuentaDeGasto == null)
+                    GestorDeErrores.Emitir($"Ha de indicar la cuenta del gasto para la naturaleza '{naturaleza.Expresion}' o la cuenta de consumo del tipo del expediente '{expediente.Referencia}'");
+                cuentaDeGasto = naturaleza.CuentaDeGasto(contexto);
+            }
+
+            var importe = movimiento.Cantidad * movimiento.Precio;
+            var concepto = esSobrante ? $"Sobrante de obra '{salida.Referencia}'" : $"Salida a obra '{salida.Referencia}'";
+            movimiento.PreasentarVariacionDeExistencias(contexto, esSobrante ? importe : -importe, concepto, generandoPreasientosAntiguos,
+                conceptoDelApunte: $"{(esSobrante ? "sobrante" : "salida")} obra '{salida.Referencia}' exp. '{expediente.Referencia}', Mat: '{unitario.Referencia}'",
+                cuentaDeGasto: cuentaDeGasto.Codigo);
         }
 
         // Cuadre de las existencias de un almacén que usa la variación de existencias al cerrar su sociedad (ver

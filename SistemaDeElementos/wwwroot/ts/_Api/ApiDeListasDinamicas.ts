@@ -380,8 +380,9 @@
         return filtros;
     }
 
+    // Si la función lanza una excepción (p.ej. falta un dato del que depende el filtro) no se busca: la excepción sube y corta la búsqueda
     function EvaluarOtrasClausulasDeFiltrado(accion: string, lista: HTMLInputElement): Array<ClausulaDeFiltrado> {
-        let resultado = Evaluar('DefinirFiltroListaDinamica', accion, accion.includes('this') ? lista : undefined);
+        let resultado = Evaluar('DefinirFiltroListaDinamica', accion, accion.includes('this') ? lista : undefined, true);
         return Definido(resultado) ? resultado : [];
     }
 

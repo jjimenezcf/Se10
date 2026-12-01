@@ -510,6 +510,19 @@ namespace Utilidades
         Dsa_AceptarDevolucion,
         Dsa_CancelarDevolucion,
 
+        // salidas de obra (ver Logistica/SalidasDeObra.ts)
+        Dso_Tras_Seleccionar_Almacen,
+        Dso_Tras_Blanquear_Almacen,
+        Dso_InicializarModalParaCrearLineas,
+        Dso_ServirLinea,
+        Dso_ServicioParcial,
+        Dso_RecalcularStock,
+        Dso_AnularSalida,
+        Dso_DevolverLinea,
+        Dso_AnularSobrante,
+        Dso_FiltrosPorClaseDeUnitario,
+        Dso_FiltrosDeExpediente,
+
         Ddv_Tras_Seleccionar_Venta,
         Ddv_Tras_Blanquear_Venta,
         Ddv_Tras_Seleccionar_LineaDeVenta,
@@ -1032,6 +1045,15 @@ namespace Utilidades
         // la misma acción con el documento de venta servido (sin prefacturar): modifica lo servido (ver Logistica.Dsa_DevolverLinea)
         public const string Dsa_ModificarLineaServida = "modificar-linea-servida";
         public const string Dsa_CambiarDatos = "cambiar-datos-venta";
+
+        // salidas de obra: "Imprimir seleccionado" imprime el documento de salida (ver SalidasDeObraController.ProcesarOpcionMf)
+        public const string Dso_ModalDeImprimir = ModalDeImprimir;
+        // "Servir" del menú de edición: sirve todas las líneas pendientes y cierra el documento (ver ExtensorDeSalidasDeObra.ServirTodo)
+        public const string Dso_Servir = "servir-salida-obra";
+        // modal de entrega parcial de una línea (ServicioParcialDto, ver Logistica.Dso_ServicioParcial)
+        public const string Dso_ServicioParcial = "servicio-parcial-salida-obra";
+        // modal de devolución de sobrante de una línea servida (DevolverSobranteDto, ver Logistica.Dso_DevolverLinea)
+        public const string Dso_DevolverSobrante = "devolver-sobrante-obra";
 
         public const string Ral_ImportarRecuento = "importar-recuento";
         public const string Ral_PrepararRecuento = "preparar-recuento";

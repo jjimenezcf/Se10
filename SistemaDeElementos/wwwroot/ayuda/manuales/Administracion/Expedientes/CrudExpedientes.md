@@ -1,8 +1,8 @@
 # Gestión de expedientes
 
 Un expediente agrupa todo lo relacionado con un **asunto** de un solicitante (cliente): sus **presupuestos** y valoraciones, **contratos**,
-**tareas**, **registros de entrada/salida**, **facturas recibidas y emitidas**, **apuntes** de gastos e ingresos y las **entregas de pedidos**
-imputadas. Muestra el **resumen económico** del asunto: presupuestado, gastos, ingresos, pagado y cobrado.
+**tareas**, **registros de entrada/salida**, **facturas recibidas y emitidas**, **apuntes** de gastos e ingresos, las **entregas de pedidos**
+imputadas y el **material servido desde los almacenes** a su obra (salidas de obra). Muestra el **resumen económico** del asunto: presupuestado, gastos, ingresos, pagado y cobrado.
 
 ## Tipos de expediente
 
@@ -43,12 +43,14 @@ Menú de la edición (gestor; no con el expediente terminado o cancelado):
 - **Asociar registro de E/S**.
 
 Desde la vista, con un expediente seleccionado, **Imputar facturas** (interventor). Las entregas de pedidos con destino la obra del
-expediente se imputan desde el pedido.
+expediente se imputan desde el pedido, y el material que sale de un almacén a su obra, desde la **salida de obra** (Logística): lo servido
+menos lo devuelto como sobrante, al precio de salida, suma en los **gastos** del expediente.
 
 ### ...para ver todo lo relacionado?
 
 En la edición, los apartados (sólo se ven si tienen datos): presupuestos (*Total sin iva*, *Facturado*), contratos, registros de E/S,
-facturas recibidas (*Pagado*) y emitidas (*Cobrado*), apuntes y recepciones de pedidos. Menú de relaciones: **Tareas vinculadas**,
+facturas recibidas (*Pagado*) y emitidas (*Cobrado*), apuntes, recepciones de pedidos y **Entregas de almacén** (las líneas servidas de las
+salidas de obra a su obra, con lo devuelto; desde cada una se navega a su salida de obra). Menú de relaciones: **Tareas vinculadas**,
 **Facturas recibidas**. **Gestionar interlocutores** para las personas del asunto. **Mostrar totales** (menú contextual) de los expedientes
 seleccionados.
 
@@ -63,7 +65,8 @@ y la opción *con / sin*).
 
 - Controlador: `ExpedientesController` (Controllers/Expediente). Vista: `Views/Administracion/CrudExpedientes.cshtml`. Dto:
   `ExpedienteDto`. La misma vista se usa por clase de expediente (jurídico / no jurídico).
-- Descriptor: `DescriptorDeExpedientes`: datos jurídicos, spans de presupuestos, registros, facturas, apuntes y recepciones; opciones de
+- Descriptor: `DescriptorDeExpedientes`: datos jurídicos, spans de presupuestos, registros, facturas, apuntes, recepciones y entregas de almacén (`LineasDeUnaSalidaDeObraController`
+  filtrado por `IdExpediente`, ver `FiltrosDeSalidaDeObra.FiltroPorExpediente`); opciones de
   asociar/crear; totales; bloques de filtros.
 - Reglas: `GestorDeExpedientes`, `GestorDePresupuestos` / `ExtensorDePresupuestos.CrearValoracion` (sólo en presupuestación). Flujos:
   `wwwroot/ayuda/procesos/Expediente/*.md`.

@@ -157,11 +157,12 @@ namespace SistemaDeElementos.Inicializador
             ConfiguracionDeProceso(ModuloDeVentas, enumNegocio.RemesaFae.MenuConfiguaracion(), enumVistas.Ventas.TipoDeRemesaFae),
 
             // Logística
-            Rol(Ruta(ModuloDeLogistica), enumVistas.Logistica.Almacenes, enumVistas.Logistica.Pedidos, enumVistas.Logistica.Ventas, enumVistas.Logistica.DevolucionesDeVenta, enumVistas.Logistica.Regularizaciones, enumVistas.Logistica.MovimientosDeAlmacen, enumVistas.Logistica.Inventario),
+            Rol(Ruta(ModuloDeLogistica), enumVistas.Logistica.Almacenes, enumVistas.Logistica.Pedidos, enumVistas.Logistica.Ventas, enumVistas.Logistica.DevolucionesDeVenta, enumVistas.Logistica.SalidasDeObra, enumVistas.Logistica.Regularizaciones, enumVistas.Logistica.MovimientosDeAlmacen, enumVistas.Logistica.Inventario),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Almacen.MenuConfiguaracion(), enumVistas.Logistica.TipoDeAlmacen),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Pedido.MenuConfiguaracion(), enumVistas.Logistica.TipoDePedido),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Venta.MenuConfiguaracion(), enumVistas.Logistica.TipoDeVenta),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.DevolucionVenta.MenuConfiguaracion(), enumVistas.Logistica.TipoDeDevolucionDeVenta),
+            ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.SalidaObra.MenuConfiguaracion(), enumVistas.Logistica.TipoDeSalidaDeObra),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Regularizacion.MenuConfiguaracion(), enumVistas.Logistica.TipoDeRegularizacion),
 
             // Gastos

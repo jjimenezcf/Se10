@@ -11706,6 +11706,64 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.AccionesDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("BIT")
+                        .HasColumnName("ACTIVO");
+
+                    b.Property<string>("Descripcion")
+                        .HasColumnType("VARCHAR(2000)")
+                        .HasColumnName("DESCRIPCION");
+
+                    b.Property<int>("IdAccion")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ACCION");
+
+                    b.Property<int>("IdTransicion")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_TRANSICION");
+
+                    b.Property<string>("Momento")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(1)")
+                        .HasColumnName("MOMENTO");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("INT")
+                        .HasColumnName("ORDEN");
+
+                    b.Property<string>("Parametros")
+                        .HasColumnType("VARCHAR(2000)")
+                        .HasColumnName("PARAMETROS");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAccion")
+                        .HasDatabaseName("I_SALIDAOBRA_ACCION_ID_ACCION");
+
+                    b.HasIndex("IdTransicion")
+                        .HasDatabaseName("I_SALIDAOBRA_ACCION_ID_TRANSICION");
+
+                    b.HasIndex("IdTransicion", "Momento", "Orden")
+                        .IsUnique()
+                        .HasDatabaseName("I_ACCION_POR_ORDEN");
+
+                    b.ToTable("SALIDAOBRA_ACCION", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_ACCION_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.AccionesDeUnaVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -12068,6 +12126,42 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivadoresDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("idElemento1")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO1");
+
+                    b.Property<int>("idElemento2")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO2");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("idElemento1", "idElemento2")
+                        .HasName("AK_SALIDAOBRA_ARCHIVADOR");
+
+                    b.HasIndex("idElemento1")
+                        .HasDatabaseName("I_SALIDAOBRA_ARCHIVADOR_ID_ELEMENTO1");
+
+                    b.HasIndex("idElemento2")
+                        .HasDatabaseName("I_SALIDAOBRA_ARCHIVADOR_ID_ELEMENTO2");
+
+                    b.ToTable("SALIDAOBRA_ARCHIVADOR", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_ARCHIVADOR_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivadoresDeUnaVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -12243,6 +12337,42 @@ namespace Migraciones.Migrations
                     b.ToTable("REGULARIZACION_ARCHIVO", "LOGISTICA", t =>
                         {
                             t.HasTrigger("REGULARIZACION_ARCHIVO_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivosDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("idElemento1")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO1");
+
+                    b.Property<int>("idElemento2")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO2");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("idElemento1", "idElemento2")
+                        .HasName("AK_SALIDAOBRA_ARCHIVO");
+
+                    b.HasIndex("idElemento1")
+                        .HasDatabaseName("I_SALIDAOBRA_ARCHIVO_ID_ELEMENTO1");
+
+                    b.HasIndex("idElemento2")
+                        .HasDatabaseName("I_SALIDAOBRA_ARCHIVO_ID_ELEMENTO2");
+
+                    b.ToTable("SALIDAOBRA_ARCHIVO", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_ARCHIVO_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -12467,6 +12597,53 @@ namespace Migraciones.Migrations
                     b.ToTable("REGULARIZACION_AUDITORIA", "LOGISTICA", t =>
                         {
                             t.HasTrigger("REGULARIZACION_AUDITORIA_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.AuditoriaDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AuditadoEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("AUDITADO_EL");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_USUARIO");
+
+                    b.Property<string>("Operacion")
+                        .IsRequired()
+                        .HasColumnType("CHAR(1)")
+                        .HasColumnName("OPERACION");
+
+                    b.Property<string>("registroJson")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(MAX)")
+                        .HasColumnName("REGISTRO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdElemento")
+                        .HasDatabaseName("I_SALIDAOBRA_AUDITORIA_ID_ELEMENTO");
+
+                    b.HasIndex("IdUsuario")
+                        .HasDatabaseName("I_SALIDAOBRA_AUDITORIA_ID_USUARIO");
+
+                    b.ToTable("SALIDAOBRA_AUDITORIA", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_AUDITORIA_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -13178,6 +13355,58 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Cancelado")
+                        .HasColumnType("BIT")
+                        .HasColumnName("CANCELADO");
+
+                    b.Property<int>("IdPermiso")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_PERMISO");
+
+                    b.Property<bool>("Inicial")
+                        .HasColumnType("BIT")
+                        .HasColumnName("INICIAL");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("NOMBRE");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("INT")
+                        .HasColumnName("ORDEN");
+
+                    b.Property<bool>("Terminado")
+                        .HasColumnType("BIT")
+                        .HasColumnName("TERMINADO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdPermiso")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_ESTADO_ID_PERMISO");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_ESTADO_NOMBRE");
+
+                    b.ToTable("SALIDAOBRA_ESTADO", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_ESTADO_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.EstadoDeUnaVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -13478,6 +13707,68 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.HitosDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECHA");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<int>("IdEstado")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ESTADO");
+
+                    b.Property<int?>("IdObservacion")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_OBSERVACION");
+
+                    b.Property<int?>("IdTransicion")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_TRANSICION");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_USUARIO");
+
+                    b.Property<long?>("Tiempo")
+                        .HasColumnType("BIGINT")
+                        .HasColumnName("TIEMPO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdElemento")
+                        .HasDatabaseName("I_SALIDAOBRA_HISTORIA_ID_ELEMENTO");
+
+                    b.HasIndex("IdEstado")
+                        .HasDatabaseName("I_SALIDAOBRA_HISTORIA_ID_ESTADO");
+
+                    b.HasIndex("IdObservacion")
+                        .HasDatabaseName("I_SALIDAOBRA_HISTORIA_ID_OBSERVACION");
+
+                    b.HasIndex("IdTransicion")
+                        .HasDatabaseName("I_SALIDAOBRA_HISTORIA_ID_TRANSICION");
+
+                    b.HasIndex("IdUsuario")
+                        .HasDatabaseName("I_SALIDAOBRA_HISTORIA_ID_USUARIO");
+
+                    b.ToTable("SALIDAOBRA_HISTORIA", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_HISTORIA_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.HitosDeUnaVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -13720,6 +14011,86 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.LineaDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("DECIMAL(18,6)")
+                        .HasColumnName("CANTIDAD");
+
+                    b.Property<DateTime?>("EntregarEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("ENTREGAR_EL");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECCRE");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECMOD");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<int>("IdUnitario")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_UNITARIO");
+
+                    b.Property<int>("IdUsuaCrea")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CREADOR");
+
+                    b.Property<int?>("IdUsuaModi")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MODIFICADOR");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("INT")
+                        .HasColumnName("ORDEN");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("DECIMAL(18,6)")
+                        .HasColumnName("PRECIO");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("ServidaEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("SERVIDA_EL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdElemento")
+                        .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_ELEMENTO");
+
+                    b.HasIndex("IdUnitario")
+                        .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_UNITARIO");
+
+                    b.HasIndex("IdUsuaCrea")
+                        .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_CREADOR");
+
+                    b.HasIndex("IdUsuaModi")
+                        .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_MODIFICADOR");
+
+                    b.ToTable("SALIDAOBRA_LINEA", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_LINEA_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.LineaDeUnaVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -13909,6 +14280,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_LINEA_RECEPCION");
 
+                    b.Property<int?>("IdLineaDeSalidaDeObra")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_LINEA_SALIDA_OBRA");
+
                     b.Property<int?>("IdLineaDeVenta")
                         .HasColumnType("INT")
                         .HasColumnName("ID_LINEA_VENTA");
@@ -13928,6 +14303,10 @@ namespace Migraciones.Migrations
                     b.Property<int?>("IdPreasiento")
                         .HasColumnType("INT")
                         .HasColumnName("ID_PREASIENTO");
+
+                    b.Property<int?>("IdSobranteDeObra")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_SOBRANTE_OBRA");
 
                     b.Property<int>("IdTipoMovimiento")
                         .HasColumnType("INT")
@@ -13977,6 +14356,9 @@ namespace Migraciones.Migrations
                     b.HasIndex("IdLineaDeRecepcion")
                         .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_LINEA_RECEPCION");
 
+                    b.HasIndex("IdLineaDeSalidaDeObra")
+                        .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_LINEA_SALIDA_OBRA");
+
                     b.HasIndex("IdLineaDeVenta")
                         .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_LINEA_VENTA");
 
@@ -13985,6 +14367,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdPreasiento")
                         .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_PREASIENTO");
+
+                    b.HasIndex("IdSobranteDeObra")
+                        .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_SOBRANTE_OBRA");
 
                     b.HasIndex("IdTipoMovimiento")
                         .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_TIPO_MOVIMIENTO");
@@ -14237,6 +14622,65 @@ namespace Migraciones.Migrations
                     b.ToTable("REGULARIZACION_OBSERVACION", "LOGISTICA", t =>
                         {
                             t.HasTrigger("REGULARIZACION_OBSERVACION_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.ObservacionesDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreadaEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("CREADO_EL");
+
+                    b.Property<string>("Creador")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("VARCHAR(255)")
+                        .HasColumnName("CREADOR")
+                        .HasComputedColumnSql("ENTORNO.CC_USUARIO_EXPRESION(ID_CREADOR)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(2000)
+                        .HasColumnType("VARCHAR")
+                        .HasColumnName("DESCRIPCION");
+
+                    b.Property<string>("Elemento")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("VARCHAR(255)")
+                        .HasColumnName("ELEMENTO")
+                        .HasComputedColumnSql("LOGISTICA.CC_SALIDAOBRA_NOMBRE(ID_ELEMENTO)");
+
+                    b.Property<int>("IdCreador")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CREADOR");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("NOMBRE");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCreador")
+                        .HasDatabaseName("I_SALIDAOBRA_OBSERVACION_ID_CREADOR");
+
+                    b.HasIndex("IdElemento")
+                        .HasDatabaseName("I_SALIDAOBRA_OBSERVACION_ID_ELEMENTO");
+
+                    b.ToTable("SALIDAOBRA_OBSERVACION", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_OBSERVACION_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -14554,6 +14998,57 @@ namespace Migraciones.Migrations
                     b.ToTable("REGULARIZACION_PERMISO", "LOGISTICA", t =>
                         {
                             t.HasTrigger("REGULARIZACION_PERMISO_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.PermisoDeLaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IdAdministrador")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ADM");
+
+                    b.Property<int>("IdConsultor")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CONSULTOR");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<int>("IdGestor")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_GESTOR");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAdministrador")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_PERMISO_ID_ADM");
+
+                    b.HasIndex("IdConsultor")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_PERMISO_ID_CONSULTOR");
+
+                    b.HasIndex("IdElemento")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_PERMISO_ID_ELEMENTO");
+
+                    b.HasIndex("IdGestor")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_PERMISO_ID_GESTOR");
+
+                    b.ToTable("SALIDAOBRA_PERMISO", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_PERMISO_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -14896,6 +15391,190 @@ namespace Migraciones.Migrations
                     b.ToTable("REGULARIZACION", "LOGISTICA", t =>
                         {
                             t.HasTrigger("REGULARIZACION_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.SalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(2000)
+                        .HasColumnType("VARCHAR")
+                        .HasColumnName("DESCRIPCION");
+
+                    b.Property<DateTime?>("EntregarlaEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("ENTREGARLA_EL");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECCRE");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECMOD");
+
+                    b.Property<int>("IdAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ALMACEN");
+
+                    b.Property<int>("IdCg")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CG");
+
+                    b.Property<int>("IdEstado")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ESTADO");
+
+                    b.Property<int>("IdExpediente")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_EXPEDIENTE");
+
+                    b.Property<int>("IdTipo")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_TIPO");
+
+                    b.Property<int>("IdUsuaCrea")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CREADOR");
+
+                    b.Property<int?>("IdUsuaModi")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MODIFICADOR");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("NOMBRE");
+
+                    b.Property<string>("Referencia")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("VARCHAR")
+                        .HasColumnName("REFERENCIA");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime?>("SolicitadoEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("SOLICITADO_EL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdAlmacen")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_ALMACEN");
+
+                    b.HasIndex("IdCg")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_CG");
+
+                    b.HasIndex("IdEstado")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_ESTADO");
+
+                    b.HasIndex("IdExpediente")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_EXPEDIENTE");
+
+                    b.HasIndex("IdTipo")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_TIPO");
+
+                    b.HasIndex("IdUsuaCrea")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_CREADOR");
+
+                    b.HasIndex("IdUsuaModi")
+                        .HasDatabaseName("I_SALIDAOBRA_ID_MODIFICADOR");
+
+                    b.HasIndex("Nombre")
+                        .HasDatabaseName("I_SALIDAOBRA_NOMBRE");
+
+                    b.HasIndex("Referencia")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_REFERENCIA");
+
+                    b.ToTable("SALIDAOBRA", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.SobranteDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Cantidad")
+                        .HasColumnType("DECIMAL(18,6)")
+                        .HasColumnName("CANTIDAD");
+
+                    b.Property<DateTime>("DevueltoEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("DEVUELTO_EL");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECCRE");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECMOD");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<int>("IdLinea")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_LINEA");
+
+                    b.Property<int>("IdUsuaCrea")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CREADOR");
+
+                    b.Property<int?>("IdUsuaModi")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MODIFICADOR");
+
+                    b.Property<decimal>("Precio")
+                        .HasColumnType("DECIMAL(18,6)")
+                        .HasColumnName("PRECIO");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdElemento")
+                        .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_ELEMENTO");
+
+                    b.HasIndex("IdLinea")
+                        .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_LINEA");
+
+                    b.HasIndex("IdUsuaCrea")
+                        .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_CREADOR");
+
+                    b.HasIndex("IdUsuaModi")
+                        .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_MODIFICADOR");
+
+                    b.ToTable("SALIDAOBRA_SOBRANTE", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_SOBRANTE_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -15399,6 +16078,130 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.TipoDeSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("BIT")
+                        .HasColumnName("ACTIVO");
+
+                    b.Property<string>("ClaseDeLibro")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(20)")
+                        .HasColumnName("CLASE_DE_LIBRO");
+
+                    b.Property<bool>("EditarTrasCrear")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BIT")
+                        .HasDefaultValue(true)
+                        .HasColumnName("EDITAR_TRAS_CREAR");
+
+                    b.Property<int>("IdEstado")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ESTADO");
+
+                    b.Property<int?>("IdPadre")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_PADRE");
+
+                    b.Property<int>("IdPermisoDeAdministrador")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ADM");
+
+                    b.Property<int>("IdPermisoDeConsultor")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CONSULTOR");
+
+                    b.Property<int>("IdPermisoDeGestor")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_GESTOR");
+
+                    b.Property<int>("IdPermisoInterventor")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_INTERVENTOR");
+
+                    b.Property<string>("Marcador")
+                        .HasColumnType("VARCHAR(255)")
+                        .HasColumnName("MARCADOR");
+
+                    b.Property<string>("Mascara")
+                        .HasColumnType("VARCHAR(255)")
+                        .HasColumnName("MASCARA");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("NOMBRE");
+
+                    b.Property<bool>("NombreModificable")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BIT")
+                        .HasDefaultValue(true)
+                        .HasColumnName("NOMBRE_MODIFICABLE");
+
+                    b.Property<bool>("PermiteCrear")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BIT")
+                        .HasDefaultValue(true)
+                        .HasColumnName("PERMITE_CREAR");
+
+                    b.Property<string>("Sigla")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(5)")
+                        .HasColumnName("SIGLA");
+
+                    b.Property<string>("TipoDtm")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("TIPO_DTM");
+
+                    b.Property<string>("TipoDto")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("TIPO_DTO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdEstado")
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_ID_ESTADO");
+
+                    b.HasIndex("IdPadre")
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_ID_PADRE");
+
+                    b.HasIndex("IdPermisoDeAdministrador")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_ID_ADM");
+
+                    b.HasIndex("IdPermisoDeConsultor")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_ID_CONSULTOR");
+
+                    b.HasIndex("IdPermisoDeGestor")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_ID_GESTOR");
+
+                    b.HasIndex("IdPermisoInterventor")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_ID_INTERVENTOR");
+
+                    b.HasIndex("Nombre")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TIPO_NOMBRE");
+
+                    b.ToTable("SALIDAOBRA_TIPO", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_TIPO_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.TipoDeVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -15870,6 +16673,81 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.TransicionesDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("BIT")
+                        .HasColumnName("ACTIVO");
+
+                    b.Property<string>("Asunto")
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("ASUNTO");
+
+                    b.Property<bool>("ConObservacion")
+                        .HasColumnType("BIT")
+                        .HasColumnName("CON_OBSERVACION");
+
+                    b.Property<bool>("DelSistema")
+                        .HasColumnType("BIT")
+                        .HasColumnName("DEL_SISTEMA");
+
+                    b.Property<int>("IdDestino")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_DESTINO");
+
+                    b.Property<int>("IdOrigen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ORIGEN");
+
+                    b.Property<int>("IdPermiso")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_PERMISO");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("NOMBRE");
+
+                    b.Property<bool>("PorDefecto")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("BIT")
+                        .HasDefaultValue(false)
+                        .HasColumnName("POR_DEFECCTO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdDestino")
+                        .HasDatabaseName("I_SALIDAOBRA_TRANSICION_ID_DESTINO");
+
+                    b.HasIndex("IdOrigen")
+                        .HasDatabaseName("I_SALIDAOBRA_TRANSICION_ID_ORIGEN");
+
+                    b.HasIndex("IdPermiso")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TRANSICION_ID_PERMISO");
+
+                    b.HasIndex("Nombre")
+                        .HasDatabaseName("I_SALIDAOBRA_TRANSICION_NOMBRE");
+
+                    b.HasIndex("Nombre", "IdOrigen", "IdDestino")
+                        .IsUnique()
+                        .HasDatabaseName("I_SALIDAOBRA_TRANSICION_NOMBRE_ID_ORIGEN_ID_DESTINO");
+
+                    b.ToTable("SALIDAOBRA_TRANSICION", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_TRANSICION_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.TransicionesDeUnaVentaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -16152,6 +17030,59 @@ namespace Migraciones.Migrations
                     b.ToTable("REGULARIZACION_TRAZA", "LOGISTICA", t =>
                         {
                             t.HasTrigger("REGULARIZACION_TRAZA_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.TrazasDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreadaEl")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("CREADO_EL");
+
+                    b.Property<string>("Creador")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("VARCHAR(255)")
+                        .HasColumnName("CREADOR")
+                        .HasComputedColumnSql("ENTORNO.CC_USUARIO_EXPRESION(ID_CREADOR)");
+
+                    b.Property<string>("Descripcion")
+                        .HasMaxLength(2000)
+                        .HasColumnType("VARCHAR")
+                        .HasColumnName("DESCRIPCION");
+
+                    b.Property<int>("IdCreador")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CREADOR");
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(250)")
+                        .HasColumnName("NOMBRE");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdCreador")
+                        .HasDatabaseName("I_SALIDAOBRA_TRAZA_ID_CREADOR");
+
+                    b.HasIndex("IdElemento")
+                        .HasDatabaseName("I_SALIDAOBRA_TRAZA_ID_ELEMENTO");
+
+                    b.ToTable("SALIDAOBRA_TRAZA", "LOGISTICA", t =>
+                        {
+                            t.HasTrigger("SALIDAOBRA_TRAZA_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -37918,6 +38849,23 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_REGULARIZACION_ACCION_ID_TRANSICION");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.AccionesDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Entorno.AccionDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdAccion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ACCION_ID_ACCION");
+
+                    b.HasOne("ServicioDeDatos.Logistica.TransicionesDeUnaSalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdTransicion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ACCION_ID_TRANSICION");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.AccionesDeUnaVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Entorno.AccionDtm", null)
@@ -38119,6 +39067,27 @@ namespace Migraciones.Migrations
                     b.Navigation("Regularizacion");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivadoresDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", "SalidaDeObra")
+                        .WithMany()
+                        .HasForeignKey("idElemento1")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ARCHIVADOR_ID_ELEMENTO1");
+
+                    b.HasOne("ServicioDeDatos.SistemaDocumental.ArchivadorDtm", "Archivador")
+                        .WithMany()
+                        .HasForeignKey("idElemento2")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ARCHIVADOR_ID_ELEMENTO2");
+
+                    b.Navigation("Archivador");
+
+                    b.Navigation("SalidaDeObra");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivadoresDeUnaVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Logistica.VentaDtm", "Venta")
@@ -38222,6 +39191,27 @@ namespace Migraciones.Migrations
                     b.Navigation("Archivo");
 
                     b.Navigation("Regularizacion");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivosDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", "SalidaDeObra")
+                        .WithMany()
+                        .HasForeignKey("idElemento1")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ARCHIVO_ID_ELEMENTO1");
+
+                    b.HasOne("ServicioDeDatos.SistemaDocumental.ArchivoDtm", "Archivo")
+                        .WithMany()
+                        .HasForeignKey("idElemento2")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ARCHIVO_ID_ELEMENTO2");
+
+                    b.Navigation("Archivo");
+
+                    b.Navigation("SalidaDeObra");
                 });
 
             modelBuilder.Entity("ServicioDeDatos.Logistica.ArchivosDeUnaVentaDtm", b =>
@@ -38504,6 +39494,16 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_REGULARIZACION_ESTADO_ID_PERMISO");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdPermiso")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ESTADO_ID_PERMISO");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.EstadoDeUnaVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", null)
@@ -38658,6 +39658,42 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_REGULARIZACION_HISTORIA_ID_USUARIO");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.HitosDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdElemento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_HISTORIA_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdEstado")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_HISTORIA_ID_ESTADO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.ObservacionesDeUnaSalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdObservacion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_HISTORIA_ID_OBSERVACION");
+
+                    b.HasOne("ServicioDeDatos.Logistica.TransicionesDeUnaSalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdTransicion")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_HISTORIA_ID_TRANSICION");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_HISTORIA_ID_USUARIO");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.HitosDeUnaVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Logistica.VentaDtm", null)
@@ -38785,6 +39821,44 @@ namespace Migraciones.Migrations
                     b.Navigation("UsuarioModificador");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.LineaDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", "Elemento")
+                        .WithMany()
+                        .HasForeignKey("IdElemento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_LINEA_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.MaestrosTecnico.UnitarioDtm", "Unitario")
+                        .WithMany()
+                        .HasForeignKey("IdUnitario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_LINEA_ID_UNITARIO");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioCreador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaCrea")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_LINEA_ID_CREADOR");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioModificador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaModi")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_LINEA_ID_MODIFICADOR");
+
+                    b.Navigation("Elemento");
+
+                    b.Navigation("Unitario");
+
+                    b.Navigation("UsuarioCreador");
+
+                    b.Navigation("UsuarioModificador");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.LineaDeUnaVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Logistica.VentaDtm", "Elemento")
@@ -38882,6 +39956,12 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_ALMACEN_MOVIMIENTO_ID_LINEA_RECEPCION");
 
+                    b.HasOne("ServicioDeDatos.Logistica.LineaDeUnaSalidaDeObraDtm", "LineaDeSalidaDeObra")
+                        .WithMany()
+                        .HasForeignKey("IdLineaDeSalidaDeObra")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_ALMACEN_MOVIMIENTO_ID_LINEA_SALIDA_OBRA");
+
                     b.HasOne("ServicioDeDatos.Logistica.LineaDeUnaVentaDtm", "LineaDeVenta")
                         .WithMany()
                         .HasForeignKey("IdLineaDeVenta")
@@ -38899,6 +39979,12 @@ namespace Migraciones.Migrations
                         .HasForeignKey("IdPreasiento")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_ALMACEN_MOVIMIENTO_ID_PREASIENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.SobranteDeObraDtm", "SobranteDeObra")
+                        .WithMany()
+                        .HasForeignKey("IdSobranteDeObra")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_ALMACEN_MOVIMIENTO_ID_SOBRANTE_OBRA");
 
                     b.HasOne("ServicioDeDatos.Logistica.TipoMovimientoDtm", "TipoMovimiento")
                         .WithMany()
@@ -38935,9 +40021,13 @@ namespace Migraciones.Migrations
 
                     b.Navigation("LineaDeRecepcion");
 
+                    b.Navigation("LineaDeSalidaDeObra");
+
                     b.Navigation("LineaDeVenta");
 
                     b.Navigation("Preasiento");
+
+                    b.Navigation("SobranteDeObra");
 
                     b.Navigation("TipoMovimiento");
 
@@ -39014,6 +40104,23 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_REGULARIZACION_OBSERVACION_ID_ELEMENTO");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.ObservacionesDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdCreador")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_OBSERVACION_ID_CREADOR");
+
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdElemento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_OBSERVACION_ID_ELEMENTO");
                 });
 
             modelBuilder.Entity("ServicioDeDatos.Logistica.ObservacionesDeUnaVentaDtm", b =>
@@ -39181,6 +40288,37 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_REGULARIZACION_PERMISO_ID_GESTOR");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.PermisoDeLaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdAdministrador")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_PERMISO_ID_ADM");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdConsultor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_PERMISO_ID_CONSULTOR");
+
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdElemento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_PERMISO_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdGestor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_PERMISO_ID_GESTOR");
                 });
 
             modelBuilder.Entity("ServicioDeDatos.Logistica.PermisoDeLaVentaDtm", b =>
@@ -39379,6 +40517,109 @@ namespace Migraciones.Migrations
                     b.Navigation("Estado");
 
                     b.Navigation("Tipo");
+
+                    b.Navigation("UsuarioCreador");
+
+                    b.Navigation("UsuarioModificador");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.SalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.AlmacenDtm", "Almacen")
+                        .WithMany()
+                        .HasForeignKey("IdAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ID_ALMACEN");
+
+                    b.HasOne("ServicioDeDatos.Terceros.CentroGestorDtm", "Cg")
+                        .WithMany()
+                        .HasForeignKey("IdCg")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ID_CG");
+
+                    b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", "Estado")
+                        .WithMany()
+                        .HasForeignKey("IdEstado")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ID_ESTADO");
+
+                    b.HasOne("ServicioDeDatos.Expediente.ExpedienteDtm", "Expediente")
+                        .WithMany()
+                        .HasForeignKey("IdExpediente")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ID_EXPEDIENTE");
+
+                    b.HasOne("ServicioDeDatos.Logistica.TipoDeSalidaDeObraDtm", "Tipo")
+                        .WithMany()
+                        .HasForeignKey("IdTipo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ID_TIPO");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioCreador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaCrea")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_ID_CREADOR");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioModificador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaModi")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_ID_MODIFICADOR");
+
+                    b.Navigation("Almacen");
+
+                    b.Navigation("Cg");
+
+                    b.Navigation("Estado");
+
+                    b.Navigation("Expediente");
+
+                    b.Navigation("Tipo");
+
+                    b.Navigation("UsuarioCreador");
+
+                    b.Navigation("UsuarioModificador");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.SobranteDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", "Elemento")
+                        .WithMany()
+                        .HasForeignKey("IdElemento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_SOBRANTE_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.LineaDeUnaSalidaDeObraDtm", "Linea")
+                        .WithMany()
+                        .HasForeignKey("IdLinea")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_SOBRANTE_ID_LINEA");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioCreador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaCrea")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_SOBRANTE_ID_CREADOR");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioModificador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaModi")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_SOBRANTE_ID_MODIFICADOR");
+
+                    b.Navigation("Elemento");
+
+                    b.Navigation("Linea");
 
                     b.Navigation("UsuarioCreador");
 
@@ -39600,6 +40841,62 @@ namespace Migraciones.Migrations
                     b.Navigation("PermisoDeGestor");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.TipoDeSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", "Estado")
+                        .WithMany()
+                        .HasForeignKey("IdEstado")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TIPO_ID_ESTADO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.TipoDeSalidaDeObraDtm", "Padre")
+                        .WithMany()
+                        .HasForeignKey("IdPadre")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_TIPO_ID_PADRE");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", "PermisoDeAdministrador")
+                        .WithMany()
+                        .HasForeignKey("IdPermisoDeAdministrador")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TIPO_ID_ADM");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", "PermisoDeConsultor")
+                        .WithMany()
+                        .HasForeignKey("IdPermisoDeConsultor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TIPO_ID_CONSULTOR");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", "PermisoDeGestor")
+                        .WithMany()
+                        .HasForeignKey("IdPermisoDeGestor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TIPO_ID_GESTOR");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", "PermisoDeInterventor")
+                        .WithMany()
+                        .HasForeignKey("IdPermisoInterventor")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TIPO_ID_INTERVENTOR");
+
+                    b.Navigation("Estado");
+
+                    b.Navigation("Padre");
+
+                    b.Navigation("PermisoDeAdministrador");
+
+                    b.Navigation("PermisoDeConsultor");
+
+                    b.Navigation("PermisoDeGestor");
+
+                    b.Navigation("PermisoDeInterventor");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.TipoDeVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaVentaDtm", "Estado")
@@ -39768,6 +41065,30 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_REGULARIZACION_TRANSICION_ID_PERMISO");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Logistica.TransicionesDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdDestino")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TRANSICION_ID_DESTINO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaSalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdOrigen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TRANSICION_ID_ORIGEN");
+
+                    b.HasOne("ServicioDeDatos.Seguridad.PermisoDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdPermiso")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TRANSICION_ID_PERMISO");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Logistica.TransicionesDeUnaVentaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Logistica.EstadoDeUnaVentaDtm", null)
@@ -39858,6 +41179,23 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_REGULARIZACION_TRAZA_ID_ELEMENTO");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Logistica.TrazasDeUnaSalidaDeObraDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdCreador")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TRAZA_ID_CREADOR");
+
+                    b.HasOne("ServicioDeDatos.Logistica.SalidaDeObraDtm", null)
+                        .WithMany()
+                        .HasForeignKey("IdElemento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SALIDAOBRA_TRAZA_ID_ELEMENTO");
                 });
 
             modelBuilder.Entity("ServicioDeDatos.Logistica.TrazasDeUnaVentaDtm", b =>

@@ -379,6 +379,7 @@ namespace SistemaDeElementos.Inicializador
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.Pedido, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDePedido, enumVistas.Logistica.MaestrosDePedidos, orden: 10);
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.Venta, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeVenta, enumVistas.Logistica.MaestrosDeVentas, orden: 12);
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.DevolucionVenta, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeDevolucionDeVenta, enumVistas.Logistica.MaestrosDeDevolucionesDeVenta, orden: 13);
+            MenusDeConfiguracionDeProceso(gestor, enumNegocio.SalidaObra, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeSalidaDeObra, enumVistas.Logistica.MaestrosDeSalidasDeObra, orden: 14);
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.Regularizacion, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeRegularizacion, enumVistas.Logistica.MaestrosDeRegularizaciones, orden: 15);
 
             GestorDeMenus.CrearMenuSiNoExiste(gestor
@@ -401,6 +402,13 @@ namespace SistemaDeElementos.Inicializador
                 , nombre: enumVistas.Logistica.DevolucionesDeVenta
                 , descripcion: $"Gestión de {enumNegocio.DevolucionVenta.Plural().ToLower()}"
                 , icono: enumNegocio.DevolucionVenta.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.DevolucionesDeVenta, orden: 47);
+
+            // Las salidas de obra (material del almacén a la obra de un expediente) van detrás de las devoluciones de venta, con el mismo orden
+            // que las regularizaciones
+            GestorDeMenus.CrearMenuSiNoExiste(gestor
+                , nombre: enumVistas.Logistica.SalidasDeObra
+                , descripcion: $"Gestión de {enumNegocio.SalidaObra.Plural().ToLower()}"
+                , icono: enumNegocio.SalidaObra.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.SalidasDeObra, orden: 48);
 
             // Regularizaciones va detrás de las devoluciones de venta (como en la configuración) y por delante de los movimientos de almacén.
             GestorDeMenus.CrearMenuSiNoExiste(gestor

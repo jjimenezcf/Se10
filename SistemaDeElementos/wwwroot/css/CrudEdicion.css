@@ -679,6 +679,42 @@ div[propiedad="Devolver"] a[href^="javascript:Logistica.Dsa_DevolverLinea"] {
     background-image: url('/images/menu/DevolucionVenta.svg');
 }
 
+/* acciones de las líneas y de los sobrantes de una salida de obra (ver DescriptorDeSalidasDeObra y CrudEdicionSalidaDeObra.AjustarAcciones):
+   servir la línea (el icono del negocio), entrega parcial (como recepcionar una línea de pedido), anular la salida o el sobrante (como
+   cancelar una entrega) y devolver sobrante (como devolver una entrega) */
+div[propiedad="Servir"] a[href^="javascript:Logistica.Dso_ServirLinea"],
+div[propiedad="Parcial"] a[href^="javascript:Logistica.Dso_ServicioParcial"],
+div[propiedad="Anular"] a[href^="javascript:Logistica.Dso_AnularSalida"],
+div[propiedad="Anular"] a[href^="javascript:Logistica.Dso_AnularSobrante"],
+div[propiedad="Devolver"] a[href^="javascript:Logistica.Dso_DevolverLinea"] {
+    font-size: 0;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+div[propiedad="Servir"] a[href^="javascript:Logistica.Dso_ServirLinea"] {
+    background-image: url('/images/menu/SalidaObra.svg');
+}
+
+div[propiedad="Parcial"] a[href^="javascript:Logistica.Dso_ServicioParcial"] {
+    background-image: url('/images/menu/RecepcionarLinea.svg');
+}
+
+div[propiedad="Anular"] a[href^="javascript:Logistica.Dso_AnularSalida"],
+div[propiedad="Anular"] a[href^="javascript:Logistica.Dso_AnularSobrante"] {
+    background-image: url('/images/menu/LineaNoEntregada.svg');
+}
+
+div[propiedad="Devolver"] a[href^="javascript:Logistica.Dso_DevolverLinea"] {
+    background-image: url('/images/menu/DevolverEntrega.svg');
+}
+
 a.accion-deshabilitada {
     opacity: 0.3;
     pointer-events: none;

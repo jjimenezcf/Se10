@@ -135,6 +135,7 @@ namespace SistemaDeElementos.Inicializador
                     GestorDeNegocios.CrearNegocioSiNoExiste(gestor, enumNegocio.Regularizacion, enumNegocio.Regularizacion.Plural(), typeof(RegularizacionDtm), typeof(RegularizacionDto), enumNegocio.Regularizacion.Icono(), esDeParametrizacion: false, usaCg: true, usaSeguridad: true);
                     GestorDeNegocios.CrearNegocioSiNoExiste(gestor, enumNegocio.Venta, enumNegocio.Venta.Plural(), typeof(VentaDtm), typeof(VentaDto), enumNegocio.Venta.Icono(), esDeParametrizacion: false, usaCg: true, usaSeguridad: true);
                     GestorDeNegocios.CrearNegocioSiNoExiste(gestor, enumNegocio.DevolucionVenta, enumNegocio.DevolucionVenta.Plural(), typeof(DevolucionDeVentaDtm), typeof(DevolucionDeVentaDto), enumNegocio.DevolucionVenta.Icono(), esDeParametrizacion: false, usaCg: true, usaSeguridad: true);
+                    GestorDeNegocios.CrearNegocioSiNoExiste(gestor, enumNegocio.SalidaObra, enumNegocio.SalidaObra.Plural(), typeof(SalidaDeObraDtm), typeof(SalidaDeObraDto), enumNegocio.SalidaObra.Icono(), esDeParametrizacion: false, usaCg: true, usaSeguridad: true);
 
                     //Módulo de gestión contable
                     GestorDeNegocios.CrearNegocioSiNoExiste(gestor, enumNegocio.Preasiento, enumNegocio.Preasiento.Plural(), typeof(PreasientoDtm), typeof(PreasientoDto), enumNegocio.Preasiento.Icono(), esDeParametrizacion: false, usaCg: true, usaSeguridad: true);

@@ -43,6 +43,7 @@ namespace GestorDeElementos.Extensores
             if (typeof(AccionesDeUnaRegularizacionDtm) == tipo) return enumNegocio.Regularizacion;
             if (typeof(AccionesDeUnaVentaDtm) == tipo) return enumNegocio.Venta;
             if (typeof(AccionesDeUnaDevolucionDeVentaDtm) == tipo) return enumNegocio.DevolucionVenta;
+            if (typeof(AccionesDeUnaSalidaDeObraDtm) == tipo) return enumNegocio.SalidaObra;
 
             throw new Exception($"No se ha definido cual es el negocio para la clase accionTrn {tipo.Name}");
         }

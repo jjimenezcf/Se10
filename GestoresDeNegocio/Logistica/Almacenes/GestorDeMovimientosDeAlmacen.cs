@@ -168,6 +168,16 @@ namespace GestoresDeNegocio.Logistica
                     return;
                 }
 
+                // salida de una línea de una salida de obra o entrada de un sobrante de obra (ver ExtensorDeSalidasDeObra)
+                if (parametros.AccionQueSeEjecuta == ltrDeUnMovimientoDeAlmacen.Accion_AnularSalidaDeObra
+                    || parametros.AccionQueSeEjecuta == ltrDeUnMovimientoDeAlmacen.Accion_AnularSobranteDeObra)
+                {
+                    if (movimiento.IdLineaDeSalidaDeObra is null && movimiento.IdSobranteDeObra is null)
+                        GestorDeErrores.Emitir($"El movimiento de referencia '{movimiento.Referencia(Contexto)}' no es de una salida de obra, no se puede anular");
+                    movimiento.QuitarPreasiento(Contexto);
+                    return;
+                }
+
                 if (parametros.AccionQueSeEjecuta != ltrDeUnMovimientoDeAlmacen.Accion_AnularEntradaDeCompra
                     && parametros.AccionQueSeEjecuta != ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeCompra)
                     GestorDeErrores.Emitir("No se pueden eliminar movimientos de almacén");
@@ -248,6 +258,14 @@ namespace GestoresDeNegocio.Logistica
                 var linea = Contexto.SeleccionarPorId<LineaDeUnaDevolucionDeVentaDtm>((int)movimiento.IdLineaDeDevolucionDeVenta);
                 var devolucion = Contexto.SeleccionarPorId<DevolucionDeVentaDtm>(linea.IdElemento);
                 return $"Devolución de la línea nº {linea.Orden} de la devolución de venta '{devolucion.Referencia}'";
+            }
+            var origenEnObra = movimiento.OrigenEnSalidaDeObra(Contexto);
+            if (origenEnObra is not null)
+            {
+                var (salida, linea, esSobrante) = origenEnObra.Value;
+                return esSobrante
+                    ? $"Sobrante de la línea nº {linea.Orden} de la salida de obra '{salida.Referencia}'"
+                    : $"Salida a obra de la línea nº {linea.Orden} de la salida de obra '{salida.Referencia}'";
             }
             if (movimiento.IdLineaInventario != null)
             {

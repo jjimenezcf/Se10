@@ -18,6 +18,7 @@ EMPLEADO ──► PEDIDO ──► PROVEEDOR ──► ENTREGAS ──┬──
 ```
 
 Cada entrega genera su preasiento de gasto, tanto en un almacén como en la obra de un expediente.
+Lo que entra en un almacén sale después a la obra de un expediente con una **salida de obra**: ver *Proceso de salida de material a obra*.
 Para deshacerla hay dos caminos:
 
 - **Cancelar la entrega**, si fue un error y su preasiento aún **no está contabilizado**: se borra

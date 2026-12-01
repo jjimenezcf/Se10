@@ -208,5 +208,40 @@ namespace ltrPropiedades {
                 importe: 'importe'
             }
         },
+        // salidas de obra (ver Logistica/SalidasDeObra.ts)
+        SalidaDeObra: {
+            EntregarlaEl: 'entregarlael',
+            esAlmacenero: 'esalmacenero',
+            // almacén elegido, para buscar sólo los expedientes de su sociedad (ver ltrDeUnExpediente.IdAlmacenDeLaSalida)
+            IdAlmacenDeLaSalida: 'IdAlmacenDeLaSalida',
+            Almacen: 'almacen',
+            linea: {
+                orden: 'orden',
+                unitario: 'unitario',
+                cantidad: 'cantidad',
+                precio: 'precio',
+                servida: 'servida',
+                servidaEl: 'servidael',
+                entregarEl: 'entregarel',
+                devuelto: 'devuelto'
+            },
+            ServicioParcial: {
+                IdLinea: 'IdLinea',
+                Almacen: 'Almacen',
+                Expediente: 'Expediente',
+                Fecha: 'Fecha',
+                Stock: 'Stock',
+                Cantidad: 'Cantidad'
+            },
+            DevolverSobrante: {
+                IdLinea: 'IdLinea',
+                Fecha: 'Fecha',
+                Cantidad: 'Cantidad',
+                Precio: 'Precio'
+            },
+            Sobrante: {
+                Id: 'Id'
+            }
+        },
     };
 }

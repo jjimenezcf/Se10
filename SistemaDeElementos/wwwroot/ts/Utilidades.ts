@@ -1498,7 +1498,9 @@ function SepararCadenaEnNumeroYUnidad(cadena: string): [number, string] {
     }
 }
 
-function Evaluar(origen: string, accion: string, elementoThis?: any): any {
+// propagarExcepciones: si la función evaluada lanza una excepción no se captura aquí (p.ej. las de OtrosClausulasDeFiltrado, para que la
+// lista dinámica no busque sin los filtros que faltan)
+function Evaluar(origen: string, accion: string, elementoThis?: any, propagarExcepciones: boolean = false): any {
     try {
         // 1. Limpiar
         let accionLimpia = accion.trim();
@@ -1579,6 +1581,8 @@ function Evaluar(origen: string, accion: string, elementoThis?: any): any {
         }
 
     } catch (error: any) {
+        if (propagarExcepciones)
+            throw error;
         MensajesSe.Error(origen, `Error al evaluar: '${accion}'`, error.message);
         return undefined;
     }

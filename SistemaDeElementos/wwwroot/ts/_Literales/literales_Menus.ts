@@ -342,6 +342,12 @@ const ltrMenus = {
                 DevolverLinea: 'devolver-linea-venta',
                 ModificarLineaServida: 'modificar-linea-servida',
                 CambiarDatos: 'cambiar-datos-venta'
+            },
+            // ver eventosDeMf.Dso_* en Enumerados.cs
+            SalidasDeObra: {
+                Servir: 'servir-salida-obra',
+                ServicioParcial: 'servicio-parcial-salida-obra',
+                DevolverSobrante: 'devolver-sobrante-obra'
             }
         },
         MaestrosTecnico: {

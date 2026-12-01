@@ -103,7 +103,8 @@ const ltrControladores = {
         EntregasDeUnPedido: 'EntregasDeUnPedido',
         DevolucionesDeUnPedido: 'DevolucionesDeUnPedido',
         Ventas: 'Ventas',
-        DevolucionesDeVenta: 'DevolucionesDeVenta'
+        DevolucionesDeVenta: 'DevolucionesDeVenta',
+        SalidasDeObra: 'SalidasDeObra'
     },
     Guarderias: {
         Cursos: 'CursosDeGuarderia',

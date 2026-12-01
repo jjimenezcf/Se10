@@ -10,6 +10,10 @@ using System.Collections.Generic;
 using System.Linq;
 using Utilidades;
 using ServicioDeDatos.Negocio;
+using ServicioDeDatos.Logistica;
+using ServicioDeDatos.Terceros;
+using GestorDeElementos.Extensores;
+using Gestor.Errores;
 
 namespace GestoresDeNegocio.Expediente
 {
@@ -19,8 +23,35 @@ namespace GestoresDeNegocio.Expediente
         {
             var filtro = filtros.FirstOrDefault(x => !x.Aplicado &&
                                                      (x.Clausula.Equals(ltrDeUnExpediente.SelectorParaUnaFacturaRec, StringComparison.CurrentCultureIgnoreCase) ||
-                                                      x.Clausula.Equals(ltrDeUnExpediente.SelectorParaUnPedido, StringComparison.CurrentCultureIgnoreCase)));
+                                                      x.Clausula.Equals(ltrDeUnExpediente.SelectorParaUnPedido, StringComparison.CurrentCultureIgnoreCase) ||
+                                                      x.Clausula.Equals(ltrDeUnExpediente.SelectorParaSalidaDeAlmacen, StringComparison.CurrentCultureIgnoreCase)));
             return filtro != null ? consulta.FiltrosPorEtapa(filtro) : consulta;
+        }
+
+        // Selector del expediente de una salida de almacén (salida de obra): el texto escrito (cláusula FiltraParaSalidaDeAlmacen, la del
+        // buscarPor de la lista) busca por referencia o nombre, y sólo entre los expedientes de la sociedad del almacén elegido
+        // (IdAlmacenDeLaSalida, que añade el ts con OtrosClausulasDeFiltrado). Sin almacén no se busca: los expedientes de otra sociedad los
+        // rechazaría después el servidor al grabar la salida
+        public static IQueryable<ExpedienteDtm> FiltrarParaSalidaDeAlmacen(this IQueryable<ExpedienteDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        {
+            var filtro = filtros.FirstOrDefault(x => !x.Aplicado && x.Clausula.Equals(ltrDeUnExpediente.FiltraParaSalidaDeAlmacen, StringComparison.CurrentCultureIgnoreCase));
+            if (filtro == null)
+                return consulta;
+
+            var filtroDelAlmacen = filtros.FirstOrDefault(x => x.Clausula.Equals(ltrDeUnExpediente.IdAlmacenDeLaSalida, StringComparison.CurrentCultureIgnoreCase));
+            var idAlmacen = filtroDelAlmacen?.Valor.Entero() ?? 0;
+            if (idAlmacen <= 0)
+                GestorDeErrores.Emitir("Para buscar el expediente de una salida de almacén ha de indicar antes el almacén: sólo se ofrecen los expedientes de su sociedad");
+
+            var idSociedad = contexto.SeleccionarPorId<AlmacenDtm>(idAlmacen).Sociedad(contexto).Id;
+            var cgsDeLaSociedad = contexto.Set<CentroGestorDtm>().Where(cg => cg.IdSociedad == idSociedad).Select(cg => cg.Id);
+            consulta = consulta.Where(x => cgsDeLaSociedad.Contains(x.IdCg));
+            if (!filtro.Valor.IsNullOrEmpty())
+                consulta = consulta.AplicarFiltroDeCadena(new ClausulaDeFiltrado(nameof(ExpedienteDtm.Expresion), enumCriteriosDeFiltrado.porReferencia, filtro.Valor));
+
+            filtro.Aplicado = true;
+            filtroDelAlmacen.Aplicado = true;
+            return consulta;
         }
 
         public static IQueryable<ExpedienteDtm> SeleccionarParaAsociarAUnPpt(this IQueryable<ExpedienteDtm> consulta, ClausulaDeFiltrado filtro)

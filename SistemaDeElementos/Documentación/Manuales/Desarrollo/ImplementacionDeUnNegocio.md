@@ -136,6 +136,31 @@ en `ServicioDeDatos/_Elemento/Metadatos.cs` (clase `Tablas`) y **su nombre debe 
 con el valor del enumerado `enumNegocio`** (sin tildes), porque `ApiTipoDeElementoDtm.Negocio(Type)`
 deduce el negocio a partir del nombre de la tabla de tipo.
 
+**Ojo con los guiones bajos.** La comparación ignora mayúsculas pero no los guiones: si el negocio es `SalidaObra`, la tabla ha de ser
+`SALIDAOBRA` (y sus satélites `SALIDAOBRA_TIPO`, `SALIDAOBRA_LINEA`...), no `SALIDA_OBRA`, porque `SALIDA_OBRA` no es ningún valor de
+`enumNegocio`. Igual que `DEVOLUCIONVENTA` para `DevolucionVenta`. El nombre del negocio va sin preposiciones (`SalidaObra`, no
+`SalidaDeObra`); las clases sí pueden llevarlas (`SalidaDeObraDtm`, `TipoDeSalidaDeObraDtm`).
+
+**Además, declarar el negocio en el tipo y en el estado.** Todos los tipos del sistema declaran también su negocio en una propiedad
+estática, y un negocio nuevo ha de hacerlo igual:
+
+```csharp
+public class EstadoDeUnaSalidaDeObraDtm : EstadoDtm, IInstanciaEstado
+{
+    public static new enumNegocio Negocio => enumNegocio.SalidaObra;
+}
+
+public class TipoDeSalidaDeObraDtm : TipoConFlujoDtm, IPermisoDeInterventor
+{
+    ...
+    public static new enumNegocio Negocio => enumNegocio.SalidaObra;
+}
+```
+
+`NegociosDeSe.CrearGestorDeTipoDtm` lee primero esa propiedad y sólo si vale `No_Definido` deduce el negocio de la tabla. Es la red de
+seguridad para el día en que una tabla no pueda llamarse como el negocio (p.ej. una tabla heredada): con la propiedad declarada el nombre
+de la tabla daría igual. Pero lo normal es seguir el estándar y que coincidan.
+
 Al final del fichero (o de los dos, uno por partial) se añade una clase estática `partial class
 ModeloDeXxx` con un método `ModelBuilder` por cada pieza: `Xxx`, `EstadosDeUnXxx`,
 `TransicionesDeUnXxx`, `AccionesDeUnXxx`, `TipoDeXxx`, `Trazas`, `Auditoria`, `Archivos`,
@@ -718,6 +743,51 @@ Para Almacenes se ha insertado `CREATE FUNCTION [LOGISTICA].[CC_ALMACEN_NOMBRE]`
 `20260827140112_almacenes.cs`, justo antes de `CreateTable("ALMACEN_OBSERVACION", ...)`, con su
 `DROP FUNCTION` simétrico en `Down()`, y se ha añadido también a `Región 1.txt` junto a
 `LOGISTICA.CC_PEDIDO_NOMBRE`.
+
+## 13 bis. Reglas aprendidas al dar de alta Salidas de obra
+
+Además de la plantilla, el alta de **Salidas de obra** (`ServicioDeDatos/Logistica/SalidasDeObra`, prefijo `DSO`) dejó estas reglas,
+válidas para cualquier negocio nuevo:
+
+1. **Nombres de transición únicos en el negocio.** Cada transición tiene su propio permiso (`<NEGOCIO>.TRANSICION: <nombre>`, con índice
+   único en `ID_PERMISO`), así que no se pueden repetir nombres aunque cambie el estado de origen. Si una misma transición del sistema
+   sale de dos estados (p.ej. pasar a *Sirviendo* desde *En cumplimentación* o desde *Solicitado*), se le da un nombre distinto a cada
+   una y se transita por nombre (`elemento.Transitar(contexto, nombre, delSistema: true)`). `TransitarALaEtapa` no sirve en ese caso:
+   falla si hay más de una transición del sistema posible.
+2. **Reglas por función de la persona: características.** Si una acción la ha de hacer sólo una función (servir, devolver...), no se
+   modela con estados sino con un permiso de la clase `Caracteristica` (`enumCaracteristica`, ver
+   `wwwroot/ayuda/seguridad/ModeloDeSeguridad.md`, apartado 2.6): se comprueba en el servidor con `contexto.TieneLaCaracteristica(...)`, el
+   Dto lleva un booleano (p.ej. `EsAlmacenero`) para que el ts desactive iconos y opciones, y el mensaje de error explica por qué no se
+   puede y qué hacer (p.ej. "envíela con *DSO: Solicitar*").
+3. **Filtros agrupados por negocio.**
+   - En C#, la composición de los filtros va en una clase estática `FiltrosDe<Negocio>` (p.ej. `FiltrosDeSalidaDeObra`) con métodos de
+     extensión sobre `IQueryable<XxxDtm>`. El gestor los encadena **después** de la base:
+     ```csharp
+     consulta = base.AplicarFiltros(consulta, filtros, parametros);
+     consulta = consulta.FiltroPorUnitario(Contexto, filtros);
+     return consulta;
+     ```
+     Es seguro aunque la cláusula no sea una columna del Dtm (p.ej. `IdExpediente` en las líneas): el filtro genérico por propiedades
+     (`AplicarFiltroPorPropiedades`) se ejecuta después de todo `AplicarFiltros` y respeta los filtros marcados como `Aplicado`.
+   - En ts, cada negocio tiene sus propias funciones de filtro con su prefijo (`Dso_FiltrosPorClaseDeUnitario`) y su valor en
+     `enumFunctionTs`, aunque hagan lo mismo que las de otro negocio: no se reutilizan las de otro (`Ral_...`).
+4. **Cachés propias: se vacían en `EliminarCaches`.** Si un gestor ha de invalidar una caché al persistir, se sobrescribe
+   `EliminarCaches(registro, parametros)` (llamando a la base), no `DespuesDePersistir`: `PersistirRegistro` lo llama antes y después de
+   persistir y en el `finally`, así queda limpia también si la operación falla y se hace rollback.
+5. **Movimientos de almacén: sólo materiales.** Todo lo que entra o sale de un almacén ha de ser un unitario cuya naturaleza es de la clase
+   `Material`: la lista dinámica de unitarios lleva `OtrosClausulasDeFiltrado` con el filtro propio del negocio, y el gestor de líneas lo
+   valida antes de persistir. El preasiento de cualquier movimiento de almacén también lo exige.
+6. **Un negocio nuevo que genera movimientos de almacén** toca, además de lo suyo:
+   - `MovimientoDeAlmacenDtm`: una FK opcional a la línea que origina el movimiento (`IdLineaDeSalidaDeObra`, `IdSobranteDeObra`).
+   - `GestorDeMovimientosDeAlmacen`: la acción con la que se permite borrar sus movimientos (`Accion_AnularSalidaDeObra`...) en
+     `AntesDePersistir`, y el texto del origen en `ObtenerDocumentoDeOrigenODestino`.
+   - `ExtensorDeAlmacenes.UrlDelDocumento`: a qué documento se navega desde el movimiento.
+   - `ExtensorDePreasientos`: cómo se preasienta (en `PreasentarEntradaDeAlmacen` / `PreasentarSalidaDelmacen`).
+   - El tipo de movimiento (`enumTiposDeMovimiento`) que usa, ya creado por `InzAlmacenes`.
+7. **Detalles que no son líneas.** Si la cabecera tiene más de una clase de detalle (líneas y sobrantes), todas se declaran en
+   `ApiDeDetalles` (`UsaElDetalleDe`) y cada una tiene su gestor (aunque sólo se lea), porque `Insertar`/`Eliminar` buscan el gestor del Dtm.
+8. **Fechas que se piden "para cuándo".** Se ponen a hoy si no se indican y se valida que no sean anteriores a hoy sólo al crear o cuando
+   cambian (al modificar otra cosa días después no debe fallar).
 
 ## 14. Qué queda pendiente siempre (fuera del alcance de esta plantilla)
 

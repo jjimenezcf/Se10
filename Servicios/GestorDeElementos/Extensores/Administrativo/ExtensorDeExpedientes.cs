@@ -296,7 +296,8 @@ namespace GestorDeElementos.Extensores
                 var fars = expediente.FacturasRec(contexto);
                 var apuntes = expediente.Detalles<ApunteDeExpedienteDtm>(contexto).Where(a => a.Clase == enumApunteDeExpediente.Gasto);
 
-                cache[expediente.Id.ToString()] = fars.Sum(f => f.BaseImponible) + apuntes.Sum(a => a.Valor) + expediente.Recepcionado(contexto);
+                cache[expediente.Id.ToString()] = fars.Sum(f => f.BaseImponible) + apuntes.Sum(a => a.Valor) + expediente.Recepcionado(contexto)
+                    + expediente.EntregadoDesdeAlmacenes(contexto);
             }
             return (decimal)cache[expediente.Id.ToString()];
         }
