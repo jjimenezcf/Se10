@@ -156,6 +156,12 @@ namespace GestoresDeNegocio.Logistica
             if (parametros.Parametros.LeerValor(ltrDeUnMovimientoDeAlmacen.EstoyBarriendo, false))
                 return;
 
+            // dar entrada a una compra en el almacén, devolverla al proveedor y regularizar el stock (stock inicial, regularización y ajuste
+            // de precio de un recuento), y anularlos, es cosa del almacenero (las salidas de obra se validan en ExtensorDeSalidasDeObra)
+            var operacionDeAlmacenero = OperacionDeAlmacenero(movimiento, parametros);
+            if (operacionDeAlmacenero is not null)
+                Contexto.ValidarQueEsAlmacenero(operacionDeAlmacenero);
+
             // sólo se borran al cancelar la entrega de una recepción en un almacén, una devolución de compra o al devolver a solicitado un
             // documento de venta; los posteriores se barren en DespuesDePersistir
             if (parametros.Eliminando)
@@ -206,6 +212,21 @@ namespace GestoresDeNegocio.Logistica
             }
 
             movimiento.Barrer(Contexto, OperacionQueBarre(parametros));
+        }
+
+        // La operación, si es de las que sólo hace el almacenero (ver AntesDePersistir); null si no lo es
+        private string OperacionDeAlmacenero(MovimientoDeAlmacenDtm movimiento, ParametrosDeNegocio parametros)
+        {
+            if (!parametros.Insertando && !parametros.Eliminando)
+                return null;
+            if (movimiento.IdLineaDeRecepcion is not null)
+                return parametros.Insertando ? "dar entrada en el almacén a la compra" : "anular la entrada de la compra en el almacén";
+            if (movimiento.IdLineaDevolucion is not null)
+                return parametros.Insertando ? "devolver al proveedor material del almacén" : "anular la devolución al proveedor";
+            var clase = movimiento.TipoDeMovimiento(Contexto).ClaseMovimiento;
+            if (clase is enumClaseDeMovimiento.Inicial or enumClaseDeMovimiento.Regularizacion or enumClaseDeMovimiento.Ajuste)
+                return "regularizar el stock del almacén";
+            return null;
         }
 
         // Qué se estaba haciendo cuando un movimiento posterior deja de poder realizarse (ver ExtensorDeAlmacenes.Barrer)

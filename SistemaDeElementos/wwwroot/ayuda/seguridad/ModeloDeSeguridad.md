@@ -149,11 +149,12 @@ Al otorgar el permiso de un negocio en un CG se otorga también en **todos sus C
 
 Algunas reglas de negocio no dependen del tipo, del CG ni del estado del registro, sino de **la función de la persona** que lo trabaja.
 Por ejemplo, en una salida de obra cualquiera con acceso puede cumplimentar el pedido de material, pero sólo el almacenero puede
-servirlo. Para eso están los permisos de la clase **Caracteristica** (tipo `Acceso`):
+servirlo; y sólo él da entrada en el almacén a una compra, la devuelve al proveedor o regulariza el stock. Para eso están los permisos
+de la clase **Caracteristica** (tipo `Acceso`):
 
 | Característica | Permiso | Qué habilita |
 |---|---|---|
-| Almacenero | `CARACTERISTICA: Almacenero` | En las **salidas de obra**: servir (todo, una línea o parte), añadir o cambiar líneas una vez solicitada la salida o mientras se sirve, anular salidas y devolver o anular sobrantes. Un almacenero puede servir una salida aún en cumplimentación; quien no lo es la envía al almacén con *DSO: Solicitar*. |
+| Almacenero | `CARACTERISTICA: Almacenero` | Todo lo que mueve el stock de un almacén. En las **compras**: dar entrada en el almacén a una entrega (recepcionar una línea con destino almacén o *Dar por entregado*), devolver al proveedor lo entregado en el almacén y cancelar esas entregas o devoluciones (las entregas a la obra de un expediente no la necesitan). En las **regularizaciones** (inventario inicial, recuentos y ajustes de precio): crearlas, modificarlas o borrarlas, cambiar sus líneas, aplicar sus transiciones y preparar, importar o aplicar el recuento. En las **salidas de obra**: servir (todo, una línea o parte), añadir o cambiar líneas una vez solicitada la salida o mientras se sirve, anular salidas y devolver o anular sobrantes. Un almacenero puede servir una salida aún en cumplimentación; quien no lo es la envía al almacén con *DSO: Solicitar*. |
 
 - **Cómo se crean**: al inicializar el entorno (`InzRolesFuncionales.DefinirCaracteristicas`, junto a los roles AFB) se crea el
   permiso de cada valor de `enumCaracteristica`; los maestros del negocio que la usa también lo aseguran (p.ej. *Maestros de salidas de

@@ -98,6 +98,11 @@ namespace GestoresDeNegocio.Logistica
         {
             base.AntesDePersistir(regularizacion, parametros);
 
+            // los recuentos (inventario y regularización del stock) los hace el almacenero; lo que graba el sistema al transitar o en una
+            // acción ya se validó
+            if (!parametros.EsUnaTransicion && !parametros.EstaEjecutandoUnaAccion)
+                Contexto.ValidarQueEsAlmacenero(parametros.Insertando ? "crear un recuento del almacén" : parametros.Eliminando ? "borrar un recuento del almacén" : "modificar un recuento del almacén");
+
             if (parametros.Insertando)
             {
                 var almacen = regularizacion.Almacen(Contexto);
@@ -114,6 +119,9 @@ namespace GestoresDeNegocio.Logistica
         protected override RegularizacionDtm AntesDeTransitar(RegularizacionDtm regularizacion, TransicionDtm transicion, Dictionary<string, object> parametros)
         {
             regularizacion = base.AntesDeTransitar(regularizacion, transicion, parametros);
+            // las transiciones del usuario (iniciar, cerrar o cancelar el recuento) son del almacenero; las del sistema no se validan
+            if (!parametros.LeerValor(ltrParametrosNeg.EstaEjecutandoUnaAccion, false))
+                Contexto.ValidarQueEsAlmacenero($"aplicar la transición '{transicion.Nombre}' al recuento del almacén");
 
             if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeRegularizacion.RAL_Recontando.Estados()))
                 regularizacion.AntesDeIniciarElRecuento(Contexto);

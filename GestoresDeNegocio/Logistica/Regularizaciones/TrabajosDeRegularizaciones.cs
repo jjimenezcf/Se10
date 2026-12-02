@@ -58,6 +58,7 @@ namespace GestoresDeNegocio.Logistica
         //-------------------------------------------------------------------------------------------------------------
         public static TrabajoDeUsuarioDtm SometerImportarRecuentos(ContextoSe contexto, int idArchivo, int idRegularizacion, DateTime fecha)
         {
+            contexto.ValidarQueEsAlmacenero("importar un recuento del almacén");
             var regularizacion = contexto.SeleccionarPorId<RegularizacionDtm>(idRegularizacion, usarLaCache: false);
             regularizacion.ValidarQueSePuedeImportarUnRecuento(contexto);
             regularizacion.ValidarLaFechaDelRecuento(contexto, fecha);
@@ -307,6 +308,7 @@ namespace GestoresDeNegocio.Logistica
         //-------------------------------------------------------------------------------------------------------------
         public static TrabajoDeUsuarioDtm SometerAplicarRecuento(ContextoSe contexto, int idRegularizacion)
         {
+            contexto.ValidarQueEsAlmacenero("aplicar un recuento del almacén");
             var regularizacion = contexto.SeleccionarPorId<RegularizacionDtm>(idRegularizacion, usarLaCache: false);
             if (!ApiDePermisos.LeerModoDeAcceso(contexto, enumNegocio.Regularizacion, regularizacion).HayPermisosDe(enumModoDeAccesoDeDatos.Gestor))
                 GestorDeErrores.Emitir($"Ha de ser gestor de la regularización '{regularizacion.Referencia}' para aplicar el recuento");
@@ -386,6 +388,7 @@ namespace GestoresDeNegocio.Logistica
         //-------------------------------------------------------------------------------------------------------------
         public static TrabajoDeUsuarioDtm SometerPrepararRecuento(ContextoSe contexto, int idAlmacen, string referencia, string nombre, enumRegularizacionAlm claseDeRegularizacion)
         {
+            contexto.ValidarQueEsAlmacenero("preparar un recuento del almacén");
             var almacen = contexto.SeleccionarPorId<AlmacenDtm>(idAlmacen, usarLaCache: false);
 
             var dll = Assembly.GetExecutingAssembly().GetName().Name;

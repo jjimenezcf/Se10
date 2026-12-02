@@ -7,6 +7,10 @@ con el mismo flujo:
 - **Recuentos** (`RCT`): cuenta las existencias y regulariza las diferencias.
 - **Ajustes de precio** (`APR`): corrige el precio de las existencias.
 
+Las regularizaciones las hace el **almacenero**: sólo quien tiene la característica `CARACTERISTICA: Almacenero` puede crearlas,
+modificarlas o borrarlas, cambiar sus líneas, aplicar sus transiciones y preparar, importar o aplicar el recuento (ver el manual del
+modelo de seguridad).
+
 ## El ciclo de vida (resumen del flujo)
 
 El detalle está en la ayuda del proceso (el **?** de la ficha *Regularizaciones de almacén* del panel de control).

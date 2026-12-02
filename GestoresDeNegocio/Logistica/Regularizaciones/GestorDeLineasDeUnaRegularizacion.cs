@@ -47,6 +47,10 @@ namespace GestoresDeNegocio.Logistica
         {
             base.AntesDePersistir(linea, parametros);
 
+            // las líneas del recuento (lo contado) las mete el almacenero
+            if (!parametros.EstaEjecutandoUnaAccion)
+                Contexto.ValidarQueEsAlmacenero("cambiar las líneas de un recuento del almacén");
+
             if (parametros.Eliminando)
                 return;
 

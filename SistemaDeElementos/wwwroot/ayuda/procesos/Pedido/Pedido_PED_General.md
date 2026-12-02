@@ -85,6 +85,6 @@ Reabre un pedido cerrado, por ejemplo para registrar una devolución o una entre
 ## Comportamiento común a todas las transiciones
 - Cada transición queda anotada en el historial (hitos) del pedido.
 - Solo pueden aplicarla los usuarios con permiso sobre la transición.
-- Las entregas y devoluciones de líneas se gestionan desde los grids de **Entregas** y **Devoluciones**; si el destino es un almacén generan movimientos y preasientos, y si es la obra de un expediente suman o restan de sus gastos.
+- Las entregas y devoluciones de líneas se gestionan desde los grids de **Entregas** y **Devoluciones**; si el destino es un almacén generan movimientos y preasientos, y si es la obra de un expediente suman o restan de sus gastos. Las que entran o salen de un **almacén** (y su cancelación) sólo las hace el **almacenero** (característica `CARACTERISTICA: Almacenero`); las que van a la obra de un expediente, cualquiera con permiso.
 - Además, pueden existir **acciones de transición** definidas por el parametrizador (se ven al pinchar la flecha en el visor de flujo del estado), que se ejecutan antes o después de las anteriores.
 - Más detalle del proceso (entregas, devoluciones, contabilidad) en el manual *Proceso de compra de materiales y servicios*.

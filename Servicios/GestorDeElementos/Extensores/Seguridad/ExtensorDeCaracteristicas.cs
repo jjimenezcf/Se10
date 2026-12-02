@@ -25,6 +25,14 @@ namespace GestorDeElementos.Extensores
 
         public static bool EsAlmacenero(this ContextoSe contexto) => contexto.TieneLaCaracteristica(enumCaracteristica.Almacenero);
 
+        // Lo que mueve el stock de un almacén (dar entrada a una compra, devolverla al proveedor, recuentos y regularizaciones, servir a obra)
+        // sólo lo hace el almacenero
+        public static void ValidarQueEsAlmacenero(this ContextoSe contexto, string accion)
+        {
+            if (!contexto.EsAlmacenero())
+                Gestor.Errores.GestorDeErrores.Emitir($"No puede {accion}: sólo lo puede hacer quien tiene la característica de almacenero ('{enumCaracteristica.Almacenero.NombreDelPermiso()}')");
+        }
+
         // Ids de los permisos de la clase Caracteristica que tiene el usuario conectado
         public static List<int> CaracteristicasDelUsuario(this ContextoSe contexto)
         {
