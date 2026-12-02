@@ -91,6 +91,7 @@ namespace MVCSistemaDeElementos.Descriptores
             DescriptorDeApuntes();
             DescriptorDeSpanDeRecepcionesDePedido();
             DescriptorDeSpanDeEntregasDeAlmacen();
+            DescriptorDeSpanDeDevolucionesAlAlmacen();
 
             DefinirMf(menuEdicion, Editor.OpcionesMf);
 
@@ -537,6 +538,40 @@ namespace MVCSistemaDeElementos.Descriptores
                { nameof(GridDeRelacion.OrdenarPor), $"{nameof(LineaDeUnaSalidaDeObraDto.ServidaEl)}:{enumModoOrdenacion.descendente.Render()}" },
                // la línea es de una salida de obra (IdElemento): se edita la salida
                { nameof(GridDeRelacion.PaginaDondeNavegarAlEditar) , $"{nameof(SalidasDeObraController)}/{nameof(SalidasDeObraController.CrudSalidasDeObra)}?id={nameof(LineaDeUnaSalidaDeObraDto.IdElemento)}"},
+               { nameof(GridDeRelacion.OcultarSiVacio), true}
+            };
+
+            var gridDeRelacion = new GridDeRelacion(expansor, columnas, parametros);
+            gridDeRelacion.PermitirBorrar = false;
+        }
+
+        // Devoluciones al almacén: las líneas de las devoluciones de obra recibidas desde la obra del expediente; su importe se descuenta de
+        // sus gastos (ver ExtensorDeDevolucionesDeObra.DevueltoDesdeLaObra). Se consultan: desde cada una se navega a la edición de su
+        // devolución de obra
+        private void DescriptorDeSpanDeDevolucionesAlAlmacen()
+        {
+            var expansor = new DescriptorDeExpansor(Editor, $"{Editor.Id}-devolucionesalalmacen", "Devoluciones al almacén", true, "Material devuelto desde la obra del expediente a los almacenes");
+            Editor.Expanes.Insert(7, expansor);
+
+            var columnas = new DescriptorDeColumnas("devolucionesAlAlmacen");
+            columnas.Add(titulo: "Devolución de obra", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.DevolucionDeObra), tamano: 150);
+            columnas.Add(titulo: "Almacén", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Almacen));
+            columnas.Add(titulo: "Recibida el", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.RecibidaEl), formato: enumFormato.Fecha, tamano: 120);
+            columnas.Add(titulo: "Material", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Unitario));
+            columnas.Add(titulo: "Cantidad", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Cantidad), formato: enumFormato.Numero_6, tamano: 120);
+            columnas.Add(titulo: "Precio", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Precio), formato: enumFormato.Moneda, tamano: 120);
+            columnas.Add(titulo: "Importe", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Importe), formato: enumFormato.Moneda, tamano: 150);
+            columnas.Add(titulo: "IdExpediente", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.IdExpediente), mostrar: false);
+            columnas.Add(titulo: "IdElemento", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.IdElemento), mostrar: false);
+            columnas.Add(titulo: nameof(LineaDeUnaDevolucionDeObraDto.Id), propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Id), mostrar: false);
+
+            var parametros = new Dictionary<string, object> {
+               { nameof(GridDeRelacion.Controlador), typeof(LineasDeUnaDevolucionDeObraController) },
+               { nameof(GridDeRelacion.AccionDeConsulta), nameof(LineasDeUnaDevolucionDeObraController.epLeerElementos)},
+               { nameof(GridDeRelacion.PropiedadRestrictora), nameof(LineaDeUnaDevolucionDeObraDto.IdExpediente) },
+               { nameof(GridDeRelacion.OrdenarPor), $"{nameof(LineaDeUnaDevolucionDeObraDto.RecibidaEl)}:{enumModoOrdenacion.descendente.Render()}" },
+               // la línea es de una devolución de obra (IdElemento): se edita la devolución
+               { nameof(GridDeRelacion.PaginaDondeNavegarAlEditar) , $"{nameof(DevolucionesDeObraController)}/{nameof(DevolucionesDeObraController.CrudDevolucionesDeObra)}?id={nameof(LineaDeUnaDevolucionDeObraDto.IdElemento)}"},
                { nameof(GridDeRelacion.OcultarSiVacio), true}
             };
 

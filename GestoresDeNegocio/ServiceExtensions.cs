@@ -292,6 +292,8 @@ public static class ServiceExtensions
         services.AddScoped<GestorDeSalidasDeObra>();
         services.AddScoped<GestorDeLineasDeUnaSalidaDeObra>();
         services.AddScoped<GestorDeSobrantesDeObra>();
+        services.AddScoped<GestorDeDevolucionesDeObra>();
+        services.AddScoped<GestorDeLineasDeUnaDevolucionDeObra>();
     }
 
     public static void ConfigureGuarderias(this IServiceCollection services)

@@ -15,12 +15,13 @@ namespace Inicializador.Logistica
     // Flujo de las salidas de obra (ver ExtensorDeSalidasDeObra):
     //   DSO: En cumplimentación --(DSO: Cancelar)--> DSO: Cancelado
     //   DSO: En cumplimentación --(DSO: Solicitar)--> DSO: Solicitado --(DSO: Rechazar)--> DSO: Cancelado
-    //   DSO: En cumplimentación --(DSO: Servido (Auto))--> DSO: Sirviendo --(DSO: Cerrar (Auto))--> DSO: Cerrado    (opción "Servir")
-    //   DSO: Solicitado --(DSO: Servido lo solicitado (Auto))--> DSO: Sirviendo                                     (opción "Servir")
-    //   DSO: En cumplimentación --(DSO: Al servir (Auto))--> DSO: Sirviendo                                        (servir una línea o parte)
-    //   DSO: Solicitado --(DSO: Al servir lo solicitado (Auto))--> DSO: Sirviendo                                   (servir una línea o parte)
-    // Sirve sólo quien tiene la característica de almacenero (permiso "CARACTERISTICA: Almacenero", ver Permisos)
     //   DSO: Sirviendo --(DSO: Cerrar)--> DSO: Cerrado
+    // Del sistema, una por cada cambio de etapa: el código transita por etapas (TransitarALaEtapa), nunca por el nombre de la transición, que
+    // sólo está aquí. Al servir (todo, una línea o parte) desde cumplimentación se encadenan las dos primeras; servido todo, la tercera
+    //   DSO: En cumplimentación --(DSO: Solicitar (Auto))--> DSO: Solicitado
+    //   DSO: Solicitado --(DSO: Servir (Auto))--> DSO: Sirviendo
+    //   DSO: Sirviendo --(DSO: Cerrar (Auto))--> DSO: Cerrado
+    // Sirve sólo quien tiene la característica de almacenero (permiso "CARACTERISTICA: Almacenero", ver Permisos)
     public static class InzSalidasDeObra
     {
         public static readonly string n_dso = "DSO";
@@ -35,6 +36,8 @@ namespace Inicializador.Logistica
                 Tipos(contexto);
                 Permisos(contexto);
                 DefinirEtapas(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.SalidaObra);
                 contexto.Commit(tran);
             }
             catch (Exception ex)
@@ -90,26 +93,40 @@ namespace Inicializador.Logistica
         public static readonly string n_tran_dso_solicitar = $"{n_dso}: Solicitar";
         public static readonly string n_tran_dso_rechazar = $"{n_dso}: Rechazar";
 
+        // del sistema: una por cada cambio de etapa (el código transita con TransitarALaEtapa, ver ExtensorDeSalidasDeObra.PasarASirviendo)
+        public static readonly string n_tran_dso_solicitar_auto = $"{n_dso}: Solicitar (Auto)";
+        public static readonly string n_tran_dso_servir_auto = $"{n_dso}: Servir (Auto)";
+        public static readonly string n_tran_dso_cerrar_auto = $"{n_dso}: Cerrar (Auto)";
+
+        // transiciones del sistema de versiones anteriores, que iban de cumplimentación o de solicitado a sirviendo según se sirviera todo o una
+        // línea: se desactivan donde existan (están en los hitos de las salidas que las usaron), porque con dos transiciones del sistema hacia
+        // la misma etapa TransitarALaEtapa no sabría cuál aplicar
+        private static readonly string[] n_tran_dso_obsoletas =
+        {
+            $"{n_dso}: Servido (Auto)", $"{n_dso}: Al servir (Auto)", $"{n_dso}: Servido lo solicitado (Auto)", $"{n_dso}: Al servir lo solicitado (Auto)"
+        };
+
         private static void Transiciones(ContextoSe contexto)
         {
             contexto.IniciarTraza("Transiciones de salidas de obra");
             try
             {
-                // en cumplimentación --> cancelado (usuario o almacenero), sirviendo (del sistema: al servirlo todo o al servir una línea)
+                // en cumplimentación --> cancelado (usuario o almacenero); solicitado (quien la cumplimenta la envía al almacén, o el sistema al
+                // empezar a servirla el almacenero)
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_cancelar, n_estado_dso_en_cumplimentacion, n_estado_dso_cancelado, asunto: "Motivo de cancelación");
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, ExtensorDeSalidasDeObra.n_tran_dso_servido_auto, n_estado_dso_en_cumplimentacion, n_estado_dso_sirviendo, delSistema: true);
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, ExtensorDeSalidasDeObra.n_tran_dso_al_servir_auto, n_estado_dso_en_cumplimentacion, n_estado_dso_sirviendo, delSistema: true);
-
-                // en cumplimentación --> solicitado (quien la cumplimenta la envía al almacén); solicitado --> cancelado (el almacén la rechaza),
-                // sirviendo (del sistema: al servirlo todo o al servir una línea, sólo el almacenero)
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_solicitar, n_estado_dso_en_cumplimentacion, n_estado_dso_solicitado);
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_solicitar_auto, n_estado_dso_en_cumplimentacion, n_estado_dso_solicitado, delSistema: true);
+
+                // solicitado --> cancelado (el almacén la rechaza), sirviendo (del sistema: al servirlo todo o al servir una línea, sólo el almacenero)
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_rechazar, n_estado_dso_solicitado, n_estado_dso_cancelado, asunto: "Motivo del rechazo");
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, ExtensorDeSalidasDeObra.n_tran_dso_servido_desde_solicitado_auto, n_estado_dso_solicitado, n_estado_dso_sirviendo, delSistema: true);
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, ExtensorDeSalidasDeObra.n_tran_dso_al_servir_lo_solicitado_auto, n_estado_dso_solicitado, n_estado_dso_sirviendo, delSistema: true);
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_servir_auto, n_estado_dso_solicitado, n_estado_dso_sirviendo, delSistema: true);
 
                 // sirviendo --> cerrado (del sistema al servirlo todo, o del usuario)
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, ExtensorDeSalidasDeObra.n_tran_dso_cerrar_auto, n_estado_dso_sirviendo, n_estado_dso_cerrado, delSistema: true);
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_cerrar_auto, n_estado_dso_sirviendo, n_estado_dso_cerrado, delSistema: true);
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_cerrar, n_estado_dso_sirviendo, n_estado_dso_cerrado, delSistema: false);
+
+                foreach (var obsoleta in n_tran_dso_obsoletas)
+                    GestorDeTransiciones.DesactivarTransicionSiExiste(contexto, enumNegocio.SalidaObra, obsoleta);
             }
             finally
             {

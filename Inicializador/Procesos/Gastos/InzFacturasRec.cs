@@ -25,6 +25,8 @@ namespace Inicializador.Gastos
                 Tipos(contexto);
                 DefinirEtapas(contexto);
                 DefinirIrpfs(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.FacturaRecibida);
                 contexto.Commit(tran);
             }
             catch(Exception ex) 

@@ -25,6 +25,8 @@ namespace Inicializador.Procedimientos
                 Transiciones(contexto);
                 Tipos(contexto);
                 RolesDeExpedientes(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Expediente);
                 contexto.Commit(tran);
             }
             catch

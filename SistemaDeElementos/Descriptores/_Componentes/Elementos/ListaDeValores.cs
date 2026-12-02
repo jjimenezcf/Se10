@@ -10,6 +10,9 @@ namespace MVCSistemaDeElementos.Descriptores
 
         public string GuardarEn { get; private set; }
         public Dictionary<string,string> Opciones { get; private set; }
+        // atributos html adicionales de cada opción, por su clave (p.e. usa-preasientos='false' en el filtro de almacenes de los movimientos de
+        // almacén): así el cliente sabe algo de la opción elegida sin pedirlo al servidor
+        public Dictionary<string, string> AtributosDeLasOpciones { get; set; } = new Dictionary<string, string>();
         BloqueDeFitro<TElemento> Bloque => (Padre is BloqueDeFitro<TElemento>) ? (Padre as BloqueDeFitro<TElemento>) : null;
 
         public ListaDeValores(IControlHtml padre, string etiqueta, string ayuda, Dictionary<string,string> opciones, string filtraPor,  Posicion posicion = null)
@@ -63,7 +66,7 @@ namespace MVCSistemaDeElementos.Descriptores
             var opciones = !Ayuda.IsNullOrEmpty() ? $"<option value='-1'>{Ayuda}</option>" : "";
             foreach (var clave in Opciones.Keys)
             {
-                opciones = $"{(opciones.IsNullOrEmpty() ? "" : $"{opciones}{Environment.NewLine}")}<option value='{clave}' {(clave.StartsWith(ltrFiltros.separadorDeValoresEnLista) ? "disabled":"")} >{Opciones[clave]}</option>";
+                opciones = $"{(opciones.IsNullOrEmpty() ? "" : $"{opciones}{Environment.NewLine}")}<option value='{clave}' {(clave.StartsWith(ltrFiltros.separadorDeValoresEnLista) ? "disabled":"")} {(AtributosDeLasOpciones.TryGetValue(clave, out var atributosDeLaOpcion) ? atributosDeLaOpcion : "")}>{Opciones[clave]}</option>";
             }
 
             if (Ayuda.IsNullOrEmpty()) 

@@ -16,8 +16,8 @@ stateDiagram-v2
     EnCumplimentacion --> Cancelado: Cancelar
     EnCumplimentacion --> Solicitado: Solicitar
     Solicitado --> Cancelado: Rechazar
-    EnCumplimentacion --> Sirviendo: Servido (Auto) / Al servir (Auto)
-    Solicitado --> Sirviendo: Servido lo solicitado (Auto) / Al servir lo solicitado (Auto)
+    EnCumplimentacion --> Solicitado: Solicitar (Auto)
+    Solicitado --> Sirviendo: Servir (Auto)
     Sirviendo --> Cerrado: Cerrar / Cerrar (Auto)
 ```
 
@@ -53,16 +53,25 @@ Se desiste de la salida. Pide el motivo. No se puede si tiene alguna línea serv
 ### DSO: Solicitado ---> DSO: Rechazar --> DSO: Cancelado  (manual)
 El almacén no la atiende. Pide el motivo.
 
-### DSO: En cumplimentación o DSO: Solicitado ---> Servido (Auto) --> DSO: Sirviendo ---> DSO: Cerrar (Auto) --> DSO: Cerrado  (sistema)
-Opción **Servir** del menú de la edición (sólo el almacenero): se sirve todo lo pendiente y la salida queda cerrada. Desde cumplimentación la transición es *DSO: Servido (Auto)*; desde solicitado, *DSO: Servido lo solicitado (Auto)*.
+### Del sistema: una por cada cambio de etapa
+El sistema cambia de etapa con estas transiciones, una tras otra cuando hace falta (al servir una salida en cumplimentación pasa primero a
+solicitada y después a sirviendo, y en los hitos quedan los dos cambios):
+- **DSO: En cumplimentación ---> DSO: Solicitar (Auto) --> DSO: Solicitado**: el almacenero empieza a servir una salida que nadie ha
+  enviado al almacén.
+- **DSO: Solicitado ---> DSO: Servir (Auto) --> DSO: Sirviendo**: se sirve la primera línea (o parte), o todo.
+- **DSO: Sirviendo ---> DSO: Cerrar (Auto) --> DSO: Cerrado**: se ha servido todo con la opción *Servir*.
+
+### Servir todo: hasta DSO: Cerrado  (sistema)
+Opción **Servir** del menú de la edición (sólo el almacenero): la salida pasa a sirviendo (si no lo estaba), se sirve todo lo pendiente
+y queda cerrada.
 - Cada línea sale a su fecha de servicio (ver *Fechas*).
 - Se valida el stock de cada material, acumulando por fecha lo que se pide de él en varias líneas; si no hay bastante de alguno no se sirve nada y hay que usar la entrega parcial de la línea.
 - Se valida que no haya un cierre contable en esas fechas o después.
 - Por cada línea se crea su **salida del almacén** (tipo de movimiento *Consumo*), valorada al precio medio vigente, que se guarda en la línea como **precio de salida**; se **preasienta** y se **barren** los movimientos posteriores (ver *Contabilidad*).
 - Si la salida ya se estaba sirviendo, sirve lo pendiente y la cierra.
 
-### DSO: En cumplimentación o DSO: Solicitado ---> Al servir (Auto) --> DSO: Sirviendo  (sistema)
-Al servir una línea (icono **Servir**, toda la cantidad pedida) o parte de ella (icono **Parcial**, modal de entrega parcial), sólo el almacenero. Desde cumplimentación la transición es *DSO: Al servir (Auto)*; desde solicitado, *DSO: Al servir lo solicitado (Auto)*. Si ya se está sirviendo no transita.
+### Servir una línea o parte: hasta DSO: Sirviendo  (sistema)
+Al servir una línea (icono **Servir**, toda la cantidad pedida) o parte de ella (icono **Parcial**, modal de entrega parcial), sólo el almacenero. La salida pasa a sirviendo si no lo estaba (desde cumplimentación, pasando por solicitado). Si ya se está sirviendo no transita.
 - La entrega parcial muestra el almacén, el expediente, la fecha (al cambiarla se recalcula el stock), el stock disponible a esa fecha y propone como cantidad lo que se puede servir: lo pedido o, si no hay bastante, el stock.
 - Si se sirve menos de lo pedido, la línea se queda con lo servido y **lo que falta pasa a una línea nueva** pendiente de servir, con la misma fecha de entrega: así cada entrega tiene su fecha de salida.
 

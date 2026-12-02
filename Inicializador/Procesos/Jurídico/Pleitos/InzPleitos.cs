@@ -17,6 +17,8 @@ namespace Inicializador.Pleitos
                 Estados(contexto);
                 Transiciones(contexto);
                 Tipos(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, Utilidades.enumNegocio.Pleito);
                 contexto.Commit(tran);
             }
             catch

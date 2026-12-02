@@ -54,6 +54,8 @@ namespace ModeloDeDto.Presupuesto
             Ayuda = "Indique el unitario",
             TipoDeControl = enumTipoControl.ListaDinamica,
             SeleccionarDe = typeof(UnitarioDto),
+            // en la lista se ve "(referencia) nombre" del unitario
+            MostrarExpresion = "([" + nameof(UnitarioDto.Referencia) + "]) [" + nameof(UnitarioDto.Nombre) + "]",
             GuardarEn = nameof(IdUnitario),
             Controlador = nameof(enumControladoresMt.Unitarios),
             VistaDondeNavegar = enumVistasMts.CrudUnitarios,

@@ -49,6 +49,7 @@ namespace MVCSistemaDeElementos.Controllers
         public IActionResult TiposDeVenta() => TiposDeElemento(enumNegocio.Venta, nameof(TiposDeVenta));
         public IActionResult TiposDeDevolucionDeVenta() => TiposDeElemento(enumNegocio.DevolucionVenta, nameof(TiposDeDevolucionDeVenta));
         public IActionResult TiposDeSalidaDeObra() => TiposDeElemento(enumNegocio.SalidaObra, nameof(TiposDeSalidaDeObra));
+        public IActionResult TiposDeDevolucionDeObra() => TiposDeElemento(enumNegocio.DevolucionObra, nameof(TiposDeDevolucionDeObra));
 
         public IActionResult TiposDeElemento(enumNegocio negocio, string accion)
         {

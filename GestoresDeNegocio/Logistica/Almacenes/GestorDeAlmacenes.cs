@@ -26,7 +26,8 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.CuentaDeExistencias, dtm => dtm.MapFrom(dtm => dtm.CuentaDeExistencias.Expresion))
                 .ForMember(dto => dto.CuentaDeVariacion, dtm => dtm.MapFrom(dtm => dtm.CuentaDeVariacion.Expresion))
                 .ForMember(dto => dto.CuentaDeCompras, dtm => dtm.MapFrom(dtm => dtm.CuentaDeCompras.Expresion))
-                .ForMember(dto => dto.CuentaDeDevoluciones, dtm => dtm.MapFrom(dtm => dtm.CuentaDeDevoluciones.Expresion));
+                .ForMember(dto => dto.CuentaDeDevoluciones, dtm => dtm.MapFrom(dtm => dtm.CuentaDeDevoluciones.Expresion))
+                .ForMember(dto => dto.UsaPreasientos, dtm => dtm.Ignore());
 
                 CreateMap<AlmacenDto, AlmacenDtm>()
                 .ForMember(dtm => dtm.Cg, dto => dto.Ignore())
@@ -139,6 +140,7 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(AlmacenDtm almacen, AlmacenDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(almacen, elemento, parametros);
+            elemento.UsaPreasientos = almacen.UsaPreasientos(Contexto);
         }
 
     }

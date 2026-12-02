@@ -60,6 +60,46 @@ namespace Logistica {
 
             super.DespuesDeInicializarCrud(modoAccesoAlNegocio);
             this.OcultarFiltro();
+
+            if (almacenes instanceof HTMLSelectElement)
+                almacenes.addEventListener('change', () => this.AjustarColumnaDePreasientos());
+        }
+
+        //--------------------------------------------------------------------------------------------- columna Preasiento
+
+        // La columna Preasiento se oculta si el almacén filtrado no usa preasientos (su sociedad es un autónomo, que lleva estimación directa):
+        // lo dice el atributo usa-preasientos de su opción (ver DescriptorDeMovimientosDeAlmacen y AlmacenDto.UsaPreasientos), sin pedirlo al
+        // servidor. Se oculta con una clase propia, no con la de las columnas ocultas, para que no se grabe en las preferencias del usuario: si
+        // el almacén usa preasientos (o no hay almacén) se quita la clase y la columna se ve o no según lo que el usuario tenga guardado
+        private static readonly claseSinPreasientos: string = 'oculta-sin-preasientos';
+        private static readonly propiedadPreasiento: string = 'preasiento';
+
+        public CargarGrid(): Promise<boolean> {
+            const carga = super.CargarGrid();
+            carga.then(() => this.AjustarColumnaDePreasientos()).catch(() => this.AjustarColumnaDePreasientos());
+            return carga;
+        }
+
+        private get AlmacenUsaPreasientos(): boolean {
+            const almacenes = ApiControl.BuscarControl(this.PanelFiltro, ltrPropiedades.Logistica.MovimientosDeAlmacen.FiltroPorAlmacen, false);
+            if (!(almacenes instanceof HTMLSelectElement) || !(Numero(almacenes.value) > 0) || !Definido(almacenes.selectedOptions[0]))
+                return true;
+            return almacenes.selectedOptions[0].getAttribute('usa-preasientos') !== 'N';
+        }
+
+        private AjustarColumnaDePreasientos() {
+            const tabla = this.Tabla;
+            if (!Definido(tabla))
+                return;
+            const ocultar = !this.AlmacenUsaPreasientos;
+            const columnas = tabla.querySelectorAll<HTMLDivElement>(`.${ltrCss.crud.columna}[${atControl.propiedad}]`);
+            columnas.forEach(columna => {
+                if ((columna.getAttribute(atControl.propiedad) ?? '').toLowerCase() !== CrudDeMovimientosDeAlmacen.propiedadPreasiento)
+                    return;
+                columna.classList.toggle(CrudDeMovimientosDeAlmacen.claseSinPreasientos, ocultar);
+                tabla.querySelectorAll<HTMLDivElement>(`.${ltrCss.crud.celda}[headers='${columna.id}']`)
+                    .forEach(celda => celda.classList.toggle(CrudDeMovimientosDeAlmacen.claseSinPreasientos, ocultar));
+            });
         }
     }
 }

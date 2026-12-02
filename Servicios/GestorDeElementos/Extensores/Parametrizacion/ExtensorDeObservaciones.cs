@@ -207,6 +207,8 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<ObservacionesDeUnaDevolucionDeVentaDtm>().Cast<ObservacionDtm>();
                 case enumNegocio.SalidaObra:
                     return contexto.Set<ObservacionesDeUnaSalidaDeObraDtm>().Cast<ObservacionDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<ObservacionesDeUnaDevolucionDeObraDtm>().Cast<ObservacionDtm>();
             }
 
             throw new Exception($"Se debe indicar como obtener las observaciones del negocio: {negocio}");

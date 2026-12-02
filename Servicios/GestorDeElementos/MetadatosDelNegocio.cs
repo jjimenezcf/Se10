@@ -204,6 +204,9 @@ namespace GestorDeElementos
                 case enumNegocio.SalidaObra:
                     metadatos = MetadatosDeSalidasDeObra();
                     break;
+                case enumNegocio.DevolucionObra:
+                    metadatos = MetadatosDeDevolucionesDeObra();
+                    break;
                 case enumNegocio.Preasiento:
                     metadatos = MetadatosDePreasientos();
                     break;
@@ -433,6 +436,24 @@ namespace GestorDeElementos
             TipoEtapas = typeof(enumEtapasDeDevolucionDeVenta),
             EstadosDeLaEtapa = etapa => VariableDeDevolucionesDeVenta.Lista((enumEtapasDeDevolucionDeVenta)etapa),
             ListaDeEtapas = registro => ((DevolucionDeVentaDtm)registro).Lista(),
+            PlantillasPorTipoDtm = null
+        };
+
+        public static Metadatos MetadatosDeDevolucionesDeObra() => new Metadatos
+        {
+            TipoDto = typeof(TipoDeDevolucionDeObraDto),
+            TipoDtm = typeof(TipoDeDevolucionDeObraDtm),
+            EstadoDtm = typeof(EstadoDeUnaDevolucionDeObraDtm),
+            HitosDtm = typeof(HitosDeUnaDevolucionDeObraDtm),
+            ObservacionesDtm = typeof(ObservacionesDeUnaDevolucionDeObraDtm),
+            TrazaDtm = typeof(TrazasDeUnaDevolucionDeObraDtm),
+            ArchivadoresDtm = typeof(ArchivadoresDeUnaDevolucionDeObraDtm),
+            ArchivosDtm = typeof(ArchivosDeUnaDevolucionDeObraDtm),
+            DireccionesDtm = null,
+            TipoParametros = typeof(enumParametrosDeDevolucionesDeObra),
+            TipoEtapas = typeof(enumEtapasDeDevolucionDeObra),
+            EstadosDeLaEtapa = etapa => VariableDeDevolucionesDeObra.Lista((enumEtapasDeDevolucionDeObra)etapa),
+            ListaDeEtapas = registro => ((DevolucionDeObraDtm)registro).Lista(),
             PlantillasPorTipoDtm = null
         };
 

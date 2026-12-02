@@ -9,9 +9,9 @@ using Utilidades;
 namespace ServicioDeReportes.Logistica
 {
     // Documento de una salida de obra: en la cabecera de dónde sale (el almacén) y a dónde va (el expediente y su obra), con la fecha de
-    // solicitud y para cuándo se pide; en el detalle las líneas con su fecha de salida, su precio de salida y lo devuelto de cada una y, si hay
-    // sobrantes, otro detalle con cada devolución y su fecha (las fechas de cada fila pueden ser distintas a las de la cabecera, porque el
-    // material se entrega y se devuelve en varias veces)
+    // solicitud, para cuándo se pide y, debajo, la de impresión; en el detalle las líneas con su fecha y su precio de salida y, si hay
+    // sobrantes, otro detalle con cada devolución y su fecha (lo devuelto sólo se informa ahí; las fechas de cada fila pueden ser distintas
+    // a las de la cabecera, porque el material se entrega y se devuelve en varias veces)
     public class ReporteDeSalidaDeObra : IDocument
     {
         public SalidaDeObraRpt Salida { get; }
@@ -56,10 +56,15 @@ namespace ServicioDeReportes.Logistica
                         if (Salida.Datos.EntregarlaEl is not null)
                         {
                             text.Span("Entregarla el: ").SemiBold();
-                            text.Span($"{((System.DateTime)Salida.Datos.EntregarlaEl):dd-MM-yyyy}   ");
+                            text.Span($"{((System.DateTime)Salida.Datos.EntregarlaEl):dd-MM-yyyy}");
                         }
-                        text.Span("Estado: ").SemiBold();
-                        text.Span(Salida.Datos.Estado ?? string.Empty);
+                    });
+
+                    // debajo de la fecha de solicitud, cuándo se imprime el documento
+                    columna.Item().Text(text =>
+                    {
+                        text.Span("Impreso el: ").SemiBold();
+                        text.Span($"{System.DateTime.Now:dd-MM-yyyy}");
                     });
                 });
 
@@ -130,8 +135,6 @@ namespace ServicioDeReportes.Logistica
                     columns.RelativeColumn();
                     columns.RelativeColumn();
                     columns.RelativeColumn();
-                    columns.RelativeColumn();
-                    columns.RelativeColumn();
                 });
 
                 table.Header(header =>
@@ -142,8 +145,6 @@ namespace ServicioDeReportes.Logistica
                     header.Cell().Element(EstilosRpt.Negrita).AlignCenter().Text("Salida el").Style(headerStyle);
                     header.Cell().Element(EstilosRpt.Negrita).AlignRight().Text("Precio salida").Style(headerStyle);
                     header.Cell().Element(EstilosRpt.Negrita).AlignRight().Text("Importe").Style(headerStyle);
-                    header.Cell().Element(EstilosRpt.Negrita).AlignRight().Text("Devuelto").Style(headerStyle);
-                    header.Cell().Element(EstilosRpt.Negrita).AlignCenter().Text("Devuelto el").Style(headerStyle);
                 });
 
                 foreach (var linea in Salida.Lineas)
@@ -154,8 +155,6 @@ namespace ServicioDeReportes.Logistica
                     table.Cell().Element(EstilosRpt.Celda).AlignCenter().Text(linea.ServidaEl is null ? "pendiente" : ((System.DateTime)linea.ServidaEl).ToString("dd-MM-yyyy"));
                     table.Cell().Element(EstilosRpt.Celda).AlignRight().Text(linea.Servida ? linea.Precio.Moneda(decimales: Decimales(linea.Precio), alineacion: false) : string.Empty);
                     table.Cell().Element(EstilosRpt.Celda).AlignRight().Text(linea.Servida ? linea.Importe.Moneda(alineacion: false) : string.Empty);
-                    table.Cell().Element(EstilosRpt.Celda).AlignRight().Text(linea.Devuelto == 0 ? string.Empty : linea.Devuelto.Formatear(decimales: Decimales(linea.Devuelto), alineacion: false));
-                    table.Cell().Element(EstilosRpt.Celda).AlignCenter().Text(linea.DevueltoEl is null ? string.Empty : ((System.DateTime)linea.DevueltoEl).ToString("dd-MM-yyyy"));
                 }
             });
         }

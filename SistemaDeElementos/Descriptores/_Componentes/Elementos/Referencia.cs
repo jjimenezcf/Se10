@@ -188,6 +188,11 @@ namespace MVCSistemaDeElementos.Descriptores
         {
             return $"javascript:{enumNameSpaceTs.Logistica}.{funcion}('{expansor.IdHtmlGridDeRelacion};numeroDeFila')";
         }
+        // acciones del grid de líneas de la edición de una devolución de obra (ver Logistica/DevolucionesDeObra.ts)
+        internal static string DevolucionDeObra(DescriptorDeExpansor expansor, enumFunctionTs funcion)
+        {
+            return $"javascript:{enumNameSpaceTs.Logistica}.{funcion}('{expansor.IdHtmlGridDeRelacion};numeroDeFila')";
+        }
         internal static string Pedido_DevolverEntrega(DescriptorDeExpansor expansor)
         {
             return $"javascript:{enumNameSpaceTs.Logistica}.{enumFunctionTs.Pedido_DevolverEntrega}('{expansor.IdHtmlGridDeRelacion};numeroDeFila')";

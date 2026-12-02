@@ -42,6 +42,7 @@ namespace GestorDeElementos.Extensores
             if (typeof(TransicionesDeUnaVentaDtm) == tipo) return enumNegocio.Venta;
             if (typeof(TransicionesDeUnaDevolucionDeVentaDtm) == tipo) return enumNegocio.DevolucionVenta;
             if (typeof(TransicionesDeUnaSalidaDeObraDtm) == tipo) return enumNegocio.SalidaObra;
+            if (typeof(TransicionesDeUnaDevolucionDeObraDtm) == tipo) return enumNegocio.DevolucionObra;
             if (typeof(TransicionesDeUnCircuitoDocDtm) == tipo) return enumNegocio.CircuitoDoc;
             if (typeof(TransicionesDeUnPagoDtm) == tipo) return enumNegocio.Pago;
             if (typeof(TransicionesDeUnaRemesaPagDtm) == tipo) return enumNegocio.RemesaPag;
@@ -269,6 +270,8 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<TransicionesDeUnaDevolucionDeVentaDtm>().Cast<TransicionDtm>();
                 case enumNegocio.SalidaObra:
                     return contexto.Set<TransicionesDeUnaSalidaDeObraDtm>().Cast<TransicionDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<TransicionesDeUnaDevolucionDeObraDtm>().Cast<TransicionDtm>();
             }
             throw new Exception($"Se debe indicar como obtener el dbSet de los Transicions del negocio: {negocio}");
         }

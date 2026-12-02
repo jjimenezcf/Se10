@@ -33,6 +33,8 @@ namespace ModeloDeDto.Logistica
             Ayuda = "Indique el material: sólo unitarios de naturaleza de clase material, no servicios",
             TipoDeControl = enumTipoControl.ListaDinamica,
             SeleccionarDe = typeof(UnitarioDto),
+            // en la lista se ve "(referencia) nombre" del unitario
+            MostrarExpresion = "([" + nameof(UnitarioDto.Referencia) + "]) [" + nameof(UnitarioDto.Nombre) + "]",
             GuardarEn = nameof(IdUnitario),
             Controlador = nameof(enumControladoresMt.Unitarios),
             VistaDondeNavegar = enumVistasMts.CrudUnitarios,

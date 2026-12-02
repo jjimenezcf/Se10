@@ -156,6 +156,9 @@ const ltrEspanes = {
         SalidasDeObra: {
             Lineas: 'lineasdeunasalidadeobra',
             Sobrantes: 'sobrantesdeobra'
+        },
+        DevolucionesDeObra: {
+            Lineas: 'lineasdeunadevoluciondeobra'
         }
     },
     Venta: {
@@ -246,6 +249,9 @@ const ltrModalDeCrearRelacion = {
         },
         SalidasDeObra: {
             Lineas: ltrEspanes.Logistica.SalidasDeObra.Lineas
+        },
+        DevolucionesDeObra: {
+            Lineas: ltrEspanes.Logistica.DevolucionesDeObra.Lineas
         }
     }
 };

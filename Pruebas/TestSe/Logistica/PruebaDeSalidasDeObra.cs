@@ -147,7 +147,7 @@ namespace TestLogistica
             });
 
             _informe.Paso("El usuario web la envía al almacén (DSO: Solicitar)");
-            _salida = Releer().Transitar(_contexto, InzSalidasDeObra.n_tran_dso_solicitar, delSistema: false);
+            _salida = Releer().TransitarALaEtapa(_contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado.EstadosDeLaEtapa(), delSistema: false);
             _salida = Releer();
             _informe.Comprobar(_salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado), "la salida está solicitada", $"está en '{_salida.Estado(_contexto).Nombre}'");
             _informe.Comprobar(_salida.SolicitadoEl?.Date == DateTime.Today, "al solicitarla sin fecha de solicitud, se solicita hoy", $"solicitado el {_salida.SolicitadoEl:dd/MM/yyyy}");
@@ -191,7 +191,7 @@ namespace TestLogistica
             _informe.Comprobar(Releer().EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo), "la salida sigue sirviéndose");
 
             _informe.Paso("El almacenero la cierra (DSO: Cerrar) con lo pendiente sin servir");
-            _salida = Releer().Transitar(_contexto, InzSalidasDeObra.n_tran_dso_cerrar, delSistema: false);
+            _salida = Releer().TransitarALaEtapa(_contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado.EstadosDeLaEtapa(), delSistema: false);
             _salida = Releer();
             _informe.Comprobar(_salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado), "la salida está cerrada", $"está en '{_salida.Estado(_contexto).Nombre}'");
             EsperarError("cerrada no se devuelve sobrante", () => ExtensorDeSalidasDeObra.DevolverSobrante(_contexto, linea2.Id, null, 1), "devolución de obra");

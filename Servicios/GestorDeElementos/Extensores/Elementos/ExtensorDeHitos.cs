@@ -38,6 +38,7 @@ namespace GestorDeElementos.Extensores
             if (typeof(HitosDeUnaVentaDtm) == tipo) return enumNegocio.Venta;
             if (typeof(HitosDeUnaDevolucionDeVentaDtm) == tipo) return enumNegocio.DevolucionVenta;
             if (typeof(HitosDeUnaSalidaDeObraDtm) == tipo) return enumNegocio.SalidaObra;
+            if (typeof(HitosDeUnaDevolucionDeObraDtm) == tipo) return enumNegocio.DevolucionObra;
             if (typeof(HitosDeUnPreasientoDtm) == tipo) return enumNegocio.Preasiento;
             if (typeof(HitosDeUnPleitoDtm) == tipo) return enumNegocio.Pleito;
             if (typeof(HitosDeUnPresupuestoDtm) == tipo) return enumNegocio.Presupuesto;
@@ -77,6 +78,8 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<HitosDeUnaDevolucionDeVentaDtm>().Cast<HitoDtm>();
                 case enumNegocio.SalidaObra:
                     return contexto.Set<HitosDeUnaSalidaDeObraDtm>().Cast<HitoDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<HitosDeUnaDevolucionDeObraDtm>().Cast<HitoDtm>();
                 case enumNegocio.Preasiento:
                     return contexto.Set<HitosDeUnPreasientoDtm>().Cast<HitoDtm>();
                 case enumNegocio.Pleito:

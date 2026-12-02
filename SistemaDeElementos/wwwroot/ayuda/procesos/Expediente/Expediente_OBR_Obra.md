@@ -28,6 +28,11 @@ en la que se le pueden asociar presupuestos o en ejecución: en este tipo, **OBR
 admite salidas ni devoluciones de sobrante. Lo servido menos lo devuelto suma en sus gastos y se ve en el apartado *Entregas de almacén*
 (ver `procesos/SalidaObra/SalidaObra_DSO_General.md`).
 
+**Devoluciones al almacén.** El material que vuelve de su obra a un almacén con una **devolución de obra** (Logística) se ve en el
+apartado *Devoluciones al almacén* (lo recibido en el almacén) y su importe, al precio medio del material en la obra, se descuenta de sus
+gastos. Nunca se devuelve más de lo que hay en la obra: lo recepcionado de pedidos más lo entregado desde los almacenes menos lo ya
+devuelto (ver `procesos/DevolucionObra/DevolucionObra_DDO_General.md`).
+
 ## Transiciones
 
 ### OBR: Abierto ---> OBR: Iniciar --> OBR: Iniciado

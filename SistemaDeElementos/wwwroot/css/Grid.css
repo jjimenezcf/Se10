@@ -634,6 +634,15 @@ td > a {
     padding: unset;
 }
 
+/* columna Preasiento de los movimientos de un almacén que no usa preasientos (autónomo, ver MovimientosDeAlmacen.ts): como columna-oculta,
+   pero con otra clase para que no se grabe en las preferencias del usuario */
+.oculta-sin-preasientos {
+    width: 0px;
+    display: none !important;
+    visibility: hidden;
+    padding: unset;
+}
+
 .columna-alineacion-derecha {
     padding-right: 10px;
 }

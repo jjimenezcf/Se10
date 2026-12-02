@@ -336,7 +336,8 @@ const ltrMenus = {
             },
             Inventario: {
                 PrepararRecuento: 'preparar-recuento',
-                VenderMaterial: 'vender-material'
+                VenderMaterial: 'vender-material',
+                SalidaAObra: 'salida-a-obra'
             },
             Ventas: {
                 DevolverLinea: 'devolver-linea-venta',
@@ -348,6 +349,10 @@ const ltrMenus = {
                 Servir: 'servir-salida-obra',
                 ServicioParcial: 'servicio-parcial-salida-obra',
                 DevolverSobrante: 'devolver-sobrante-obra'
+            },
+            // ver eventosDeMf.Ddo_* en Enumerados.cs
+            DevolucionesDeObra: {
+                Recibir: 'recibir-devolucion-obra'
             }
         },
         MaestrosTecnico: {

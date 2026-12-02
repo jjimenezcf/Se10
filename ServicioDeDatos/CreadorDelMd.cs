@@ -88,6 +88,8 @@ namespace ServicioDeDatos
 
             DefinirTablasDeSalidasDeObra(modelBuilder);
 
+            DefinirTablasDeDevolucionesDeObra(modelBuilder);
+
             DefinirTablasDeGuarderias(modelBuilder);
 
         }
@@ -235,6 +237,25 @@ namespace ServicioDeDatos
 
             ModeloDeSalidaDeObra.DatosDeLineaDeUnaSalidaDeObra(modelBuilder);
             ModeloDeSalidaDeObra.DatosDeSobranteDeObra(modelBuilder);
+        }
+
+        private static void DefinirTablasDeDevolucionesDeObra(ModelBuilder modelBuilder)
+        {
+            ModeloDeDevolucionDeObra.EstadosDeUnaDevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.TransicionesDeUnaDevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.AccionesDeUnaDevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.TipoDeDevolucionDeObra(modelBuilder);
+
+            ModeloDeDevolucionDeObra.DevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.Trazas(modelBuilder);
+            ModeloDeDevolucionDeObra.Auditoria(modelBuilder);
+            ModeloDeDevolucionDeObra.Archivos(modelBuilder);
+            ModeloDeDevolucionDeObra.Observaciones(modelBuilder);
+            ModeloDeDevolucionDeObra.Permisos(modelBuilder);
+            ModeloDeDevolucionDeObra.Historia(modelBuilder);
+            ModeloDeDevolucionDeObra.Archivadores(modelBuilder);
+
+            ModeloDeDevolucionDeObra.DatosDeLineaDeUnaDevolucionDeObra(modelBuilder);
         }
 
         private static void DefinirEsquemaDeSeguridad(ModelBuilder modelBuilder)

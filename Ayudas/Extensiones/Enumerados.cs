@@ -523,6 +523,15 @@ namespace Utilidades
         Dso_FiltrosPorClaseDeUnitario,
         Dso_FiltrosDeExpediente,
 
+        // devoluciones de obra (ver Logistica/DevolucionesDeObra.ts)
+        Ddo_Tras_Seleccionar_Almacen,
+        Ddo_Tras_Blanquear_Almacen,
+        Ddo_InicializarModalParaCrearLineas,
+        Ddo_RecibirLinea,
+        Ddo_AnularRecepcion,
+        Ddo_FiltrosPorClaseDeUnitario,
+        Ddo_FiltrosDeExpediente,
+
         Ddv_Tras_Seleccionar_Venta,
         Ddv_Tras_Blanquear_Venta,
         Ddv_Tras_Seleccionar_LineaDeVenta,
@@ -534,6 +543,9 @@ namespace Utilidades
         Mal_IrAlPreasiento,
 
         Inv_IrAlUnitario,
+        // salida a obra desde el inventario (CrearSalidaDeObraDto, ver Logistica/Inventario.ts)
+        Inv_FiltrosDeExpediente,
+        Inv_RecalcularCosteDeLaSalida,
 
         Neg_ProcesarOpcionDeMenuLista,
 
@@ -1055,9 +1067,16 @@ namespace Utilidades
         // modal de devolución de sobrante de una línea servida (DevolverSobranteDto, ver Logistica.Dso_DevolverLinea)
         public const string Dso_DevolverSobrante = "devolver-sobrante-obra";
 
+        // devoluciones de obra: "Imprimir seleccionado" imprime el documento de devolución (ver DevolucionesDeObraController.ProcesarOpcionMf)
+        public const string Ddo_ModalDeImprimir = ModalDeImprimir;
+        // "Recibir" del menú de edición: recibe todas las líneas pendientes y cierra el documento (ver ExtensorDeDevolucionesDeObra.RecibirTodo)
+        public const string Ddo_Recibir = "recibir-devolucion-obra";
+
         public const string Ral_ImportarRecuento = "importar-recuento";
         public const string Ral_PrepararRecuento = "preparar-recuento";
         public const string Ral_VenderMaterial = "vender-material";
+        // salida a obra del material de la fila del inventario (CrearSalidaDeObraDto, ver SalidasDeObraController.epCrearSalidaDeObra)
+        public const string Ral_SalidaAObra = "salida-a-obra";
         public const string Ral_AplicarRecuento = "aplicar-recuento";
 
         // opciones del menú de un almacén que navegan a otros mantenimientos con el almacén fijado (ver DescriptorDeAlmacenes)

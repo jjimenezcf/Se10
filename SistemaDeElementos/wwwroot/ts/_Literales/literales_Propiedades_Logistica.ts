@@ -127,6 +127,15 @@ namespace ltrPropiedades {
                 Total: 'Total',
                 Servido: 'Servido',
                 Facturar: 'Facturar'
+            },
+            // propiedades de la modal de salida a obra (ver CrearSalidaDeObraDto)
+            SalidaAObra: {
+                IdAlmacen: 'IdAlmacen',
+                IdUnitario: 'IdUnitario',
+                Expediente: 'Expediente',
+                Fecha: 'Fecha',
+                Cantidad: 'Cantidad',
+                Coste: 'Coste'
             }
         },
         Regularizacion: {
@@ -241,6 +250,19 @@ namespace ltrPropiedades {
             },
             Sobrante: {
                 Id: 'Id'
+            }
+        },
+        // devoluciones de obra (ver Logistica/DevolucionesDeObra.ts)
+        DevolucionDeObra: {
+            esAlmacenero: 'esalmacenero',
+            Almacen: 'almacen',
+            // línea sobre la que se ejecuta una acción (ver ltrDeUnaDevolucionDeObra.IdLinea)
+            IdLinea: 'IdLinea',
+            linea: {
+                orden: 'orden',
+                unitario: 'unitario',
+                recibida: 'recibida',
+                recibidaEl: 'recibidael'
             }
         },
     };

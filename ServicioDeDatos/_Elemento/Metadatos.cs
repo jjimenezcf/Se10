@@ -256,6 +256,8 @@ namespace ServicioDeDatos.Elemento
         internal const string DEVOLUCIONVENTA = nameof(DEVOLUCIONVENTA);
         // ha de coincidir con enumNegocio.SalidaObra (sin guiones): ApiTipoDeElementoDtm.Negocio deduce el negocio de la tabla de tipo
         internal const string SALIDAOBRA = nameof(SALIDAOBRA);
+        // ha de coincidir con enumNegocio.DevolucionObra (sin guiones): ApiTipoDeElementoDtm.Negocio deduce el negocio de la tabla de tipo
+        internal const string DEVOLUCIONOBRA = nameof(DEVOLUCIONOBRA);
 
 
         internal const string AULA = nameof(AULA);
@@ -678,6 +680,7 @@ namespace ServicioDeDatos.Elemento
         internal const string ID_LINEA_DEVOLUCION_VENTA = nameof(ID_LINEA_DEVOLUCION_VENTA);
         internal const string ID_LINEA_SALIDA_OBRA = nameof(ID_LINEA_SALIDA_OBRA);
         internal const string ID_SOBRANTE_OBRA = nameof(ID_SOBRANTE_OBRA);
+        internal const string ID_LINEA_DEVOLUCION_OBRA = nameof(ID_LINEA_DEVOLUCION_OBRA);
         internal const string ID_IVA_R = nameof(ID_IVA_R);
         internal const string ID_IVA_S = nameof(ID_IVA_S);
         internal const string ID_IRPF = nameof(ID_IRPF);

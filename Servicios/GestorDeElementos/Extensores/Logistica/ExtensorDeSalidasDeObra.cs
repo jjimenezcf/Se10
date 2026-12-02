@@ -15,32 +15,30 @@ namespace GestorDeElementos.Extensores
     // Lógica de las salidas de obra (negocio SalidaObra, prefijo DSO): material que sale de un almacén a la obra de un expediente.
     //   DSO: En cumplimentación --(DSO: Cancelar)--> DSO: Cancelado
     //   DSO: En cumplimentación --(DSO: Solicitar)--> DSO: Solicitado --(DSO: Rechazar)--> DSO: Cancelado
-    //   DSO: En cumplimentación | DSO: Solicitado --(Servido (Auto))--> DSO: Sirviendo --(DSO: Cerrar (Auto))--> DSO: Cerrado  (opción "Servir")
-    //   DSO: En cumplimentación | DSO: Solicitado --(Al servir (Auto))--> DSO: Sirviendo                                       (servir una línea)
     //   DSO: Sirviendo --(DSO: Cerrar)--> DSO: Cerrado
+    // y, del sistema, una por cada cambio de etapa (sus nombres sólo están en InzSalidasDeObra; aquí se transita por etapas, ver PasarASirviendo):
+    //   DSO_Etapa_Cumplimentacion --> DSO_Etapa_Solicitado --> DSO_Etapa_Sirviendo --> DSO_Etapa_Cerrado
     // Servir, añadir líneas una vez solicitada, anular salidas y devolver o anular sobrantes lo hace sólo quien tiene la característica de
     // almacenero (ver ExtensorDeCaracteristicas); quien no la tiene cumplimenta la salida y la envía al almacén con DSO: Solicitar.
     // Cada línea servida tiene su salida del almacén (tipo de movimiento Consumo) y cada sobrante su entrada (Devolución de consumo), con su
     // preasiento si procede (ver ExtensorDePreasientos.PreasentarConsumoEnObra) y el barrido de los movimientos posteriores
     public static class ExtensorDeSalidasDeObra
     {
-        // los nombres de transición son únicos en el negocio (cada una tiene su permiso): desde solicitado las del sistema llevan otro nombre
-        public const string n_tran_dso_servido_auto = "DSO: Servido (Auto)";
-        public const string n_tran_dso_al_servir_auto = "DSO: Al servir (Auto)";
-        public const string n_tran_dso_servido_desde_solicitado_auto = "DSO: Servido lo solicitado (Auto)";
-        public const string n_tran_dso_al_servir_lo_solicitado_auto = "DSO: Al servir lo solicitado (Auto)";
-        public const string n_tran_dso_cerrar_auto = "DSO: Cerrar (Auto)";
-
-        // Pasa a sirviendo desde cumplimentación o desde solicitado con la transición del sistema que toca (servirlo todo o una línea); si ya
-        // se está sirviendo no transita
-        private static SalidaDeObraDtm PasarASirviendo(this SalidaDeObraDtm salida, ContextoSe contexto, bool todo)
+        // Al empezar a servir (todo o una línea) la salida ha de estar sirviéndose: desde cumplimentación pasa por solicitado y de ahí a
+        // sirviendo, cada paso con la transición del sistema que cambia de etapa (TransitarALaEtapa, nunca por el nombre de la transición:
+        // los nombres se definen en el inicializador y pueden cambiar); si ya se está sirviendo no transita
+        private static SalidaDeObraDtm PasarASirviendo(this SalidaDeObraDtm salida, ContextoSe contexto)
         {
             if (salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cumplimentacion))
-                return salida.Transitar(contexto, todo ? n_tran_dso_servido_auto : n_tran_dso_al_servir_auto, delSistema: true);
+                salida = salida.TransitarALaEtapa(contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado.EstadosDeLaEtapa());
             if (salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado))
-                return salida.Transitar(contexto, todo ? n_tran_dso_servido_desde_solicitado_auto : n_tran_dso_al_servir_lo_solicitado_auto, delSistema: true);
+                salida = salida.TransitarALaEtapa(contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo.EstadosDeLaEtapa());
             return salida;
         }
+
+        // Al servirlo todo la salida se cierra con la transición del sistema de sirviendo a cerrado
+        private static SalidaDeObraDtm Cerrar(this SalidaDeObraDtm salida, ContextoSe contexto)
+            => salida.TransitarALaEtapa(contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado.EstadosDeLaEtapa());
 
         // Sólo el almacenero sirve, anula salidas y devuelve o anula sobrantes; a quien no lo es se le dice por qué y, si la salida está en
         // cumplimentación, que la envíe al almacén
@@ -267,9 +265,9 @@ namespace GestorDeElementos.Extensores
 
         /// <summary>
         /// Opción "Servir" del menú de edición (sólo el almacenero): sirve todas las líneas pendientes, cada una a su fecha de servicio (ver
-        /// FechaDeServicio), y cierra el documento: DSO: En cumplimentación o DSO: Solicitado --(Servido (Auto))--> DSO: Sirviendo --(DSO:
-        /// Cerrar (Auto))--> DSO: Cerrado. Si ya se está sirviendo sólo sirve lo pendiente y lo cierra. Si no hay stock para alguna línea no se
-        /// sirve nada. Devuelve la salida releída
+        /// FechaDeServicio), y cierra el documento: pasa a sirviendo (ver PasarASirviendo) y, servido todo, de sirviendo a cerrado, siempre con
+        /// las transiciones del sistema que cambian de etapa. Si ya se está sirviendo sólo sirve lo pendiente y lo cierra. Si no hay stock para
+        /// alguna línea no se sirve nada. Devuelve la salida releída
         /// </summary>
         public static SalidaDeObraDtm ServirTodo(ContextoSe contexto, SalidaDeObraDtm salida)
         {
@@ -300,7 +298,7 @@ namespace GestorDeElementos.Extensores
                 }
             }
 
-            salida = salida.PasarASirviendo(contexto, todo: true);
+            salida = salida.PasarASirviendo(contexto);
 
             var salidas = new List<string>();
             foreach (var linea in pendientes)
@@ -313,7 +311,7 @@ namespace GestorDeElementos.Extensores
                 salida.CrearTraza(contexto, "Salida servida", $"{contexto.Usuario.Expresion} ha servido desde el almacén '{salida.Almacen(contexto).Expresion}' a la obra del expediente '{salida.Expediente(contexto).Referencia}':{Environment.NewLine}{string.Join(Environment.NewLine, salidas)}");
 
             salida = contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
-            salida = salida.Transitar(contexto, n_tran_dso_cerrar_auto, delSistema: true);
+            salida = salida.Cerrar(contexto);
             salida.OlvidarGastosDelExpediente();
             return contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
         }
@@ -321,7 +319,7 @@ namespace GestorDeElementos.Extensores
         /// <summary>
         /// Check "Servir" de una línea (cantidad null: toda la línea, a la fecha de servicio) o entrega parcial (ServicioParcialDto: la fecha y
         /// la cantidad indicadas). Si se sirve menos de lo pedido, la línea se queda con lo servido y lo que falta pasa a una línea nueva
-        /// pendiente. Si la salida está en cumplimentación pasa a sirviendo: DSO: En cumplimentación --(DSO: Al servir (Auto))--> DSO: Sirviendo.
+        /// pendiente. Si la salida está en cumplimentación o solicitada pasa a sirviendo (ver PasarASirviendo).
         /// Devuelve la salida releída
         /// </summary>
         public static SalidaDeObraDtm ServirLinea(ContextoSe contexto, int idLinea, DateTime? fecha, decimal? cantidad)
@@ -352,7 +350,7 @@ namespace GestorDeElementos.Extensores
                     (cantidad is null ? ". Use la entrega parcial de la línea" : ""));
             }
 
-            salida = salida.PasarASirviendo(contexto, todo: false);
+            salida = salida.PasarASirviendo(contexto);
 
             var detalle = new List<string>();
             var pendiente = linea.Cantidad - aServir;
@@ -434,6 +432,86 @@ namespace GestorDeElementos.Extensores
                 (referencia is null ? "" : $" (movimiento '{referencia}')") + ", que vuelve a estar pendiente de servir");
             salida.OlvidarGastosDelExpediente();
             return contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
+        }
+
+        //------------------------------------------------------------------------------------------------------------- desde el inventario
+
+        // Precio medio del material en el almacén a una fecha (el del último movimiento hasta ese día): es el precio al que saldría; 0 si no
+        // hay movimientos
+        public static decimal CosteEnElAlmacen(ContextoSe contexto, int idAlmacen, int idUnitario, DateTime fecha)
+            => ExtensorDeAlmacenes.UltimoMovimientoHasta(contexto, idAlmacen, idUnitario, fecha.Date.AddDays(1).AddTicks(-1))?.Valor ?? 0;
+
+        /// <summary>
+        /// Salida a obra desde la consulta de inventario (modal CrearSalidaDeObraDto), como la venta de material: crea la salida de obra con
+        /// una línea del material, la sirve a la fecha indicada (salida del almacén al precio medio vigente, con su preasiento y el barrido) y
+        /// la cierra. Sólo el almacenero (ver ServirLinea). La fecha no puede ser posterior a hoy ni anterior o igual al último cierre contable.
+        /// Devuelve la salida releída
+        /// </summary>
+        public static SalidaDeObraDtm CrearSalidaDeMaterial(ContextoSe contexto, int idAlmacen, int idUnitario, int idExpediente, DateTime fecha, decimal cantidad)
+        {
+            fecha = fecha.Date;
+            if (idAlmacen == 0) GestorDeErrores.Emitir("Ha de indicar el almacén");
+            if (idUnitario == 0) GestorDeErrores.Emitir("Ha de indicar el material");
+            if (idExpediente == 0) GestorDeErrores.Emitir("Ha de indicar el expediente a cuya obra va el material");
+            if (cantidad <= 0) GestorDeErrores.Emitir("La cantidad de salida ha de ser mayor que 0");
+            ValidarFecha(fecha, "salida");
+            if (!contexto.EsAlmacenero())
+                GestorDeErrores.Emitir($"No puede sacar material del almacén a la obra: sólo lo puede hacer quien tiene la característica de almacenero ('{enumCaracteristica.Almacenero.NombreDelPermiso()}')");
+
+            var almacen = contexto.SeleccionarPorId<AlmacenDtm>(idAlmacen);
+            var unitario = contexto.SeleccionarPorId<UnitarioDtm>(idUnitario);
+            var tipo = contexto.Set<TipoDeSalidaDeObraDtm>().Where(t => t.Activo && t.PermiteCrear).OrderBy(t => t.Id).FirstOrDefault();
+            if (tipo is null)
+                GestorDeErrores.Emitir($"No hay definido ningún tipo de {enumNegocio.SalidaObra.Singular(true)} activo que permita crear, no se puede sacar el material a la obra");
+
+            var transaccion = contexto.IniciarTransaccion();
+            try
+            {
+                // la cabecera valida el expediente (etapa y sociedad) y que la fecha de solicitud sea posterior al último cierre contable
+                var salida = new SalidaDeObraDtm
+                {
+                    IdCg = almacen.IdCg,
+                    IdTipo = tipo.Id,
+                    IdEstado = 0,
+                    Nombre = $"Salida de {unitario.Nombre}".Left(IDominio.Longitud(IDominio.VARCHAR_250) - 1),
+                    IdAlmacen = idAlmacen,
+                    IdExpediente = idExpediente,
+                    SolicitadoEl = fecha,
+                    EntregarlaEl = fecha
+                }.Insertar(contexto);
+
+                // la línea se pide para la fecha de salida, que puede ser anterior a hoy: se graba como acción para no validar la fecha de
+                // entrega (ver GestorDeLineasDeUnaSalidaDeObra.AntesDePersistir); el material sí se valida
+                var linea = new LineaDeUnaSalidaDeObraDtm
+                {
+                    IdElemento = salida.Id,
+                    Orden = IncrementarOrdenEn(contexto),
+                    IdUnitario = idUnitario,
+                    Cantidad = cantidad,
+                    EntregarEl = fecha,
+                    Precio = 0
+                };
+                linea.ValidarQueEsUnMaterial(contexto);
+                linea = linea.Insertar(contexto, parametros: new Dictionary<string, object> { { ltrParametrosNeg.EstaEjecutandoUnaAccion, true } });
+
+                salida.CrearTraza(contexto, "Salida a obra desde el inventario",
+                    $"Salida realizada por {contexto.Usuario.Expresion} desde el inventario del almacén '{almacen.Expresion}'{Environment.NewLine}" +
+                    $"Material: {unitario.Expresion}{Environment.NewLine}" +
+                    $"Expediente: {salida.Expediente(contexto).Expresion}{Environment.NewLine}" +
+                    $"Fecha: {fecha:dd/MM/yyyy}, cantidad: {cantidad:0.####}");
+
+                // sirve la línea (valida el stock, el periodo abierto y que sea almacenero) y cierra la salida
+                salida = ServirLinea(contexto, linea.Id, fecha, cantidad);
+                salida = salida.Cerrar(contexto);
+
+                contexto.Commit(transaccion);
+                return contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
+            }
+            catch
+            {
+                contexto.Rollback(transaccion);
+                throw;
+            }
         }
 
         //------------------------------------------------------------------------------------------------------------- sobrantes

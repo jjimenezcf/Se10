@@ -292,12 +292,13 @@ namespace GestorDeElementos.Extensores
             var cache = ServicioDeCaches.Obtener(CacheDe.Exp_Gastos);
             if (!cache.ContainsKey(expediente.Id.ToString()))
             {
-                // no depende de si el tipo usa presupuestos: lo imputado (facturas, apuntes, entregas en su obra) siempre cuenta
+                // no depende de si el tipo usa presupuestos: lo imputado (facturas, apuntes, entregas en su obra) siempre cuenta, y lo
+                // devuelto desde su obra a los almacenes (devoluciones de obra) se descuenta
                 var fars = expediente.FacturasRec(contexto);
                 var apuntes = expediente.Detalles<ApunteDeExpedienteDtm>(contexto).Where(a => a.Clase == enumApunteDeExpediente.Gasto);
 
                 cache[expediente.Id.ToString()] = fars.Sum(f => f.BaseImponible) + apuntes.Sum(a => a.Valor) + expediente.Recepcionado(contexto)
-                    + expediente.EntregadoDesdeAlmacenes(contexto);
+                    + expediente.EntregadoDesdeAlmacenes(contexto) - expediente.DevueltoDesdeLaObra(contexto);
             }
             return (decimal)cache[expediente.Id.ToString()];
         }

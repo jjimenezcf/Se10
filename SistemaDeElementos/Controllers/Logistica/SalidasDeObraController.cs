@@ -228,6 +228,24 @@ namespace MVCSistemaDeElementos.Controllers
             return (salida.Id, "Se ha anulado el sobrante y su entrada en el almacén");
         });
 
+        // Salida a obra desde la consulta de inventario (modal CrearSalidaDeObraDto, ver Inventario.ts): crea la salida de obra con su línea,
+        // la sirve (salida del almacén, su preasiento si procede y el barrido) y la cierra (ver ExtensorDeSalidasDeObra.CrearSalidaDeMaterial).
+        // Devuelve la url de edición de la salida
+        public JsonResult epCrearSalidaDeObra(string parametrosJson) => EjecutarAccion(parametrosJson, nameof(epCrearSalidaDeObra), "Error al crear la salida a obra.", parametros =>
+        {
+            var idAlmacen = (int)parametros.LeerValor<long>(nameof(CrearSalidaDeObraDto.IdAlmacen), 0);
+            var idUnitario = (int)parametros.LeerValor<long>(nameof(CrearSalidaDeObraDto.IdUnitario), 0);
+            var idExpediente = (int)parametros.LeerValor<long>(nameof(CrearSalidaDeObraDto.IdExpediente), 0);
+            var fecha = parametros.LeerValor<DateTime?>(nameof(CrearSalidaDeObraDto.Fecha), null);
+            var cantidad = parametros.LeerValor<decimal?>(nameof(CrearSalidaDeObraDto.Cantidad), null);
+            if (fecha is null) GestorDeErrores.Emitir("Ha de indicar la fecha de salida");
+            if (cantidad is null) GestorDeErrores.Emitir("Ha de indicar la cantidad de salida");
+
+            var salida = ExtensorDeSalidasDeObra.CrearSalidaDeMaterial(Contexto, idAlmacen, idUnitario, idExpediente, (DateTime)fecha, (decimal)cantidad);
+            return (new { salida.Id, Url = enumNegocio.SalidaObra.UrlDeEdicion(Contexto, salida.Id) },
+                    $"Se ha creado, servido y cerrado la {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}'");
+        });
+
         public IActionResult MaestrosDeSalidasDeObra()
         {
             var r = new Resultado();

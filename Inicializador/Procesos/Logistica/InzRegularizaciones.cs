@@ -23,6 +23,8 @@ namespace Inicializador.Logistica
                 Transiciones(contexto);
                 Tipos(contexto);
                 DefinirEtapas(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Regularizacion);
                 contexto.Commit(tran);
             }
             catch (Exception ex)

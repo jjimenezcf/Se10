@@ -26,6 +26,8 @@ namespace Inicializador.Contabilidad
                 DefinirEtapas(contexto);
                 InzLoteContable.ModeloDeLotesContables(contexto);
                 InzLoteEstimacionDirecta.ModeloDeLotesEstimacion(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Preasiento);
                 contexto.Commit(tran);
             }
             catch(Exception ex) 

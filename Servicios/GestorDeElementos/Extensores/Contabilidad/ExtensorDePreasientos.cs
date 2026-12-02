@@ -901,6 +901,13 @@ namespace GestorDeElementos.Extensores
                 return;
             }
 
+            // devolución de obra: vuelve de la obra al almacén al precio medio del material en la obra, como un sobrante
+            if (movimiento.IdLineaDeDevolucionDeObra is not null)
+            {
+                movimiento.PreasentarDevolucionDeObra(contexto, generandoPreasientosAntiguos);
+                return;
+            }
+
             // devolución de venta: lo devuelto vuelve a las existencias al precio al que salió, al revés que la venta (al debe existencias y al
             // haber la variación), salvo que el almacén use la variación de existencias (ver PreasentarVariacionDeExistencias)
             if (movimiento.IdLineaDeDevolucionDeVenta is not null)
@@ -1370,6 +1377,32 @@ namespace GestorDeElementos.Extensores
             var concepto = esSobrante ? $"Sobrante de obra '{salida.Referencia}'" : $"Salida a obra '{salida.Referencia}'";
             movimiento.PreasentarVariacionDeExistencias(contexto, esSobrante ? importe : -importe, concepto, generandoPreasientosAntiguos,
                 conceptoDelApunte: $"{(esSobrante ? "sobrante" : "salida")} obra '{salida.Referencia}' exp. '{expediente.Referencia}', Mat: '{unitario.Referencia}'",
+                cuentaDeGasto: cuentaDeGasto.Codigo);
+        }
+
+        // Entrada en el almacén de una línea de una devolución de obra: como un sobrante de obra (al debe existencias y al haber la cuenta de
+        // consumo del tipo del expediente o, si no tiene, la de gasto de la naturaleza del material), salvo que el almacén use la variación de
+        // existencias (ver PreasentarVariacionDeExistencias)
+        private static void PreasentarDevolucionDeObra(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto, bool generandoPreasientosAntiguos)
+        {
+            var origen = movimiento.OrigenEnDevolucionDeObra(contexto);
+            if (origen is null)
+                return;
+
+            var (devolucion, _) = origen.Value;
+            var expediente = devolucion.Expediente(contexto);
+            var unitario = movimiento.Unitario(contexto, aplicarJoin: true);
+            var cuentaDeGasto = ExtensorDeCuentas.LeerCuenta(contexto, contexto.SeleccionarPorId<TipoDeExpedienteDtm>(expediente.IdTipo).IdCuentaDeConsumo);
+            if (cuentaDeGasto is null)
+            {
+                var naturaleza = unitario.Naturaleza(contexto, aplicarJoin: true);
+                if (naturaleza.IdCuentaDeGasto == null)
+                    GestorDeErrores.Emitir($"Ha de indicar la cuenta del gasto para la naturaleza '{naturaleza.Expresion}' o la cuenta de consumo del tipo del expediente '{expediente.Referencia}'");
+                cuentaDeGasto = naturaleza.CuentaDeGasto(contexto);
+            }
+
+            movimiento.PreasentarVariacionDeExistencias(contexto, movimiento.Cantidad * movimiento.Precio, $"Devolución de obra '{devolucion.Referencia}'", generandoPreasientosAntiguos,
+                conceptoDelApunte: $"dev. obra '{devolucion.Referencia}' exp. '{expediente.Referencia}', Mat: '{unitario.Referencia}'",
                 cuentaDeGasto: cuentaDeGasto.Codigo);
         }
 

@@ -99,6 +99,8 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<TipoDeDevolucionDeVentaDtm>().Cast<ITipoDeElementoDtm>();
                 case enumNegocio.SalidaObra:
                     return contexto.Set<TipoDeSalidaDeObraDtm>().Cast<ITipoDeElementoDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<TipoDeDevolucionDeObraDtm>().Cast<ITipoDeElementoDtm>();
             }
 
             throw new Exception($"Se debe indicar como obtener los tipos del negocio: {negocio}");
@@ -150,6 +152,8 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<TipoDeDevolucionDeVentaDtm>().Cast<TipoConFlujoDtm>();
                 case enumNegocio.SalidaObra:
                     return contexto.Set<TipoDeSalidaDeObraDtm>().Cast<TipoConFlujoDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<TipoDeDevolucionDeObraDtm>().Cast<TipoConFlujoDtm>();
             }
 
             throw new Exception($"Se debe indicar como obtener los tipos con flujo del negocio: {negocio}");

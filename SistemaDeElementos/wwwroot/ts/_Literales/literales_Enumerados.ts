@@ -77,7 +77,8 @@ enum enumNegocio {
     CierreContable = 'CierreContable',
     Venta = 'Venta',
     DevolucionVenta = 'DevolucionVenta',
-    SalidaObra = 'SalidaObra'
+    SalidaObra = 'SalidaObra',
+    DevolucionObra = 'DevolucionObra'
 }
 
 const enumClaseDeContrato = {

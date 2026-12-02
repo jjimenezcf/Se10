@@ -48,6 +48,7 @@ namespace GestorDeElementos.Extensores
             if (typeof(EstadoDeUnaVentaDtm) == tipo) return enumNegocio.Venta;
             if (typeof(EstadoDeUnaDevolucionDeVentaDtm) == tipo) return enumNegocio.DevolucionVenta;
             if (typeof(EstadoDeUnaSalidaDeObraDtm) == tipo) return enumNegocio.SalidaObra;
+            if (typeof(EstadoDeUnaDevolucionDeObraDtm) == tipo) return enumNegocio.DevolucionObra;
 
             throw new Exception($"No se ha definido cual es el negocio para la clase estado {tipo.Name}");
         }
@@ -195,6 +196,8 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<EstadoDeUnaDevolucionDeVentaDtm>().Cast<EstadoDtm>();
                 case enumNegocio.SalidaObra:
                     return contexto.Set<EstadoDeUnaSalidaDeObraDtm>().Cast<EstadoDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<EstadoDeUnaDevolucionDeObraDtm>().Cast<EstadoDtm>();
                 default:
                     throw new Exception($"Se debe indicar como obtener el dbSet de los estados del negocio: {negocio}");
             }

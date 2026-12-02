@@ -187,6 +187,15 @@ namespace GestoresDeNegocio.Logistica
                     return;
                 }
 
+                // entrada de una línea de una devolución de obra (ver ExtensorDeDevolucionesDeObra)
+                if (parametros.AccionQueSeEjecuta == ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeObra)
+                {
+                    if (movimiento.IdLineaDeDevolucionDeObra is null)
+                        GestorDeErrores.Emitir($"El movimiento de referencia '{movimiento.Referencia(Contexto)}' no es de una devolución de obra, no se puede anular");
+                    movimiento.QuitarPreasiento(Contexto);
+                    return;
+                }
+
                 if (parametros.AccionQueSeEjecuta != ltrDeUnMovimientoDeAlmacen.Accion_AnularEntradaDeCompra
                     && parametros.AccionQueSeEjecuta != ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeCompra)
                     GestorDeErrores.Emitir("No se pueden eliminar movimientos de almacén");
@@ -239,6 +248,8 @@ namespace GestoresDeNegocio.Logistica
                 return parametros.Eliminando ? "anular la salida del almacén a la obra" : "servir material del almacén a la obra";
             if (movimiento.IdSobranteDeObra is not null)
                 return parametros.Eliminando ? "anular el sobrante de la obra" : "devolver al almacén el sobrante de la obra";
+            if (movimiento.IdLineaDeDevolucionDeObra is not null)
+                return parametros.Eliminando ? "anular la recepción de la devolución de obra" : "recibir en el almacén la devolución de obra";
             if (movimiento.IdLineaDeVenta is not null)
                 return parametros.Eliminando ? "anular la salida por venta" : "dar salida del almacén a la venta";
             return parametros.Insertando ? "registrar movimientos en el almacén"
@@ -252,6 +263,7 @@ namespace GestoresDeNegocio.Logistica
             var accion = parametros.AccionQueSeEjecuta;
             if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularSobranteDeObra) return "Al anular el sobrante";
             if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularSalidaDeObra) return "Al anular la salida a obra";
+            if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeObra) return "Al anular la recepción de la devolución de obra";
             if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularEntradaDeCompra) return "Al anular la entrada de la compra";
             if (accion == ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeCompra) return "Al anular la devolución de la compra";
             if (parametros.Eliminando) return "Al eliminar el movimiento";
@@ -317,6 +329,12 @@ namespace GestoresDeNegocio.Logistica
                 return esSobrante
                     ? $"Sobrante de la línea nº {linea.Orden} de la salida de obra '{salida.Referencia}'"
                     : $"Salida a obra de la línea nº {linea.Orden} de la salida de obra '{salida.Referencia}'";
+            }
+            var origenEnDevolucion = movimiento.OrigenEnDevolucionDeObra(Contexto);
+            if (origenEnDevolucion is not null)
+            {
+                var (devolucion, linea) = origenEnDevolucion.Value;
+                return $"Devolución de la línea nº {linea.Orden} de la devolución de obra '{devolucion.Referencia}'";
             }
             if (movimiento.IdLineaInventario != null)
             {

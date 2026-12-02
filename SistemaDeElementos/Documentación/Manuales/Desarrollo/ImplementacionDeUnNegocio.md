@@ -601,7 +601,16 @@ datos el flujo del punto 0:
   correspondiente con `contexto.SeleccionarEstado<EstadoDeUnXxxDtm>(nombre)` y lo graba con
   `enumNegocio.Xxx.ResetearParametro(contexto, etapa, idEstado)`.
 - `Tipos(contexto)`: `GestorDeTiposDeXxx.PersistirTipo(...)` con el tipo por defecto del punto 0.
-- `ModeloDeXxx(contexto)`: envuelve las cuatro llamadas en `contexto.IniciarTransaccion()`/
+- `Permisos(contexto)` (después de `Tipos`): crea los **roles de datos de cada tipo** con
+  `InzRolesDelTipo.CrearRoles(contexto, enumNegocio.Xxx, n_tipo, estadosDelGestor: [...], transicionesDelGestor: [...])`:
+  - `"<Negocio>: (Gestor) <Tipo>"` (p.ej. *Devolución de obra: (Gestor) DDO: General*): gestor del tipo, los estados en los que se
+    trabaja el elemento (ni terminados ni cancelados) y las transiciones del usuario.
+  - `"<Negocio>: (Consultor) <Tipo>"`: consultor del tipo.
+  Si no se pasan las listas, se deducen del flujo del tipo (estados alcanzables desde su estado inicial que no son terminados ni
+  cancelados, y las transiciones de usuario activas que salen de ellos). Los inicializadores existentes llaman, antes del `Commit`, a
+  `InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Xxx)`, que lo hace para todos los tipos activos del negocio. Así no hay
+  que definir los roles a mano en cada implantación.
+- `ModeloDeXxx(contexto)`: envuelve las llamadas en `contexto.IniciarTransaccion()`/
   `Commit`/`Rollback`.
 
 ## 11. Vistas de negocio, menús y alta del negocio
@@ -749,11 +758,35 @@ Para Almacenes se ha insertado `CREATE FUNCTION [LOGISTICA].[CC_ALMACEN_NOMBRE]`
 Además de la plantilla, el alta de **Salidas de obra** (`ServicioDeDatos/Logistica/SalidasDeObra`, prefijo `DSO`) dejó estas reglas,
 válidas para cualquier negocio nuevo:
 
-1. **Nombres de transición únicos en el negocio.** Cada transición tiene su propio permiso (`<NEGOCIO>.TRANSICION: <nombre>`, con índice
-   único en `ID_PERMISO`), así que no se pueden repetir nombres aunque cambie el estado de origen. Si una misma transición del sistema
-   sale de dos estados (p.ej. pasar a *Sirviendo* desde *En cumplimentación* o desde *Solicitado*), se le da un nombre distinto a cada
-   una y se transita por nombre (`elemento.Transitar(contexto, nombre, delSistema: true)`). `TransitarALaEtapa` no sirve en ese caso:
-   falla si hay más de una transición del sistema posible.
+1. **Las transiciones del sistema se aplican por etapas, nunca por su nombre.** Los nombres de las transiciones (y de los estados) sólo
+   se escriben en el inicializador del negocio (`InzXxx`): ni los extensores ni los gestores los conocen, porque el día que se cambie un
+   literal el código dejaría de funcionar. El código cambia de etapa con
+   `elemento.TransitarALaEtapa(contexto, enumEtapasDeXxx.Etapa.EstadosDeLaEtapa())`, que busca la única transición del sistema activa
+   desde el estado actual a un estado de esa etapa. Por eso el flujo se diseña así:
+   - **Una transición del sistema por cada cambio de etapa**, de una etapa a la siguiente, nunca dos del sistema desde el mismo estado
+     hacia la misma etapa (`TransicionPosible` falla si hay más de una). Pueden convivir con la transición de usuario que hace el mismo
+     cambio (p.ej. *DSO: Solicitar* y *DSO: Solicitar (Auto)*): `TransitarALaEtapa` filtra por `delSistema`.
+   - **Si una acción salta varias etapas, se encadenan los cambios**: p.ej. servir una salida de obra que está en cumplimentación hace
+     `Cumplimentacion → Solicitado` y `Solicitado → Sirviendo`, y una vez sirviéndose se sirve (todo o una parte). No se crean
+     transiciones "atajo" (de cumplimentación directamente a sirviendo) ni una por cada forma de hacer la acción (servir todo, una línea,
+     parte), que obligarían a transitar por nombre.
+   - Los nombres son únicos en el negocio (cada transición tiene su permiso `<NEGOCIO>.TRANSICION: <nombre>`, con índice único en
+     `ID_PERMISO`).
+   - Si se rediseña el flujo de un negocio ya desplegado, el inicializador **desactiva** las transiciones que dejan de usarse
+     (`GestorDeTransiciones.DesactivarTransicionSiExiste`; no se borran, pueden estar en los hitos), para que no queden dos del sistema
+     hacia la misma etapa. Ver `InzSalidasDeObra` (patrón aplicado en Salidas de obra y Devoluciones de obra).
+   - Las pruebas que simulan al usuario también transitan por etapas (`TransitarALaEtapa(..., delSistema: false)`), no por el nombre.
+   - **Transitar por motivo (alternativa, sólo si de verdad hace falta).** Cuando desde un mismo estado hay varias transiciones del
+     sistema posibles y cuál aplicar depende de por qué se transita (p.ej. en facturas emitidas, un cobro total o uno parcial), el
+     sistema tiene otro mecanismo que tampoco usa nombres en el código: un enumerado `enumMotivoTransicion` en `VariableDeXxx`, y un
+     parámetro de negocio (`XXX_Aplicar_Transicion`, expuesto como `VariableDeXxx.TransicionesPorMotivo`) con un json que dice, para cada
+     motivo y estado de origen, qué transición usar (`TransicionPorMotivo`: motivo, id del estado, id de la transición). Se transita con
+     `elemento.Transitar(contexto, VariableDeXxx.TransicionesPorMotivo, VariableDeXxx.enumMotivoTransicion.Motivo)` (exige una sola
+     transición desde el estado actual) o `elemento.TransitarPorMotivo(...)`. Lo usan facturas emitidas y recibidas, pagos, remesas de pagos
+     y contratos. **No es la opción preferida**: si el flujo se puede expresar con una transición del sistema por cambio de etapa, se sigue el
+     flujo normal con `TransitarALaEtapa`, aunque una acción encadene dos cambios de estado seguidos (así se hizo en salidas y devoluciones
+     de obra, que podrían haber usado motivos y no lo hacen). El motivo se reserva para cuando la elección no depende sólo de la etapa de
+     destino.
 2. **Reglas por función de la persona: características.** Si una acción la ha de hacer sólo una función (servir, devolver...), no se
    modela con estados sino con un permiso de la clase `Caracteristica` (`enumCaracteristica`, ver
    `wwwroot/ayuda/seguridad/ModeloDeSeguridad.md`, apartado 2.6): se comprueba en el servidor con `contexto.TieneLaCaracteristica(...)`, el
@@ -788,6 +821,9 @@ válidas para cualquier negocio nuevo:
    `ApiDeDetalles` (`UsaElDetalleDe`) y cada una tiene su gestor (aunque sólo se lea), porque `Insertar`/`Eliminar` buscan el gestor del Dtm.
 8. **Fechas que se piden "para cuándo".** Se ponen a hoy si no se indican y se valida que no sean anteriores a hoy sólo al crear o cuando
    cambian (al modificar otra cosa días después no debe fallar).
+9. **Roles de cada tipo en el inicializador.** Todo negocio con tipo crea en su `Inz` los roles `"<Negocio>: (Gestor) <Tipo>"` y
+   `"<Negocio>: (Consultor) <Tipo>"` con `InzRolesDelTipo` (ver paso 10). Los permisos de los centros gestores no van en estos roles: se
+   dan por CG. Las características (p.ej. almacenero) tampoco: se asignan aparte a quien tenga esa función.
 
 ## 14. Qué queda pendiente siempre (fuera del alcance de esta plantilla)
 

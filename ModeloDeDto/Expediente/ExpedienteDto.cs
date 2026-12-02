@@ -121,7 +121,7 @@ namespace ModeloDeDto.Expediente
         public bool TienePresupuestos { get; set; }
 
         //--------------------------------------------
-        [IUPropiedad(Etiqueta = "Gastos", Ayuda = "facturas recibidas, apuntes de gastos y entregas en su obra menos lo devuelto (sin iva)",
+        [IUPropiedad(Etiqueta = "Gastos", Ayuda = "facturas recibidas, apuntes de gastos, recepciones de pedidos y entregas de almacén en su obra, menos lo devuelto al proveedor, los sobrantes y las devoluciones al almacén (sin iva)",
             TipoDeControl = enumTipoControl.Editor, Tipo = typeof(decimal), Alineada = enumAliniacion.derecha, Formato = enumFormato.Moneda,
             Fila = 7, Columna = 1, VisibleAlCrear = false, VisibleAlEditar = true, EditableAlCrear = false, EditableAlEditar = false,
             VisibleEnGrid = true, PorAnchoMnt = 10)]

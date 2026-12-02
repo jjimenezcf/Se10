@@ -1,4 +1,5 @@
 using GestorDeElementos;
+using GestorDeElementos.Extensores;
 using ModeloDeDto.Logistica;
 using ModeloDeDto.MaestrosTecnico;
 using MVCSistemaDeElementos.Controllers;
@@ -35,16 +36,23 @@ namespace MVCSistemaDeElementos.Descriptores
             var almacenes = contexto.SeleccionarTodos<AlmacenDtm>(filtros: new Dictionary<string, object> {  }, 
                 parametros: new Dictionary<string, object> { { ltrParametrosNeg.ExcluirTerminados, false} });
 
+            // cada opción lleva si el almacén usa preasientos (ver AlmacenDto.UsaPreasientos): el de un autónomo no, y al elegirlo se oculta la
+            // columna Preasiento sin pedirlo al servidor (ver MovimientosDeAlmacen.ts)
             var opciones = new Dictionary<string, string>();
+            var atributos = new Dictionary<string, string>();
             foreach (AlmacenDtm almacen in almacenes)
+            {
                 opciones.Add(almacen.Id.ToString(), almacen.Expresion);
+                atributos.Add(almacen.Id.ToString(), $"usa-preasientos='{(almacen.UsaPreasientos(contexto) ? "S" : "N")}'");
+            }
 
             new ListaDeValores<MovimientoDeAlmacenDto>(Mnt.BloqueGeneral,
                 etiqueta: "Almacén",
                 ayuda: "Seleccione el almacén   ",
                 opciones: opciones,
                 filtraPor: nameof(ltrDeUnMovimientoDeAlmacen.FiltroPorAlmacen),
-                posicion: new Posicion() { fila = 0, columna = 0 });
+                posicion: new Posicion() { fila = 0, columna = 0 })
+            { AtributosDeLasOpciones = atributos };
 
 
             var tipos = contexto.Set<TipoMovimientoDtm>().ToList();

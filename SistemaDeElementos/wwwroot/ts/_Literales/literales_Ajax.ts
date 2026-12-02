@@ -224,7 +224,9 @@ const Ajax = {
             Inventario: {
                 ObtenerUrlAlUnitario: 'epObtenerUrlAlUnitario',
                 PrepararRecuento: 'epPrepararRecuento',
-                DatosParaVender: 'epDatosParaVender'
+                DatosParaVender: 'epDatosParaVender',
+                DatosParaSalidaAObra: 'epDatosParaSalidaAObra',
+                GestionaElAlmacen: 'epGestionaElAlmacen'
             },
             Ventas: {
                 CrearVenta: 'epCrearVenta',
@@ -243,7 +245,13 @@ const Ajax = {
                 ServicioParcial: 'epServicioParcial',
                 AnularSalida: 'epAnularSalida',
                 DevolverSobrante: 'epDevolverSobrante',
-                AnularSobrante: 'epAnularSobrante'
+                AnularSobrante: 'epAnularSobrante',
+                CrearSalidaDeObra: 'epCrearSalidaDeObra'
+            },
+            DevolucionesDeObra: {
+                Recibir: 'epRecibir',
+                RecibirLinea: 'epRecibirLinea',
+                AnularRecepcion: 'epAnularRecepcion'
             }
         },
         Contabilidad: {
@@ -575,6 +583,7 @@ const ltrUrls = {
         Pedidos: 'Pedidos/CrudPedidos',
         Ventas: 'Ventas/CrudVentas',
         SalidasDeObra: 'SalidasDeObra/CrudSalidasDeObra',
+        DevolucionesDeObra: 'DevolucionesDeObra/CrudDevolucionesDeObra',
         Regularizaciones: 'Regularizaciones/CrudRegularizaciones',
         Inventario: 'Inventario/CrudInventario',
         MovimientosDeAlmacen: 'MovimientosDeAlmacen/CrudMovimientosDeAlmacen'

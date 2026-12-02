@@ -23,6 +23,8 @@ namespace Inicializador.Gastos
                 Tipos(contexto);
                 DefinirEtapas(contexto);
                 DefinirVariables(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.RemesaPag);
                 contexto.Commit(tran);
             }
             catch

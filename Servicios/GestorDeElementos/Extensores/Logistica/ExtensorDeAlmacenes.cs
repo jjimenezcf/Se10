@@ -154,6 +154,22 @@ namespace GestorDeElementos.Extensores
                 Emitir($"No puede {accion}: ha de ser gestor del almacén '{almacen.Expresion}'");
         }
 
+        // Mueve el stock del almacén (vender, sacar a obra, recontar...) quien lo gestiona y además tiene la característica de almacenero (el
+        // administrador siempre); lo usan las opciones del inventario (ver InventarioController.epGestionaElAlmacen)
+        public static bool EsGestorYAlmacenero(this AlmacenDtm almacen, ContextoSe contexto)
+            => contexto.DatosDeConexion.EsAdministrador
+            || contexto.EsAlmacenero() && ApiDePermisos.LeerModoDeAcceso(contexto, enumNegocio.Almacen, almacen).HayPermisosDe(enumModoDeAccesoDeDatos.Gestor);
+
+        public static void ValidarQueEsGestorYAlmacenero(this AlmacenDtm almacen, ContextoSe contexto, string accion)
+        {
+            almacen.ValidarQueEsGestor(contexto, accion);
+            contexto.ValidarQueEsAlmacenero(accion);
+        }
+
+        // Los movimientos del almacén se preasientan en la contabilidad general salvo que su sociedad sea un autónomo, que lleva estimación
+        // directa (ver AlmacenDto.UsaPreasientos y la columna Preasiento de los movimientos de almacén)
+        public static bool UsaPreasientos(this AlmacenDtm almacen, ContextoSe contexto) => !almacen.Sociedad(contexto).Autonomo;
+
         public static PreasientoDtm Preasiento(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto)
         {
             if (movimiento.IdPreasiento is null)
@@ -234,6 +250,8 @@ namespace GestorDeElementos.Extensores
                 documento = (enumNegocio.DevolucionVenta, contexto.SeleccionarPorId<LineaDeUnaDevolucionDeVentaDtm>((int)movimiento.IdLineaDeDevolucionDeVenta).IdElemento);
             else if (movimiento.OrigenEnSalidaDeObra(contexto) is { } origenEnObra)
                 documento = (enumNegocio.SalidaObra, origenEnObra.salida.Id);
+            else if (movimiento.OrigenEnDevolucionDeObra(contexto) is { } origenEnDevolucion)
+                documento = (enumNegocio.DevolucionObra, origenEnDevolucion.devolucion.Id);
 
             if (documento.negocio == enumNegocio.No_Definido)
                 Emitir($"El movimiento de almacén '{movimiento.Referencia(contexto)}' no tiene un documento de origen o destino al que navegar");
