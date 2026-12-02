@@ -207,7 +207,9 @@
             const url = SustituirPropiedades(accion, objeto);
             // si alguna propiedad de la url no tiene valor (p.e. el justificante de un apunte que no tiene archivo) queda sin sustituir,
             // [Propiedad], y la url no es válida: la referencia se deshabilita hasta que se vuelva a mapear con valores
-            const urlIncompleta = /\[[^\]]+\]/.test(url);
+            // los corchetes de los filtros o restrictores de la url (?filtros=[IdCg=[Id]=[Expresion]] queda [IdCg=5=CG]) llevan '=': no
+            // son una propiedad sin sustituir
+            const urlIncompleta = /\[[^\[\]=]+\]/.test(url);
             if (urlIncompleta) {
                 ref.removeAttribute('href');
                 ref.setAttribute('aria-disabled', 'true');
