@@ -3,11 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using GestorDeElementos;
 using GestorDeElementos.Extensores;
+using GestoresDeNegocio.Negocio;
 using GestoresDeNegocio.Seguridad;
+using GestoresDeNegocio.Terceros;
+using ModeloDeDto.Negocio;
 using ServicioDeDatos;
+using ServicioDeDatos.Elemento;
 using ServicioDeDatos.Entorno;
 using ServicioDeDatos.Logistica;
 using ServicioDeDatos.Seguridad;
+using ServicioDeDatos.Terceros;
 using Utilidades;
 
 namespace TestLogistica
@@ -15,7 +20,7 @@ namespace TestLogistica
     // Quién puede mover el stock de un almacén (ver GestorDeMovimientosDeAlmacen.AntesDePersistir): ha de gestionar el almacén
     // (ExtensorDeAlmacenes.ValidarQueEsGestor) y, para el inventario inicial, ser almacenero (ExtensorDeCaracteristicas.ValidarQueEsAlmacenero).
     // Se crea un usuario sin permisos con un puesto en el CG del almacén de config.json; con el rol de administrador crea el juego de datos
-    // (almacén, inventario inicial en recuento y su línea) y, sin él, intenta dar de alta el movimiento de stock inicial de la línea:
+    // (almacén, inventario inicial en recuento y su línea, y permiso de gestor de las regularizaciones del CG y del tipo del inventario) y, sin él, intenta dar de alta el movimiento de stock inicial de la línea:
     //  1. sin permisos sobre el almacén ni la característica: falla porque no gestiona el almacén
     //  2. con permiso de gestor sobre el almacén (ALMACEN.ELEMENTO (Gestor)): falla porque no es almacenero
     //  3. con la característica de almacenero (permiso directo de su puesto): da de alta el movimiento
@@ -56,6 +61,7 @@ namespace TestLogistica
                 ConectarComoElUsuario();
                 CrearElAlmacen();
                 CrearElInventarioInicial();
+                DarPermisoDeGestorAlTipoDeInventario();
 
                 _informe.Paso("Sin permisos sobre el almacén: dar de alta el stock inicial falla");
                 ComoUsuario(() => EsperarError("dar de alta el movimiento de stock inicial", () => DarDeAltaElStockInicial(), "ha de ser gestor del almacén"));
@@ -179,6 +185,31 @@ namespace TestLogistica
                 Cantidad = _config.CantidadInicial,
                 Precio = material.Precio
             }.Insertar(_contexto);
+        }
+
+        // al dar de alta el movimiento se lee el inventario con la seguridad del usuario (GestorDeRegularizaciones.AplicarSeguridad: por tipo
+        // y por CG): su puesto ha de gestionar el tipo 'Inventario Inicial' (REGULARIZACION.TIPO (Gestor)) y las regularizaciones del CG del
+        // almacén (CENTROGESTOR (Gestor): Regularizaciones - CG), como permisos directos, y se genera su seguridad por tipo y por CG como hace
+        // el trabajo de generar seguridad
+        private void DarPermisoDeGestorAlTipoDeInventario()
+        {
+            var tipo = _contexto.SeleccionarPorId<TipoDeRegularizacionDtm>(_inventario.IdTipo, usarLaCache: false);
+            var idNegocio = enumNegocio.Regularizacion.IdNegocio();
+            var permisosDelCg = _contexto.Set<NegociosDeUnCgDtm>().FirstOrDefault(n => n.IdCg == _almacen.IdCg && n.IdNegocio == idNegocio);
+            _informe.Paso($"Dar al puesto del usuario permiso de gestor de las regularizaciones del CG del almacén y del tipo '{tipo.Nombre}'");
+            if (!_informe.Comprobar(permisosDelCg is not null, "el CG del almacén tiene definidos los permisos de regularizaciones"))
+                return;
+
+            new PermisosDirectosDtm { IdPuesto = _puesto.Id, IdPermiso = tipo.IdPermisoDeGestor }.Insertar(_contexto);
+            new PermisosDirectosDtm { IdPuesto = _puesto.Id, IdPermiso = permisosDelCg.IdGestor }.Insertar(_contexto);
+            GestorDeTiposDeElemento<ContextoSe, TipoDeElementoDtm, TipoDeElementoDto>.GenerarSeguridadParaElUsuario(_contexto, _usuario.Id);
+            GestorDeCentrosGestores.GenerarSeguridadParaElUsuario(_contexto, _usuario.Id);
+            ServicioDeCaches.EliminarTodas();
+
+            _informe.Comprobar(PermisosPorTipoSql.UsuarioConAlgunPermiso(_contexto, _usuario.Id, new List<int> { tipo.IdPermisoDeGestor }),
+                $"el usuario gestiona el tipo '{tipo.Nombre}'");
+            _informe.Comprobar(_contexto.Set<PermisosPorCgDtm>().Any(p => p.IdUsuario == _usuario.Id && p.IdCg == _almacen.IdCg && p.IdPermiso == permisosDelCg.IdGestor),
+                "el usuario gestiona las regularizaciones del CG del almacén");
         }
 
         //------------------------------------------------------------------------------------------------------------ ayudas
