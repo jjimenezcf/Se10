@@ -156,9 +156,12 @@ namespace GestoresDeNegocio.Logistica
             if (parametros.Parametros.LeerValor(ltrDeUnMovimientoDeAlmacen.EstoyBarriendo, false))
                 return;
 
+            // todo movimiento lo hace quien gestiona el almacén (ver ExtensorDeAlmacenes.ValidarQueEsGestor)
+            var operacionDeAlmacenero = OperacionDeAlmacenero(movimiento, parametros);
+            movimiento.Almacen(Contexto).ValidarQueEsGestor(Contexto, operacionDeAlmacenero ?? OperacionDelMovimiento(movimiento, parametros));
+
             // dar entrada a una compra en el almacén, devolverla al proveedor y regularizar el stock (stock inicial, regularización y ajuste
             // de precio de un recuento), y anularlos, es cosa del almacenero (las salidas de obra se validan en ExtensorDeSalidasDeObra)
-            var operacionDeAlmacenero = OperacionDeAlmacenero(movimiento, parametros);
             if (operacionDeAlmacenero is not null)
                 Contexto.ValidarQueEsAlmacenero(operacionDeAlmacenero);
 
@@ -227,6 +230,20 @@ namespace GestoresDeNegocio.Logistica
             if (clase is enumClaseDeMovimiento.Inicial or enumClaseDeMovimiento.Regularizacion or enumClaseDeMovimiento.Ajuste)
                 return "regularizar el stock del almacén";
             return null;
+        }
+
+        // Para el mensaje de error cuando no gestiona el almacén y no es una operación de almacenero
+        private static string OperacionDelMovimiento(MovimientoDeAlmacenDtm movimiento, ParametrosDeNegocio parametros)
+        {
+            if (movimiento.IdLineaDeSalidaDeObra is not null)
+                return parametros.Eliminando ? "anular la salida del almacén a la obra" : "servir material del almacén a la obra";
+            if (movimiento.IdSobranteDeObra is not null)
+                return parametros.Eliminando ? "anular el sobrante de la obra" : "devolver al almacén el sobrante de la obra";
+            if (movimiento.IdLineaDeVenta is not null)
+                return parametros.Eliminando ? "anular la salida por venta" : "dar salida del almacén a la venta";
+            return parametros.Insertando ? "registrar movimientos en el almacén"
+                : parametros.Eliminando ? "anular movimientos del almacén"
+                : "modificar movimientos del almacén";
         }
 
         // Qué se estaba haciendo cuando un movimiento posterior deja de poder realizarse (ver ExtensorDeAlmacenes.Barrer)

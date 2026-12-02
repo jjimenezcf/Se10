@@ -160,6 +160,12 @@ de la clase **Caracteristica** (tipo `Acceso`):
   permiso de cada valor de `enumCaracteristica`; los maestros del negocio que la usa también lo aseguran (p.ej. *Maestros de salidas de
   obra* con `CARACTERISTICA: Almacenero`). No se dan de alta a mano ni se crea ningún rol para ellas: cada instalación decide en qué
   roles van.
+- **La característica no da acceso al almacén**: es global (no va por CG). Todo movimiento de un almacén (entrada o devolución de una
+  compra, movimientos de un recuento, servir a obra o devolver un sobrante, salida por venta, y anularlos) exige **gestionar ese
+  almacén**, sea o no almacenero, según el modo de acceso estándar: permiso de gestor de su CG (`CENTROGESTOR (Gestor): Almacenes - <CG>`)
+  junto con el de gestor de su tipo (`ALMACEN.TIPO (Gestor): <tipo>`) y su estado, o permiso de gestor sobre el almacén concreto
+  (`ALMACEN.ELEMENTO (Gestor): <almacén>`). Así, con dos almaceneros, uno con el CG1 y otro con el CG2, cada uno sólo mueve el stock
+  de los almacenes que gestiona (`ExtensorDeAlmacenes.ValidarQueEsGestor`, llamado desde `GestorDeMovimientosDeAlmacen`).
 - **Cómo se asignan**: como cualquier otro permiso. Lo habitual es meterlo en un **rol** (p.ej. "Almacenero de Murcia") y dar el rol a
   los **puestos** de los almaceneros; también se puede dar como **permiso directo** de un puesto. El usuario la tiene si alguno de sus
   puestos la tiene. Los administradores las tienen todas.

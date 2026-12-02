@@ -2,6 +2,7 @@ using ServicioDeDatos;
 using ServicioDeDatos.Contabilidad;
 using ServicioDeDatos.Logistica;
 using ServicioDeDatos.MaestrosTecnico;
+using ServicioDeDatos.Seguridad;
 using ServicioDeDatos.Terceros;
 using System;
 using System.Collections.Generic;
@@ -140,6 +141,17 @@ namespace GestorDeElementos.Extensores
             if (movimiento.Almacen is null || movimiento.IdAlmacen != movimiento.Almacen.Id)
                 movimiento.Almacen = contexto.SeleccionarPorId<AlmacenDtm>(movimiento.IdAlmacen);
             return movimiento.Almacen;
+        }
+
+        // Mover el stock de un almacén exige gestionarlo: permiso de gestor del CG del almacén (CENTROGESTOR (Gestor): Almacenes - CG) junto
+        // con el del tipo (ALMACEN.TIPO (Gestor)) y su estado, o el de gestor sobre el almacén concreto (ALMACEN.ELEMENTO (Gestor)); es el
+        // modo de acceso estándar (ApiDePermisos.LeerModoDeAcceso). Un almacén cerrado o cancelado sólo se consulta
+        public static void ValidarQueEsGestor(this AlmacenDtm almacen, ContextoSe contexto, string accion)
+        {
+            if (contexto.DatosDeConexion.EsAdministrador)
+                return;
+            if (!ApiDePermisos.LeerModoDeAcceso(contexto, enumNegocio.Almacen, almacen).HayPermisosDe(enumModoDeAccesoDeDatos.Gestor))
+                Emitir($"No puede {accion}: ha de ser gestor del almacén '{almacen.Expresion}'");
         }
 
         public static PreasientoDtm Preasiento(this MovimientoDeAlmacenDtm movimiento, ContextoSe contexto)
