@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "SistemaDeElementos",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "SistemaDeElementos/SistemaDeElementos.csproj", "-c", "Release", "-p:TypeScriptCompileBlocked=true", "--launch-profile", "MVCSistemaDeElementos", "--", "--urls", "http://localhost:5000"],
+      "port": 5000
+    }
+  ]
+}
