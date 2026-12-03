@@ -68,7 +68,7 @@ más.
 ### ...para devolver material de una obra al almacén?
 
 1. **Crear**: almacén, expediente y nombre. *Devuelto el* puede quedar vacía: al enviarla se le pone la fecha del día.
-2. En el **Detalle** añada una línea por material:
+2. En el **Detalle** añada una línea por material (en el grid de líneas, columna *Material*; al editar una línea, arriba se ve la devolución a la que pertenece):
    - **Material**: sólo materiales (unitarios cuya naturaleza es de la clase *Material*).
    - **Devuelto el**: sólo informativa, la *Devuelto el* de la cabecera (en blanco si no la tiene, y entonces se toma hoy). La fecha de
      devolución es la del documento, no de cada línea.

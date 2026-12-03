@@ -98,7 +98,7 @@ namespace MVCSistemaDeElementos.Descriptores
 
             var columnas = new DescriptorDeColumnas("lineasDeUnaDevolucionDeObra");
             columnas.Add(titulo: nameof(LineaDeUnaDevolucionDeObraDto.Orden), alineacion: enumAliniacion.derecha, tamano: 80);
-            columnas.Add(titulo: nameof(LineaDeUnaDevolucionDeObraDto.Unitario));
+            columnas.Add(titulo: "Material", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.Unitario));
             columnas.Add(titulo: nameof(LineaDeUnaDevolucionDeObraDto.Cantidad), tamano: 120, formato: enumFormato.Numero_6);
             columnas.Add(titulo: "En obra", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.EnObra), formato: enumFormato.Numero_6, tamano: 110);
             columnas.Add(titulo: "Recibida el", propiedad: nameof(LineaDeUnaDevolucionDeObraDto.RecibidaEl), formato: enumFormato.Fecha, tamano: 110);

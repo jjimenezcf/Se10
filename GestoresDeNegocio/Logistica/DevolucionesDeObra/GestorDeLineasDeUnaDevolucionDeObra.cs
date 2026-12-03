@@ -143,6 +143,8 @@ namespace GestoresDeNegocio.Logistica
         {
             base.DespuesDeMapearElElemento(linea, elemento, parametros);
             var devolucion = linea.DevolucionDeObra(Contexto);
+            // la devolución de obra en la fila 0 de la modal (si no, al editar sale en blanco)
+            elemento.Elemento = devolucion.Expresion;
             elemento.DevolucionDeObra = devolucion.Referencia;
             elemento.Almacen = devolucion.Almacen(Contexto).Expresion;
             elemento.IdExpediente = devolucion.IdExpediente ?? 0;
