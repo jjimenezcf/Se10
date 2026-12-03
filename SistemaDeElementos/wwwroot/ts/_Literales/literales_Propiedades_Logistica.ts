@@ -285,6 +285,7 @@ namespace ltrPropiedades {
                 precio: 'precio',
                 enviado: 'enviado',
                 recibido: 'recibido',
+                cerrarDocumento: 'cerrardocumento',
                 recibida: 'recibida',
                 recibidaEl: 'recibidael'
             },

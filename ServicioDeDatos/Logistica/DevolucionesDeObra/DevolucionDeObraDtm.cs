@@ -26,6 +26,7 @@ namespace ServicioDeDatos.Logistica
         // GestorDeLineasDeUnaDevolucionDeObra)
         public const string EnviarAlCrear = nameof(EnviarAlCrear);
         public const string RecibirAlCrear = nameof(RecibirAlCrear);
+        public const string CerrarAlCrear = nameof(CerrarAlCrear);
     }
 
     // Documento de devolución de material de la obra de un expediente a un almacén, al revés que la salida de obra (SalidaDeObraDtm): el

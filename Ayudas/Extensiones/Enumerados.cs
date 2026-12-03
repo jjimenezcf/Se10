@@ -543,6 +543,7 @@ namespace Utilidades
         Ddo_LeerStockYPmp,
         Ddo_AlCambiarEnviado,
         Ddo_AlCambiarRecibido,
+        Ddo_AlCambiarCerrado,
         Ddo_TrasCrearLinea,
 
         Ddv_Tras_Seleccionar_Venta,

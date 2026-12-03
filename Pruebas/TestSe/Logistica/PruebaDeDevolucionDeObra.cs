@@ -102,6 +102,29 @@ namespace TestLogistica
                     _devolucion = ExtensorDeDevolucionesDeObra.RecibirTodo(_contexto, Releer());
                     ComprobarLaRecepcion(stockAntes);
                 });
+
+                // lo que queda en la obra de lo servido vuelve con otra devolución, cerrándola al crear la línea
+                var queda = _servido - CantidadDeLaPrimeraLinea;
+                if (queda <= 0)
+                    _informe.Dato("no queda material en la obra para probar el check 'Cerrar documento'");
+                else
+                {
+                    _informe.Paso("Con la característica de almacenero: 'Cerrar documento' sin 'Dar por devuelto' falla");
+                    ComoUsuario(() =>
+                    {
+                        _devolucion = CrearLaDevolucion();
+                        EsperarError("cerrar la devolución sin recibirla", () => AnadirLaLinea(queda, enviar: true, cerrar: true), "sin recibirla");
+                    });
+
+                    _informe.Paso("Con la característica de almacenero: una línea con 'Dar por enviado', 'Dar por devuelto' y 'Cerrar documento' recibe y cierra la devolución");
+                    ComoUsuario(() =>
+                    {
+                        var stockAntes = Stock();
+                        AnadirLaLinea(queda, enviar: true, recibir: true, cerrar: true);
+                        _devolucion = Releer();
+                        ComprobarLaRecepcion(stockAntes);
+                    });
+                }
             }
             finally
             {
@@ -256,11 +279,16 @@ namespace TestLogistica
             return _contexto.SeleccionarPorId<DevolucionDeObraDtm>(devolucion.Id, usarLaCache: false);
         }
 
-        // vuelve al almacén la mitad de lo servido (o todo si es una unidad)
-        private void AnadirLaLinea()
+        // la primera devolución devuelve la mitad de lo servido (o todo si es una unidad)
+        private decimal CantidadDeLaPrimeraLinea => _servido > 1 ? Math.Floor(_servido / 2) : _servido;
+
+        // con los checks de la modal de crear la línea (ver GestorDeLineasDeUnaDevolucionDeObra)
+        private void AnadirLaLinea() => AnadirLaLinea(CantidadDeLaPrimeraLinea);
+
+        private void AnadirLaLinea(decimal cantidad, bool enviar = false, bool recibir = false, bool cerrar = false)
         {
-            var cantidad = _servido > 1 ? Math.Floor(_servido / 2) : _servido;
-            new LineaDeUnaDevolucionDeObraDtm { IdElemento = _devolucion.Id, Orden = 10, IdUnitario = _idUnitario, Cantidad = cantidad }.Insertar(_contexto);
+            var checks = new Dictionary<string, object> { { ltrDeUnaDevolucionDeObra.EnviarAlCrear, enviar }, { ltrDeUnaDevolucionDeObra.RecibirAlCrear, recibir }, { ltrDeUnaDevolucionDeObra.CerrarAlCrear, cerrar } };
+            new LineaDeUnaDevolucionDeObraDtm { IdElemento = _devolucion.Id, Orden = 10, IdUnitario = _idUnitario, Cantidad = cantidad }.Insertar(_contexto, checks);
             _informe.Comprobar(_devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(_contexto, usarLaCache: false).Count == 1, $"tiene una línea de {cantidad:0.####} del material");
         }
 

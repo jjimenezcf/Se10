@@ -31,6 +31,7 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.IdExpediente, x => x.Ignore())
                 .ForMember(dto => dto.Enviado, x => x.Ignore())
                 .ForMember(dto => dto.Recibido, x => x.Ignore())
+                .ForMember(dto => dto.CerrarDocumento, x => x.Ignore())
                 .ForMember(dto => dto.DevueltaEl, x => x.Ignore());
                 CreateMap<LineaDeUnaDevolucionDeObraDto, LineaDeUnaDevolucionDeObraDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
@@ -62,8 +63,8 @@ namespace GestoresDeNegocio.Logistica
             return consulta;
         }
 
-        // Checks "Dar por enviado" y "Dar por devuelto" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la línea y
-        // aplicarlos después
+        // Checks "Dar por enviado", "Dar por devuelto" y "Cerrar documento" de la modal de crear: se guardan en los parámetros para validarlos antes
+        // de grabar la línea y aplicarlos después
         protected override void DespuesDeMapearElRegistro(LineaDeUnaDevolucionDeObraDto elemento, LineaDeUnaDevolucionDeObraDtm registro, ParametrosDeNegocio opciones)
         {
             base.DespuesDeMapearElRegistro(elemento, registro, opciones);
@@ -71,11 +72,13 @@ namespace GestoresDeNegocio.Logistica
                 return;
             opciones.Parametros[ltrDeUnaDevolucionDeObra.RecibirAlCrear] = elemento.Recibido;
             opciones.Parametros[ltrDeUnaDevolucionDeObra.EnviarAlCrear] = elemento.Enviado;
+            opciones.Parametros[ltrDeUnaDevolucionDeObra.CerrarAlCrear] = elemento.CerrarDocumento;
         }
 
         // Tras crear la línea con los checks marcados: si la devolución está en cumplimentación se envía (DDO_Etapa_Cumplimentacion -->
         // DDO_Etapa_Enviado) y, con "Dar por devuelto", pasa a recibiéndose (DDO_Etapa_Enviado --> DDO_Etapa_Recibiendo) y la línea entra en el
-        // almacén (ver ExtensorDeDevolucionesDeObra.RecibirLinea), todo en la misma transacción que la línea
+        // almacén (ver ExtensorDeDevolucionesDeObra.RecibirLinea); con "Cerrar documento" se recibe todo lo pendiente, esta línea incluida, y la
+        // devolución se cierra (ver ExtensorDeDevolucionesDeObra.RecibirTodo). Todo en la misma transacción que la línea
         protected override void DespuesDePersistir(LineaDeUnaDevolucionDeObraDtm linea, ParametrosDeNegocio parametros)
         {
             base.DespuesDePersistir(linea, parametros);
@@ -89,7 +92,9 @@ namespace GestoresDeNegocio.Logistica
                     devolucion.TransitarALaEtapa(Contexto, enumEtapasDeDevolucionDeObra.DDO_Etapa_Enviado.EstadosDeLaEtapa());
             }
 
-            if (parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))
+            if (parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.CerrarAlCrear, false))
+                ExtensorDeDevolucionesDeObra.RecibirTodo(Contexto, Contexto.SeleccionarPorId<DevolucionDeObraDtm>(linea.IdElemento, usarLaCache: false));
+            else if (parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))
                 ExtensorDeDevolucionesDeObra.RecibirLinea(Contexto, linea.Id);
         }
 
@@ -106,6 +111,10 @@ namespace GestoresDeNegocio.Logistica
             var devolucion = Contexto.SeleccionarPorId<DevolucionDeObraDtm>(linea.IdElemento, usarLaCache: false);
             var operacion = parametros.Eliminando ? "borrar" : parametros.Insertando ? "añadir" : "modificar";
             devolucion.ValidarQueSePuedenCambiarLasLineas(Contexto, operacion);
+            // "Cerrar documento" exige recibirla
+            if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.CerrarAlCrear, false)
+                && !parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))
+                GestorDeErrores.Emitir($"No se puede cerrar la {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' sin recibirla: marque también 'Dar por devuelto'");
             // con "Dar por devuelto" marcado, antes de grabar nada: en cumplimentación no se recibe sin enviarla, y ha de ser almacenero y
             // gestionar la devolución recibiéndose
             if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))

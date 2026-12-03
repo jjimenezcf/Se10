@@ -152,7 +152,7 @@ namespace ModeloDeDto.Logistica
 
 
         //--------------------------------------------
-        // Filas 5 y 6, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea. "Dar por devuelto" exige "Dar por enviado": al
+        // Filas 5 a 7, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea. "Dar por devuelto" exige "Dar por enviado": al
         // marcar devuelto se marca enviado y al desmarcar enviado se desmarca devuelto (ver Logistica.Ddo_AlCambiarEnviado y GestorDeLineasDeUnaDevolucionDeObra)
         [IUPropiedad(
             Etiqueta = "Dar por enviado",
@@ -172,7 +172,7 @@ namespace ModeloDeDto.Logistica
 
         [IUPropiedad(
             Etiqueta = "Dar por devuelto",
-            Ayuda = "Tras crear la línea se recibe en el almacén (y la devolución pasa a recibiéndose): sólo quien tiene la característica de almacenero y puede gestionar la devolución recibiéndose",
+            Ayuda = "Tras crear la línea se recibe en el almacén (y la devolución pasa a recibiéndose, sin cerrarla): sólo quien tiene la característica de almacenero y puede gestionar la devolución recibiéndose",
             TipoDeControl = enumTipoControl.Check,
             css = enumCssControles.CheckApilado,
             VisibleEnGrid = false,
@@ -185,6 +185,24 @@ namespace ModeloDeDto.Logistica
             )
         ]
         public bool Recibido { get; set; }
+
+        // "Cerrar documento" exige enviarla y recibirla: al marcarlo se marcan los dos anteriores y al desmarcar cualquiera de ellos se desmarca
+        // éste (ver Logistica.Ddo_AlCambiarCerrado); el servidor recibe todo lo pendiente y cierra la devolución (ver GestorDeLineasDeUnaDevolucionDeObra)
+        [IUPropiedad(
+            Etiqueta = "Cerrar documento",
+            Ayuda = "Tras crear la línea se recibe todo lo pendiente en el almacén y se cierra la devolución: exige 'Dar por enviado' y 'Dar por devuelto'",
+            TipoDeControl = enumTipoControl.Check,
+            css = enumCssControles.CheckApilado,
+            VisibleEnGrid = false,
+            VisibleAlEditar = false,
+            Obligatorio = false,
+            OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Ddo_AlCambiarCerrado) + "(this)",
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 7,
+            Columna = 2
+            )
+        ]
+        public bool CerrarDocumento { get; set; }
 
         // si la línea ya ha entrado en el almacén (ver Logistica.Ddo_RecibirLinea)
         [IUPropiedad(Etiqueta = "Recibida", Visible = false)]

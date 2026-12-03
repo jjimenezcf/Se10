@@ -151,7 +151,8 @@ namespace Logistica {
         cantidad.value = '';
         cantidad.removeAttribute(ddo_MaterialConsultado);
         ApiControl.BuscarEditor(modal, ltrPropiedades.Logistica.DevolucionDeObra.linea.precio).value = '';
-        for (const propiedad of [ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido]) {
+        for (const propiedad of [ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido,
+            ltrPropiedades.Logistica.DevolucionDeObra.linea.cerrarDocumento]) {
             const check = ApiControl.BuscarCheck(modal, propiedad);
             if (Definido(check)) check.checked = false;
         }
@@ -161,19 +162,32 @@ namespace Logistica {
     }
 
     // Recibido exige enviado: al marcar recibido se marca enviado (el servidor valida que sea almacenero y gestione la devolución recibiéndose)
+    // (al desmarcarlo no se puede cerrar: se desmarca "Cerrar documento")
     export function Ddo_AlCambiarRecibido(check: HTMLInputElement) {
-        if (!check.checked) return;
-        const modal = ddo_ModalDeLaLinea_interno(check);
-        const enviado = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado) : null;
-        if (Definido(enviado)) enviado.checked = true;
+        if (check.checked)
+            ddo_MarcarCheck_interno(check, ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado, true);
+        else
+            ddo_MarcarCheck_interno(check, ltrPropiedades.Logistica.DevolucionDeObra.linea.cerrarDocumento, false);
     }
 
-    // al desmarcar enviado no se puede recibir: se desmarca recibido
+    // al desmarcar enviado no se puede recibir ni cerrar: se desmarcan "Dar por devuelto" y "Cerrar documento"
     export function Ddo_AlCambiarEnviado(check: HTMLInputElement) {
         if (check.checked) return;
-        const modal = ddo_ModalDeLaLinea_interno(check);
-        const recibido = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido) : null;
-        if (Definido(recibido)) recibido.checked = false;
+        ddo_MarcarCheck_interno(check, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido, false);
+        ddo_MarcarCheck_interno(check, ltrPropiedades.Logistica.DevolucionDeObra.linea.cerrarDocumento, false);
+    }
+
+    // "Cerrar documento" exige enviarla y recibirla: al marcarlo se marcan "Dar por enviado" y "Dar por devuelto"
+    export function Ddo_AlCambiarCerrado(check: HTMLInputElement) {
+        if (!check.checked) return;
+        ddo_MarcarCheck_interno(check, ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado, true);
+        ddo_MarcarCheck_interno(check, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido, true);
+    }
+
+    function ddo_MarcarCheck_interno(control: HTMLInputElement, propiedad: string, marcado: boolean) {
+        const modal = ddo_ModalDeLaLinea_interno(control);
+        const check = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, propiedad) : null;
+        if (Definido(check)) check.checked = marcado;
     }
 
     // Tras crear una línea con "Dar por enviado" o "Dar por devuelto" la devolución puede haber cambiado de estado y tener una línea recibida: se recargan la
