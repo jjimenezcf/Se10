@@ -1227,12 +1227,12 @@ namespace ApiDePeticiones {
     }
 
 
-    export function ProcesarPeticion(llamador: any, controlador: string, idNegocio: number, peticion: string, parametros: Array<Parametro>, datosDeEntrada: Array<Parametro>)
+    export function ProcesarPeticion(llamador: any, controlador: string, idNegocio: number, peticion: string, parametros: Array<Parametro>, datosDeEntrada: Array<Parametro>, idVista: number = 0)
         : Promise<ApiDeAjax.DescriptorAjax> {
         return new Promise((resolve, reject) => {
 
             let paramUrl: string = `${Ajax.Param.idNegocio}=${Encriptar(literal.ClaveDeEncriptacion, idNegocio)}`;
-            paramUrl = `${paramUrl}&${Ajax.Param.idVista}=${Encriptar(literal.ClaveDeEncriptacion, 0)}`;
+            paramUrl = `${paramUrl}&${Ajax.Param.idVista}=${Encriptar(literal.ClaveDeEncriptacion, idVista)}`;
             paramUrl = `${paramUrl}&${Ajax.Param.peticion}=${Encriptar(literal.ClaveDeEncriptacion, peticion)}`;
 
 

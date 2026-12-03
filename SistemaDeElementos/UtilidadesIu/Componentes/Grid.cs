@@ -114,8 +114,10 @@ namespace UtilidadesParaIu
                 ? $" title='{(columna.Ayuda.Contains("[Negocio]") ? columna.Ayuda.Replace("[Negocio]", ((enumNegocio)padre.Negocio).ConArticulo()) : columna.Ayuda)}'"
                 : null;
 
-            // el panel de columnas visibles sólo existe en el mantenimiento de un negocio (ver DescriptorDeMantenimiento.DefinirMfDeFiltro)
-            var mostrarPanelDeColumnas = esUnMantenimientoDeCrud && renderizarIconos && (enumNegocio)padre.Negocio != enumNegocio.No_Definido;
+            // el panel de columnas visibles existe en el mantenimiento de un negocio y en los grids de consulta (ver DescriptorDeMantenimiento.DefinirMfDeFiltro)
+            var esUnGridDeConsulta = !columna.ZonaDeDatos.EsHistorial && (bool)columna.ZonaDeDatos.Mnt.Crud.EsConsultaDeGrid;
+            var mostrarPanelDeColumnas = esUnGridDeConsulta
+                || (esUnMantenimientoDeCrud && renderizarIconos && (enumNegocio)padre.Negocio != enumNegocio.No_Definido);
 
             var renderizarTransicion = false;
             if (renderizarIconos)

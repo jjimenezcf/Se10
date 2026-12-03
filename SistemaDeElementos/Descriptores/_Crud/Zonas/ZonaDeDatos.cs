@@ -263,6 +263,12 @@ namespace MVCSistemaDeElementos.Descriptores
                         tamanosJobject = JObject.Parse(tamanosBd.Valor.ToString());
                         tamanosDeColumnas = tamanosJobject[ltrParametrosDeUsuarios.tamanos].ToObject<List<TamanoDeColumna>>();
                     }
+                    if (zonaDeDatos.Mnt.Crud.EsConsultaDeGrid)
+                    {
+                        columnasJobject = (JObject)zonaDeDatos.Mnt.Crud.VistaDtm.LeerParametroDeVistaPorUsuario<JObject>(zonaDeDatos.Mnt.Crud.Contexto, enumParametrosDeUsuario.USU_Colunas_Del_Grid);
+                        if (columnasJobject.HasValues)
+                            visibilidadDeColumnas = columnasJobject[ltrParametrosDeUsuarios.columnasJson].ToObject<List<VisibilidadDeColumna>>();
+                    }
                 }
             }
 

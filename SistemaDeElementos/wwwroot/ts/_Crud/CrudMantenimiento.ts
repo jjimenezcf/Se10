@@ -2510,7 +2510,7 @@
 
 
         protected ModalDeOcultarColumnas_GuardarColumnasDelGrid(modal: HTMLDivElement): void {
-            if (this.IdNegocio == 0 || EsDispositvoMovil())
+            if (EsDispositvoMovil())
                 return null;
 
             let parametros: Array<Parametro> = new Array<Parametro>();
@@ -2519,7 +2519,8 @@
             let datosParaGuardar = ApiDeGrid.VisibilidadDeColumnas(modal);
             parametros.push(new Parametro(Ajax.Param.datosPeticion, datosParaGuardar));
 
-            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.GuardarColumnasDelGrid, parametros, datosDeEntrada)
+            // sin negocio (grids de consulta) las columnas se guardan por la vista
+            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.GuardarColumnasDelGrid, parametros, datosDeEntrada, this.IdVista)
                 .then((peticion) => {
                     this.DespuesDeGuardarColumnasDelGrid(peticion);
                 })
@@ -2547,13 +2548,10 @@
         }
 
         public ModalDeOcultarColumnas_Resetear(): void {
-            if (this.IdNegocio == 0)
-                return null;
-
             let parametros: Array<Parametro> = new Array<Parametro>();
             let datosDeEntrada: Array<Parametro> = new Array<Parametro>();
 
-            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.EliminarColumnasDelGrid, parametros, datosDeEntrada)
+            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.EliminarColumnasDelGrid, parametros, datosDeEntrada, this.IdVista)
                 .then((peticion) => {
                     PonerCapa();
                     window.location.reload();

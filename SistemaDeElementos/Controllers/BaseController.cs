@@ -1171,9 +1171,15 @@ namespace MVCSistemaDeElementos.Controllers
                     negocio.Guardar_USU_Ordenacion_Del_Resultado(Contexto, parametros);
                     return null;
                 case eventosDeMf.Comun_GuardarColumnasDelGrid:
-                    negocio.Guardar_USU_Colunas_Del_Grid(Contexto, parametros);
+                    if (negocio == enumNegocio.No_Definido) vista.Guardar_USU_Colunas_Del_Grid(Contexto, parametros);
+                    else negocio.Guardar_USU_Colunas_Del_Grid(Contexto, parametros);
                     return null;
                 case eventosDeMf.Comun_EliminarColumnasDelGrid:
+                    if (negocio == enumNegocio.No_Definido)
+                    {
+                        vista.EliminarColumnasDelGrid(Contexto);
+                        return null;
+                    }
                     negocio.EliminarParametroDeUsuario(Contexto, enumParametrosDeUsuario.USU_Colunas_Del_Grid);
                     negocio.EliminarParametroDeUsuario(Contexto, enumParametrosDeUsuario.USU_Tamano_Del_Encolumnado);
                     ServicioDeCaches.EliminarElementos(CacheDe.RenderCrud, $"{Contexto.DatosDeConexion.IdUsuario}-{ModoDescriptor.Mantenimiento}");

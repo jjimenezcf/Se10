@@ -107,9 +107,14 @@ namespace MVCSistemaDeElementos.Descriptores
                 // el panel de columnas visibles se abre desde el icono de la cabecera de la columna de selección del grid (ver Grid.cs y
                 // CrudMnt.AbrirPanelDeColumnas), no desde este menú. Tras estas opciones fijas van, tras una raya, las plantillas de
                 // filtrado del usuario (ver ApiDeFiltro.IncluirPlantillaDeFiltrado)
-                Crud.modalesParaPedirDatos.Add(new ModalParaOcultarColumnas(Crud, eventosDeMf.Comun_OcultarColumnas, $"Mostrar las columnas marcadas"));
+                IncluirModalDeColumnas();
             }
+            else if (Crud.EsConsultaDeGrid)
+                IncluirModalDeColumnas();
         }
+
+        private void IncluirModalDeColumnas() =>
+            Crud.modalesParaPedirDatos.Add(new ModalParaOcultarColumnas(Crud, eventosDeMf.Comun_OcultarColumnas, $"Mostrar las columnas marcadas"));
 
         internal void IncluirMfContextual(string opcionHtml)
         {

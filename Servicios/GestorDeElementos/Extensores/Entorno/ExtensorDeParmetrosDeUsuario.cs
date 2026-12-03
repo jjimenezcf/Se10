@@ -300,6 +300,33 @@ namespace GestorDeElementos.Extensores
         }
 
 
+        // columnas visibles de un grid que no es de un negocio (ver DescriptorDeCrud.EsConsultaDeGrid)
+        public static void Guardar_USU_Colunas_Del_Grid(this VistaMvcDtm vista, ContextoSe contexto, Dictionary<string, object> parametros)
+        {
+            var columnas = parametros.LeerValor<List<VisibilidadDeColumna>>(ltrParametrosEp.datosPeticion);
+            JObject columnasJson = JObject.FromObject(new { columnasJson = columnas });
+            vista.ResetearParametroDeVistaPorUsuario(contexto, enumParametrosDeUsuario.USU_Colunas_Del_Grid, columnasJson.ToString());
+            EliminarCachesDeConsultas(contexto);
+        }
+
+        // deja la vista con las columnas y tamaños que define su Dto
+        public static void EliminarColumnasDelGrid(this VistaMvcDtm vista, ContextoSe contexto)
+        {
+            foreach (var parametro in new[] { enumParametrosDeUsuario.USU_Colunas_Del_Grid, enumParametrosDeUsuario.USU_Tamano_Del_Encolumnado })
+            {
+                var parametroDeBd = contexto.SeleccionarPorAk<ParametroVistaPorUsuarioDtm>(new Dictionary<string, object> {
+                    { nameof(ParametroVistaPorUsuarioDtm.IdVista), vista.Id },
+                    { nameof(ParametroVistaPorUsuarioDtm.IdUsuario), contexto.DatosDeConexion.IdUsuario },
+                    { nameof(ParametroVistaPorUsuarioDtm.Nombre), parametro.ToString() },
+                }, errorSiNoHay: false);
+                parametroDeBd?.Eliminar(contexto);
+            }
+            EliminarCachesDeConsultas(contexto);
+        }
+
+        private static void EliminarCachesDeConsultas(ContextoSe contexto) =>
+            ServicioDeCaches.EliminarCachesDeDescriptores($"{contexto.DatosDeConexion.IdUsuario}-{ModoDescriptor.Consulta}");
+
         public static void GuardarElTamanoDeColumnasDeVista(this VistaMvcDtm vista, ContextoSe Contexto, Dictionary<string, object> parametros)
         {
             var tamanosBd = Contexto.SeleccionarPorAk<ParametroVistaPorUsuarioDtm>(new Dictionary<string, object> {
@@ -400,6 +427,7 @@ namespace GestorDeElementos.Extensores
                 }
                 var indice = $"{contexto.DatosDeConexion.IdUsuario.ToString()}-{ModoDescriptor.Mantenimiento}";
                 ServicioDeCaches.EliminarCachesDeDescriptores(indice);
+                EliminarCachesDeConsultas(contexto);
             }
         }
 

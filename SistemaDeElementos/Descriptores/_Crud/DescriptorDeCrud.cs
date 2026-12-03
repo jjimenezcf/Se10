@@ -83,6 +83,10 @@ namespace MVCSistemaDeElementos.Descriptores
 
         public bool MantenimientoSoloConGrid => (bool)ApiDeAtributos.ValorDelAtributo(typeof(TElemento), nameof(IUDtoAttribute.SoloGrid));
 
+        // página de consulta (p.e. inventario, movimientos de almacén o facturas de la AEAT): sólo un grid, en el que se pueden elegir las columnas
+        // visibles; si no es de un negocio la elección se guarda en los parámetros del usuario para la vista
+        public bool EsConsultaDeGrid => Modo == ModoDescriptor.Consulta && MantenimientoSoloConGrid;
+
         public bool SinCreacion => !NegocioActivo ||
             Modo == ModoDescriptor.Consulta ||
             !(bool)ApiDeAtributos.ValorDelAtributo(typeof(TElemento), nameof(IUDtoAttribute.OpcionDeCrear)) ||
@@ -723,11 +727,16 @@ namespace MVCSistemaDeElementos.Descriptores
                                    <!--  *******************  div de edición -->
                                    {Editor?.RenderControl()??""}";
 
-                    // una consulta no pinta ni el menú contextual ni las modales, salvo que el descriptor haya añadido opciones propias (p.e. Preparar recuento del inventario)
+                    // una consulta no pinta el menú contextual salvo que el descriptor haya añadido opciones propias (p.e. Preparar recuento del inventario);
+                    // las modales se pintan con esas opciones o si es un grid de consulta, que tiene la de columnas visibles
+                    if (Mnt.OpcionesContextuales.Count > 0 || EsConsultaDeGrid)
+                    {
+                        renderCrud = $@"{renderCrud}
+                                   {renderModales}";
+                    }
                     if (Mnt.OpcionesContextuales.Count > 0)
                     {
                         renderCrud = $@"{renderCrud}
-                                   {renderModales}
                                    {Mnt.RenderMenuFlotanteContextual(menuContextual)}";
                     }
                 }
