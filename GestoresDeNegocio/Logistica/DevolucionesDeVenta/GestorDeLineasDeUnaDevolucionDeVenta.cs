@@ -86,6 +86,8 @@ namespace GestoresDeNegocio.Logistica
 
             // para el grid de devoluciones del documento de venta: la devolución, si está solicitada (en tramitación), aceptada o cancelada
             var devolucion = linea.DetalleDe<DevolucionDeVentaDtm>(Contexto);
+            // la devolución de la línea, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = devolucion.Expresion;
             elemento.Devolucion = devolucion.Referencia;
             elemento.Aceptada = devolucion.EstaEnLaEtapa(enumEtapasDeDevolucionDeVenta.DDV_Etapa_Aceptada);
             elemento.Cancelada = devolucion.EstaEnLaEtapa(enumEtapasDeDevolucionDeVenta.DDV_Etapa_Cancelada);

@@ -216,6 +216,8 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(DevolucionDeEntregaDtm devolucion, DevolucionDeUnPedidoDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(devolucion, elemento, parametros);
+            // el pedido, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = Contexto.SeleccionarPorId<PedidoDtm>(elemento.IdElemento).Expresion;
             elemento.Importe = devolucion.Importe(devolucion.Recepcion(Contexto));
             elemento.Contabilizada = devolucion.DevolucionContabilizada(Contexto);
         }

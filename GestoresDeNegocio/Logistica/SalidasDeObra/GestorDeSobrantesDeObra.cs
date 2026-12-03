@@ -68,10 +68,12 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(SobranteDeObraDtm sobrante, SobranteDeObraDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(sobrante, elemento, parametros);
+            // la salida de obra, "(referencia) nombre", en el restrictor de la edición
+            var salida = sobrante.DetalleDe<SalidaDeObraDtm>(Contexto);
+            elemento.Elemento = salida.Expresion;
             if (!parametros.LeerPorId || !elemento.ModoDeAcceso.HayPermisosDe(enumModoDeAccesoDeDatos.Gestor))
                 return;
 
-            var salida = sobrante.DetalleDe<SalidaDeObraDtm>(Contexto);
             if (!salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo) || !Contexto.EsAlmacenero())
                 elemento.ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor;
         }

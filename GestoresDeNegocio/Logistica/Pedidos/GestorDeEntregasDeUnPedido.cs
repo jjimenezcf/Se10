@@ -300,6 +300,8 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(RecepcionDeLineaDtm recepcion, EntregaDeUnPedidoDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(recepcion, elemento, parametros);
+            // el pedido, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = Contexto.SeleccionarPorId<PedidoDtm>(elemento.IdElemento).Expresion;
             elemento.CantidadDevuelta = recepcion.CantidadDevuelta(Contexto);
             // desde el expediente: lo no devuelto, con la misma fórmula que ExtensorDeExpedientes.Recepcionado
             if (parametros.Parametros.LeerValor(ltrEntregasDeUnPedido.ImporteNoDevuelto, false))

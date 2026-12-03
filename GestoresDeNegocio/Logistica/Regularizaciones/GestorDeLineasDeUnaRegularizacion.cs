@@ -43,6 +43,13 @@ namespace GestoresDeNegocio.Logistica
             return consulta;
         }
 
+        // la regularización de la línea, "(referencia) nombre", en el restrictor de la edición
+        protected override void DespuesDeMapearElElemento(LineasDeUnaRegularizacionDtm linea, LineasDeUnaRegularizacionDto elemento, ParametrosDeNegocio parametros)
+        {
+            base.DespuesDeMapearElElemento(linea, elemento, parametros);
+            elemento.Elemento = linea.DetalleDe<RegularizacionDtm>(Contexto).Expresion;
+        }
+
         protected override void AntesDePersistir(LineasDeUnaRegularizacionDtm linea, ParametrosDeNegocio parametros)
         {
             base.AntesDePersistir(linea, parametros);

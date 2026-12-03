@@ -106,6 +106,8 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(LineaDeUnaVentaDtm linea, LineaDeUnaVentaDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(linea, elemento, parametros);
+            // el documento de venta de la línea, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = linea.DetalleDe<VentaDtm>(Contexto).Expresion;
             elemento.PrecioAlmacen = linea.PrecioAlmacen(Contexto);
             elemento.Margen = linea.Margen(elemento.PrecioAlmacen);
             elemento.CantidadDevuelta = linea.CantidadDevuelta(Contexto);
