@@ -139,9 +139,15 @@ namespace GestoresDeNegocio.Logistica
                     GestorDeErrores.Emitir($"La {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}' no tiene líneas que pedir, no se puede solicitar");
                 salida.AsignarLaFechaDeSolicitud(Contexto, validar: true);
             }
-            // al empezar a servir (desde cumplimentación o desde solicitado), si no tiene fecha de solicitud se le asigna la de hoy
+            // al empezar a servir (desde cumplimentación o desde solicitado), si no tiene fecha de solicitud se le asigna la de hoy. Reabrir una
+            // salida cerrada (DSO: Cerrado --> DSO: Sirviendo) es para volver a mover stock (servir, anular salidas, devolver o anular sobrantes):
+            // sólo el almacenero, igual que esas operaciones
             else if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo.Estados()))
+            {
+                if (transicion.OrigenEstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado.Estados()))
+                    salida.ValidarQueEsAlmacenero(Contexto, $"reabrir la {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}'");
                 salida.AsignarLaFechaDeSolicitud(Contexto, validar: false);
+            }
             else if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cancelacion.Estados()))
                 salida.AntesDeCancelar(Contexto);
             else if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado.Estados()))

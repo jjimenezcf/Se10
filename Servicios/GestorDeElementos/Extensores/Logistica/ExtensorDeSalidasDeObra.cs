@@ -656,9 +656,11 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"La {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}' tiene líneas servidas, no se puede cancelar");
         }
 
-        // DSO: Sirviendo --> DSO: Cerrar --> DSO: Cerrado: ha de tener algo servido; lo pendiente se queda sin servir
+        // DSO: Sirviendo --> DSO: Cerrar --> DSO: Cerrado: ha de tener algo servido; lo pendiente se queda sin servir. Cerrarla es cosa del almacenero,
+        // como servirla (la transición del sistema que la cierra al servirlo todo también pasa por aquí, y la aplica siempre el almacenero)
         public static void AntesDeCerrar(this SalidaDeObraDtm salida, ContextoSe contexto)
         {
+            salida.ValidarQueEsAlmacenero(contexto, $"cerrar la {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}'");
             if (!salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto, usarLaCache: false).Any(l => l.Servida(contexto)))
                 GestorDeErrores.Emitir($"La {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}' no tiene nada servido, no se puede cerrar: cancélela");
         }

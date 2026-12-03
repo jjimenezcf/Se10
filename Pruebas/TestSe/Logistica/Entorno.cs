@@ -41,18 +41,24 @@ namespace TestLogistica
         // Maestros de salidas de obra (estados, transiciones, tipos, permisos, etapas y roles del tipo) grabados en la BD, como la opción
         // "Maestros de salidas de obra" de la web (SalidasDeObraController.MaestrosDeSalidasDeObra): fuera del modo test para que su Commit
         // confirme. Es idempotente
-        public static void MaestrosDeSalidasDeObra()
+        // Maestros de devoluciones de obra, como la opción "Maestros de devoluciones de obra" de la web
+        // (DevolucionesDeObraController): fuera del modo test para que su Commit confirme. Es idempotente
+        public static void MaestrosDeDevolucionesDeObra() => Maestros("devoluciones de obra", Inicializador.Logistica.InzDevolucionesDeObra.ModeloDeDevolucionesDeObra);
+
+        public static void MaestrosDeSalidasDeObra() => Maestros("salidas de obra", Inicializador.Logistica.InzSalidasDeObra.ModeloDeSalidasDeObra);
+
+        private static void Maestros(string de, Action<ContextoSe> inicializar)
         {
             var contexto = CrearContexto();
             contexto.Test = false;
             try
             {
-                Inicializador.Logistica.InzSalidasDeObra.ModeloDeSalidasDeObra(contexto);
-                Console.WriteLine("Maestros de salidas de obra inicializados en la BD.");
+                inicializar(contexto);
+                Console.WriteLine($"Maestros de {de} inicializados en la BD.");
             }
             catch (Exception e)
             {
-                Console.WriteLine($"No se han podido inicializar los maestros de salidas de obra: {e.GetBaseException().Message}");
+                Console.WriteLine($"No se han podido inicializar los maestros de {de}: {e.GetBaseException().Message}");
             }
             finally
             {

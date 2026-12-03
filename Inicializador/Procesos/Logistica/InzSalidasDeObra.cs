@@ -129,7 +129,7 @@ namespace Inicializador.Logistica
 
                 // cerrado --> sirviendo (del usuario: reabrirla para servir, anular o devolver algo más); sale de un estado terminado, así que
                 // no se deduce del flujo y se da expresamente al rol de gestor (ver ModeloDeSalidasDeObra)
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_reabrir, n_estado_dso_cerrado, n_estado_dso_sirviendo, delSistema: false);
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_reabrir, n_estado_dso_cerrado, n_estado_dso_sirviendo, delSistema: false, asunto: "Por qué se reabre el documento");
 
                 foreach (var obsoleta in n_tran_dso_obsoletas)
                     GestorDeTransiciones.DesactivarTransicionSiExiste(contexto, enumNegocio.SalidaObra, obsoleta);

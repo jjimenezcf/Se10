@@ -492,9 +492,11 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"La {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' tiene líneas recibidas, no se puede cancelar");
         }
 
-        // DDO: Recibiendo --> DDO: Cerrar --> DDO: Cerrado: ha de tener algo recibido; lo pendiente se queda sin recibir
+        // DDO: Recibiendo --> DDO: Cerrar --> DDO: Cerrado: ha de tener algo recibido; lo pendiente se queda sin recibir. Cerrarla es cosa del almacenero,
+        // como recibirla (la transición del sistema que la cierra al recibirlo todo también pasa por aquí, y la aplica siempre el almacenero)
         public static void AntesDeCerrar(this DevolucionDeObraDtm devolucion, ContextoSe contexto)
         {
+            devolucion.ValidarQueEsAlmacenero(contexto, $"cerrar la {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}'");
             if (!devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(contexto, usarLaCache: false).Any(l => l.Recibida))
                 GestorDeErrores.Emitir($"La {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' no tiene nada recibido, no se puede cerrar: cancélela");
         }

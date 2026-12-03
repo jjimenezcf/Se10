@@ -34,6 +34,7 @@ namespace TestLogistica
                 for (var n = 0; n < pruebas.Length; n++)
                     Console.WriteLine($"{n + 1}. {pruebas[n].Nombre} (sociedad {config.IdSociedad}, almacén {config.IdAlmacen})");
                 Console.WriteLine("M. Maestros de salidas de obra (los graba en la BD, como la opción de la web)");
+                Console.WriteLine("D. Maestros de devoluciones de obra (los graba en la BD, como la opción de la web)");
                 Console.WriteLine("0. Volver");
                 Console.Write("Prueba: ");
 
@@ -42,6 +43,8 @@ namespace TestLogistica
                     return;
                 if (string.Equals(opcion, "M", StringComparison.OrdinalIgnoreCase))
                     Entorno.MaestrosDeSalidasDeObra();
+                else if (string.Equals(opcion, "D", StringComparison.OrdinalIgnoreCase))
+                    Entorno.MaestrosDeDevolucionesDeObra();
                 else if (int.TryParse(opcion, out var elegida) && elegida >= 1 && elegida <= pruebas.Length)
                     Entorno.EjecutarConRollback(pruebas[elegida - 1].Nombre, pruebas[elegida - 1].Ejecutar);
                 else

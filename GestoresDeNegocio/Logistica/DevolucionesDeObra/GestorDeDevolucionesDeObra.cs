@@ -140,6 +140,11 @@ namespace GestoresDeNegocio.Logistica
                 devolucion.AntesDeCancelar(Contexto);
             else if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Cerrado.Estados()))
                 devolucion.AntesDeCerrar(Contexto);
+            // reabrir una devolución cerrada (DDO: Cerrado --> DDO: Recibiendo) es para volver a mover stock (recibir lo pendiente, anular
+            // recepciones): sólo el almacenero, igual que esas operaciones
+            else if (transicion.OrigenEstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Cerrado.Estados())
+                && transicion.DestinoEstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Recibiendo.Estados()))
+                devolucion.ValidarQueEsAlmacenero(Contexto, $"reabrir la {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}'");
 
             return devolucion;
         }

@@ -90,6 +90,7 @@ namespace Inicializador.Logistica
         public static readonly string n_tran_ddo_cerrar = $"{n_ddo}: Cerrar";
         public static readonly string n_tran_ddo_enviar = $"{n_ddo}: Enviar";
         public static readonly string n_tran_ddo_rechazar = $"{n_ddo}: Rechazar";
+        public static readonly string n_tran_ddo_reabrir = $"{n_ddo}: Reabrir";
 
         // del sistema: una por cada cambio de etapa (el código transita con TransitarALaEtapa, ver ExtensorDeDevolucionesDeObra.PasarARecibiendo)
         public static readonly string n_tran_ddo_enviar_auto = $"{n_ddo}: Enviar (Auto)";
@@ -114,6 +115,10 @@ namespace Inicializador.Logistica
                 // recibiendo --> cerrado (del sistema al recibirlo todo, o del usuario)
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.DevolucionObra, n_tran_ddo_cerrar_auto, n_estado_ddo_recibiendo, n_estado_ddo_cerrado, delSistema: true);
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.DevolucionObra, n_tran_ddo_cerrar, n_estado_ddo_recibiendo, n_estado_ddo_cerrado, delSistema: false);
+
+                // cerrado --> recibiendo (del usuario, sólo el almacenero: reabrirla para recibir lo que quedó pendiente o anular recepciones); sale
+                // de un estado terminado, así que no se deduce del flujo y se da expresamente al rol de gestor (ver Permisos)
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.DevolucionObra, n_tran_ddo_reabrir, n_estado_ddo_cerrado, n_estado_ddo_recibiendo, delSistema: false, asunto: "Por qué se reabre el documento");
             }
             finally
             {
@@ -126,7 +131,7 @@ namespace Inicializador.Logistica
         // maestros de devoluciones de obra sin haberla repetido (CrearObtener no la duplica).
         // Roles del tipo general (ver InzRolesDelTipo):
         //   - "Devolución de obra: (Gestor) DDO: General": gestor del tipo, los estados en cumplimentación, enviado y recibiendo y las
-        //     transiciones del usuario (cancelar, enviar, rechazar y cerrar)
+        //     transiciones del usuario (cancelar, enviar, rechazar, cerrar y reabrir)
         //   - "Devolución de obra: (Consultor) DDO: General": consultor del tipo
         private static void Permisos(ContextoSe contexto)
         {
@@ -137,7 +142,7 @@ namespace Inicializador.Logistica
 
                 InzRolesDelTipo.CrearRoles(contexto, enumNegocio.DevolucionObra, n_ddo_tipo_general,
                     estadosDelGestor: new[] { n_estado_ddo_en_cumplimentacion, n_estado_ddo_enviado, n_estado_ddo_recibiendo },
-                    transicionesDelGestor: new[] { n_tran_ddo_cancelar, n_tran_ddo_enviar, n_tran_ddo_rechazar, n_tran_ddo_cerrar });
+                    transicionesDelGestor: new[] { n_tran_ddo_cancelar, n_tran_ddo_enviar, n_tran_ddo_rechazar, n_tran_ddo_cerrar, n_tran_ddo_reabrir });
             }
             finally
             {
