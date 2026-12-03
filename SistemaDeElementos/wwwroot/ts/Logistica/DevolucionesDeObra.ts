@@ -316,8 +316,11 @@ namespace Logistica {
 
         // ver CrudEdicionVenta.UltimoOrdenPropuesto
         private _ultimoOrdenPropuesto: number = 0;
-        public get UltimoOrdenPropuesto(): number { return this._ultimoOrdenPropuesto; }
-        public set UltimoOrdenPropuesto(valor: number) { this._ultimoOrdenPropuesto = valor; }
+        // documento al que corresponde: el editor se reutiliza al editar otro, que empieza sin orden propuesto (su primera línea, el incremento)
+        private _idDelUltimoOrdenPropuesto: number = 0;
+        private get IdDelEditado(): number { return Definido(this.ElementoEditado) ? Numero(this.ElementoEditado.Id) : 0; }
+        public get UltimoOrdenPropuesto(): number { return this._idDelUltimoOrdenPropuesto === this.IdDelEditado ? this._ultimoOrdenPropuesto : 0; }
+        public set UltimoOrdenPropuesto(valor: number) { this._ultimoOrdenPropuesto = valor; this._idDelUltimoOrdenPropuesto = this.IdDelEditado; }
 
         public get EstaEnCumplimentacion(): boolean {
             return EstaElEnumerado(this.Etapas, enumEtapasDeDevolucionDeObra, enumEtapasDeDevolucionDeObra.DDO_Etapa_Cumplimentacion);
