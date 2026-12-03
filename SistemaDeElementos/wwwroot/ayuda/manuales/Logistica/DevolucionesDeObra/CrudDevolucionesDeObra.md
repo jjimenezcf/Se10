@@ -20,14 +20,15 @@ stateDiagram-v2
     EnCumplimentacion --> Recibiendo: el almacenero recibe
     Enviado --> Recibiendo: el almacenero recibe
     Recibiendo --> Cerrado: Cerrar / Recibir (todo)
+    Cerrado --> Recibiendo: Reabrir
 ```
 
 | Estado | Qué significa | Qué se puede hacer |
 |---|---|---|
 | **DDO: En cumplimentación** | Preparándose; no ha entrado nada en el almacén. | Cambiar la cabecera y las líneas, *Enviar*, *Cancelar*. El almacenero, además, recibir. |
 | **DDO: Enviado** | Enviada al almacén. | El almacenero: cambiar líneas pendientes, recibir (todo o una línea), *Rechazar*. |
-| **DDO: Recibiendo** | Ya ha entrado algo. | El almacenero: añadir y recibir líneas pendientes, *Recibir* lo pendiente, anular recepciones, *Cerrar*. |
-| **DDO: Cerrado** | Terminada. | Sólo consulta e impresión. |
+| **DDO: Recibiendo** | Ya ha entrado algo. | El almacenero: añadir y recibir líneas pendientes, *Recibir* lo pendiente, anular recepciones, *Cerrar* (sólo el almacenero). |
+| **DDO: Cerrado** | Terminada. | Consulta e impresión; el almacenero puede *Reabrir*la indicando por qué (vuelve a *Recibiendo*). |
 | **DDO: Cancelado** | No se recibió. | Sólo consulta. |
 
 **El almacenero** es quien tiene el permiso `CARACTERISTICA: Almacenero`, y además ha de gestionar el almacén (como en cualquier
@@ -77,11 +78,14 @@ más.
      no se cambie el material, volver a entrar no pisa la cantidad escrita.
    - **Precio de entrada**: sólo se muestra; es el precio medio del material en la obra a esa fecha, al que entrará en el almacén (no el
      de salida, porque en la obra se mezclan compras directas, salidas de los almacenes y devoluciones).
-   - **Dar por enviado** y **Dar por devuelto** (a la derecha, uno debajo del otro, sólo al crear la línea): con *Dar por enviado*, si
+   - **Dar por enviado**, **Dar por devuelto** y **Cerrar documento** (a la derecha, uno debajo del otro, sólo al crear la línea): con *Dar por enviado*, si
      la devolución está en cumplimentación pasa a *Enviado*; con *Dar por devuelto* pasa además a *Recibiendo* y la línea entra en el
      almacén. Al marcar *Dar por devuelto* se marca *Dar por enviado*, y al desmarcar éste se desmarca aquél: en cumplimentación no se
      puede dar por devuelta sin enviarla. *Dar por devuelto* sólo lo puede usar quien tiene la característica de almacenero y puede
      gestionar la devolución recibiéndose (si no, el servidor lo dice y no se crea la línea).
+     Con **Cerrar documento** se recibe todo lo pendiente, esta línea incluida, y la devolución queda **cerrada** (como con la opción
+     *Recibir*). Al marcarlo se marcan los otros dos, y al desmarcar cualquiera de ellos se desmarca; sin *Dar por devuelto* el servidor
+     no deja cerrarla. *Dar por devuelto* sin cerrar sólo recibe esa línea.
    Al guardar se comprueba que haya esa cantidad en la obra.
 3. Cuando termine, transite con **DDO: Enviar**: la devolución pasa a *Enviado* y queda en manos del almacenero.
 
@@ -93,6 +97,12 @@ Opción **Recibir** del menú de la edición: entra todo lo pendiente en el alma
 ### ...para recibir una línea? (almacenero)
 
 Icono **Recibir** de la línea. La primera vez que se recibe algo la devolución pasa a **Recibiendo**.
+
+### ...para reabrir una devolución cerrada? (almacenero)
+
+Transición **DDO: Reabrir**: pide el motivo (*Por qué se reabre el documento*) y la devolución vuelve a **Recibiendo**, donde se puede
+recibir lo que quedó pendiente o anular recepciones. Sólo la aplica quien tiene la característica de almacenero; *DDO: Cerrar* tampoco
+la puede aplicar nadie más.
 
 ### ...para deshacer una recepción? (almacenero)
 
@@ -108,7 +118,7 @@ precio. Se anexa a los archivos de la devolución.
 ## Ten en cuenta
 
 - El precio no se indica: lo calcula el sistema al recibir.
-- Una devolución **cerrada** no se puede borrar ni modificar.
+- Una devolución **cerrada** no se puede borrar ni modificar: el almacenero la reabre si hace falta.
 - Lo recibido, a su precio, **se descuenta de los gastos del expediente**.
 
 ---
@@ -117,7 +127,10 @@ precio. Se anexa a los archivos de la devolución.
 
 - Cabecera: `DevolucionDeObraDto` (*A devolver*, *Recibido* y *Pendiente* en la misma fila, a la derecha manteniendo el hueco de la
   izquierda) y `ExtensorDeDevolucionesDeObra.ValoresDeLaCabecera` (en euros; lo pendiente, al precio medio en la obra hoy).
-- Línea: `LineaDeUnaDevolucionDeObraDto` (checks *Dar por enviado* / *Dar por devuelto*, sólo al crear) y
+- Línea: `LineaDeUnaDevolucionDeObraDto` (checks *Dar por enviado* / *Dar por devuelto* / *Cerrar documento*, sólo al crear) y
   `GestorDeLineasDeUnaDevolucionDeObra`: en `AntesDePersistir` rechaza dar por devuelta en cumplimentación sin enviarla y valida que
-  pueda recibirla; en `DespuesDePersistir` transita con `TransitarALaEtapa` y recibe la línea.
-- ts: `wwwroot/ts/Logistica/DevolucionesDeObra.ts` (enlace de los dos checks y recarga tras crear la línea).
+  pueda recibirla, y cerrarla sin recibirla; en `DespuesDePersistir` transita con `TransitarALaEtapa` y recibe la línea o, con
+  *Cerrar documento*, todo lo pendiente (`ExtensorDeDevolucionesDeObra.RecibirTodo`).
+- Cerrar y reabrir: `ExtensorDeDevolucionesDeObra.AntesDeCerrar` y `GestorDeDevolucionesDeObra.AntesDeTransitar` exigen la característica
+  de almacenero. *DDO: Reabrir* se define en `InzDevolucionesDeObra` y se da al rol de gestor.
+- ts: `wwwroot/ts/Logistica/DevolucionesDeObra.ts` (enlace de los tres checks y recarga tras crear la línea).

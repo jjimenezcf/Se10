@@ -26,6 +26,7 @@ stateDiagram-v2
     EnCumplimentacion --> Enviado: Enviar (Auto)
     Enviado --> Recibiendo: Recibir (Auto)
     Recibiendo --> Cerrado: Cerrar / Cerrar (Auto)
+    Cerrado --> Recibiendo: Reabrir
 ```
 
 | Estado | Etapa | Observaciones |
@@ -33,7 +34,7 @@ stateDiagram-v2
 | DDO: En cumplimentación | `DDO_Etapa_Cumplimentacion` | Estado inicial. Quien la cumplimenta edita la cabecera y las líneas. Todavía no ha entrado nada en el almacén. |
 | DDO: Enviado | `DDO_Etapa_Enviado` | Enviada al almacén. La cabecera ya no se cambia; las líneas sólo las cambia el almacenero, que es quien la recibe o la rechaza. |
 | DDO: Recibiendo | `DDO_Etapa_Recibiendo` | Ha entrado algo en el almacén. El almacenero sigue recibiendo lo pendiente y anula recepciones. |
-| DDO: Cerrado | `DDO_Etapa_Cerrado` | Estado terminado. No se pueden borrar ni modificar sus líneas ni sus recepciones. |
+| DDO: Cerrado | `DDO_Etapa_Cerrado` | Estado terminado. No se pueden borrar ni modificar sus líneas ni sus recepciones; el almacenero la puede reabrir con *DDO: Reabrir*. |
 | DDO: Cancelado | `DDO_Etapa_Cancelacion` | Estado final: se cancela o se rechaza antes de recibir nada. |
 
 ## Precio de entrada: precio medio ponderado en la obra
@@ -78,15 +79,25 @@ pendiente y queda cerrada.
 Al recibir una línea (icono **Recibir**), sólo el almacenero. La devolución pasa a recibiendo si no lo estaba (desde cumplimentación,
 pasando por enviado). Si ya se está recibiendo no transita.
 
-### Al crear una línea: checks Dar por enviado y Dar por devuelto  (sistema)
+### Al crear una línea: checks Dar por enviado, Dar por devuelto y Cerrar documento  (sistema)
 En la modal de crear una línea, tras grabarla y en la misma operación:
 - **Dar por enviado**: si la devolución está en cumplimentación pasa a *DDO: Enviado* (`DDO_Etapa_Cumplimentacion` → `DDO_Etapa_Enviado`).
 - **Dar por devuelto** (marca también *Dar por enviado*; en cumplimentación no se admite sin él): además pasa a *DDO: Recibiendo* (`DDO_Etapa_Enviado` → `DDO_Etapa_Recibiendo`) y la línea entra
   en el almacén a la fecha de la devolución. Antes de grabar nada el servidor exige que el usuario sea almacenero y tenga permiso al estado
   de recibiendo (puede tener el del estado inicial para crear y no el de recibiendo); si no, da el error y la línea no se crea.
+- **Cerrar documento** (marca también los otros dos; al desmarcar cualquiera de ellos se desmarca): se recibe todo lo pendiente, esta
+  línea incluida, y la devolución pasa a *DDO: Cerrado* (`DDO_Etapa_Recibiendo` → `DDO_Etapa_Cerrado`), como con la opción *Recibir*. Sin
+  *Dar por devuelto* el servidor da el error "No se puede cerrar la devolución de obra ... sin recibirla" y no crea la línea. *Dar por
+  devuelto* sin cerrar sólo recibe esa línea y deja la devolución recibiéndose.
 
 ### DDO: Recibiendo ---> DDO: Cerrar --> DDO: Cerrado  (manual)
-Se da por terminada la devolución. Ha de tener algo recibido; las líneas pendientes se quedan sin recibir.
+Se da por terminada la devolución. Ha de tener algo recibido; las líneas pendientes se quedan sin recibir. Sólo el almacenero: cerrarla, igual que
+recibirla, exige la característica de almacenero (también al cerrarla el sistema tras recibirlo todo, que siempre lo hace el almacenero).
+
+### DDO: Cerrado ---> DDO: Reabrir --> DDO: Recibiendo  (manual)
+El almacenero reabre una devolución cerrada para recibir lo que quedó pendiente o anular recepciones. Pide el motivo: **Por qué se reabre
+el documento**. Si quien la aplica no tiene la característica de almacenero, da el error y no transita. Sale de un estado terminado, así
+que no se deduce del flujo: el inicializador (*Maestros de devoluciones de obra*) la da expresamente al rol de gestor del tipo.
 
 ## Mientras se recibe (sólo el almacenero)
 
@@ -98,7 +109,8 @@ Se da por terminada la devolución. Ha de tener algo recibido; las líneas pendi
 
 Además de la característica de almacenero y de ser gestor del almacén, como en cualquier negocio con flujo (ver *Modelo de seguridad*):
 - Quien cumplimenta: el tipo y el CG en modo gestor, el estado *DDO: En cumplimentación* y las transiciones *DDO: Enviar* y *DDO: Cancelar*.
-- El almacenero: además, los estados *DDO: Enviado* y *DDO: Recibiendo*, y las transiciones *DDO: Rechazar* y *DDO: Cerrar*.
+- El almacenero: además, los estados *DDO: Enviado* y *DDO: Recibiendo*, y las transiciones *DDO: Rechazar*, *DDO: Cerrar* y *DDO: Reabrir* (las
+  dos últimas, además del permiso, exigen la característica de almacenero).
 
 ## Contabilidad
 

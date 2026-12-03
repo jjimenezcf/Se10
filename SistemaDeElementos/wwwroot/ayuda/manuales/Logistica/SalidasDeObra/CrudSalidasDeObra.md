@@ -23,8 +23,8 @@ stateDiagram-v2
 |---|---|---|
 | **DSO: En cumplimentación** | Preparándose; no ha salido nada del almacén. | Cambiar la cabecera y las líneas, *Solicitar*, *Cancelar*. El almacenero, además, servir. |
 | **DSO: Solicitado** | Enviada al almacén. | El almacenero: cambiar líneas pendientes, servir (todo, una línea o parte), *Rechazar*. |
-| **DSO: Sirviendo** | Ya ha salido algo. | El almacenero: añadir y servir líneas pendientes, *Servir* lo pendiente, anular salidas, devolver y anular sobrantes, *Cerrar*. |
-| **DSO: Cerrado** | Terminada. | Consulta e impresión; el gestor puede *Reabrir*la (vuelve a *Sirviendo*). Los sobrantes ya no se anulan (icono desactivado). |
+| **DSO: Sirviendo** | Ya ha salido algo. | El almacenero: añadir y servir líneas pendientes, *Servir* lo pendiente, anular salidas, devolver y anular sobrantes, *Cerrar* (sólo el almacenero). |
+| **DSO: Cerrado** | Terminada. | Consulta e impresión; el almacenero puede *Reabrir*la indicando por qué (vuelve a *Sirviendo*). Los sobrantes ya no se anulan (icono desactivado). |
 | **DSO: Cancelado** | No se sirvió. | Sólo consulta. |
 
 **El almacenero** es quien tiene el permiso `CARACTERISTICA: Almacenero` (se lo da un rol de su puesto o un permiso directo del

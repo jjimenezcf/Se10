@@ -82,10 +82,11 @@ En la modal de crear una línea, tras grabarla y en la misma operación:
 - **Cerrar documento** (marca también los dos anteriores; al desmarcar cualquiera de ellos se desmarca; sin *Dar por servido* el servidor lo rechaza): tras servir todo lo pendiente, la salida se cierra (*DSO: Cerrar (Auto)*).
 
 ### DSO: Sirviendo ---> DSO: Cerrar --> DSO: Cerrado  (manual)
-Se da por terminada la salida. Ha de tener algo servido; las líneas pendientes se quedan sin servir.
+Se da por terminada la salida. Ha de tener algo servido; las líneas pendientes se quedan sin servir. Sólo el almacenero: cerrarla, igual
+que servirla, exige la característica de almacenero (también al cerrarla el sistema tras servirlo todo, que siempre lo hace el almacenero).
 
 ### DSO: Cerrado ---> DSO: Reabrir --> DSO: Sirviendo  (manual)
-El gestor reabre una salida cerrada para seguir sirviendo, anular salidas o devolver y anular sobrantes. Sale de un estado terminado, así que no se deduce del flujo: el inicializador (*Maestros de salidas de obra*) la da expresamente al rol de gestor de cada tipo (`InzRolesDelTipo.AnadirTransicionesAlGestor`).
+El almacenero reabre una salida cerrada para seguir sirviendo, anular salidas o devolver y anular sobrantes. Pide el motivo: **Por qué se reabre el documento**. Si quien la aplica no tiene la característica de almacenero, da el error y no transita. Sale de un estado terminado, así que no se deduce del flujo: el inicializador (*Maestros de salidas de obra*) la da expresamente al rol de gestor de cada tipo (`InzRolesDelTipo.AnadirTransicionesAlGestor`).
 
 ## Mientras se sirve (sólo el almacenero)
 
@@ -99,7 +100,7 @@ El gestor reabre una salida cerrada para seguir sirviendo, anular salidas o devo
 
 Además de la característica de almacenero, como en cualquier negocio con flujo (ver *Modelo de seguridad*):
 - Quien cumplimenta: el tipo y el CG en modo gestor, el estado *DSO: En cumplimentación* y las transiciones *DSO: Solicitar*, *DSO: Cancelar* y *DSO: Reabrir* (rol de gestor del tipo).
-- El almacenero: además, los estados *DSO: Solicitado* y *DSO: Sirviendo* (para añadir líneas y servir), las transiciones *DSO: Rechazar* y *DSO: Cerrar*, y el permiso `CARACTERISTICA: Almacenero`.
+- El almacenero: además, los estados *DSO: Solicitado* y *DSO: Sirviendo* (para añadir líneas y servir), las transiciones *DSO: Rechazar* y *DSO: Cerrar*, y el permiso `CARACTERISTICA: Almacenero`. *DSO: Cerrar* y *DSO: Reabrir* exigen, además del permiso a la transición, la característica de almacenero.
 
 ## Contabilidad
 
