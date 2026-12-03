@@ -67,9 +67,86 @@ Presupuestos, planificaciones de venta, partes de trabajo, facturas emitidas, re
 Facturas recibidas, pagos y remesas de pago.
 
 ### Módulo de Logística
-Pedidos, con su propia configuración de tipos/estados/transiciones.
+Compras, almacenes, ventas de material y obra: todo lo que entra y sale de un almacén queda registrado y valorado, y se preasienta. Se
+explica en detalle en la sección [Logística: almacenes, compras, ventas y obra](#4-logística-almacenes-compras-ventas-y-obra).
 
-## 4. Inteligencia Artificial integrada
+## 4. Logística: almacenes, compras, ventas y obra
+
+La logística de SE10 gira en torno a una idea: **ninguna existencia se toca a mano**. Cada entrada o salida de material la genera una
+operación de negocio (una compra, una venta, una salida a obra, un recuento...) y queda como un **movimiento de almacén** con su cantidad,
+su precio, el stock resultante y su valor. Los negocios de logística usan el mismo esqueleto que el resto (tipos, estados, transiciones,
+etapas, centros gestores, archivador, hitos), así que se manejan igual que cualquier otro módulo.
+
+### 4.1 Almacenes y valoración
+
+- Cada **almacén** pertenece a un centro gestor (y por tanto a una sociedad) y tiene su **cuenta de existencias**. Pasa por *Abierto*,
+  *En inventario* (mientras se recuenta, rechaza los movimientos normales), *Cerrado* (se puede reabrir) y *Cancelado*.
+- Se guardan **materiales**: unitarios de los maestros técnicos cuya naturaleza es de la clase *Material*. Los servicios no entran en el
+  almacén, y las pantallas y el servidor lo impiden.
+- Todo se valora a **precio medio ponderado**. Cada movimiento recalcula el stock y el valor, y un movimiento con fecha pasada
+  **re-barre** los posteriores para que el histórico siga cuadrado.
+- **Inventario a fecha**: existencias, precio medio y valor de cada material en un almacén en cualquier día. Desde ahí se vende material
+  directamente, se saca material a una obra o se **prepara un recuento** (un Excel que se rellena y se importa).
+- **Regularizaciones**: inventario inicial, recuentos (cuadran el stock con lo contado) y ajustes de precio.
+
+### 4.2 Contabilidad del almacén
+
+- Cada movimiento genera su **preasiento** contra las cuentas del almacén, que después se contabiliza en lotes.
+- Cada almacén elige su modelo contable:
+  - **Sin variación de existencias**: cada movimiento va directo a la cuenta de existencias (grupo 3).
+  - **Con variación de existencias**: las compras van a la cuenta de compras (60x), las devoluciones a la 608, y en cada **cierre
+    contable** se cuadran las existencias contra la cuenta de variación (61x).
+- El **cierre contable** de una sociedad bloquea los movimientos y documentos anteriores o iguales a su fecha. Lo que haya que
+  corregir después se hace con un documento nuevo (una devolución, una regularización), nunca tocando el pasado.
+
+### 4.3 Compras: pedidos a proveedor
+
+El **pedido** se cumplimenta y se solicita al proveedor (se genera y envía su pdf). Después se registran:
+
+- las **entregas**, que entran en un almacén o van directamente a la obra de un expediente;
+- las **devoluciones** al proveedor.
+
+Al terminar, el pedido se cierra. Las entregas valoran el almacén al precio de compra y alimentan el precio medio.
+
+### 4.4 Ventas de material
+
+- El **documento de venta** recoge lo que se vende a un cliente desde un almacén. Se prepara en *Solicitado*, al **servirlo** sale del
+  almacén (una salida por línea, al precio medio) y al **facturarlo** se crea la **prefactura** al cliente, que sigue el circuito de
+  facturas emitidas (Veri*Factu incluido).
+- Al crear una línea se puede marcar *Dar por servido* y *Dar por prefacturado* para hacerlo todo en un paso. Lo servido se puede
+  corregir antes de facturar, y si la prefactura se anula el documento vuelve a servido.
+- **Devoluciones de venta**: lo que el cliente devuelve vuelve al almacén al aceptarla, y la factura se regulariza (rectificativa o
+  prefactura de sustitución). Una factura no se emite mientras tenga devoluciones pendientes.
+
+### 4.5 Obra: salidas y devoluciones
+
+Pensado para empresas que consumen material propio en las obras de sus expedientes (construcción, reformas, instalaciones):
+
+- **Salida de obra**: quien necesita el material la cumplimenta, también desde el móvil, y la **solicita al almacén**. El
+  **almacenero** la sirve de una vez, línea a línea o en **entregas parciales**, cada una a su fecha. Lo que sobra en la obra vuelve como
+  **sobrante**. Al crear una línea, los checks *Dar por solicitado*, *Dar por servido* y *Cerrar documento* permiten hacerlo todo de una
+  vez. Una salida cerrada la puede reabrir el gestor.
+- **Devolución de obra**: el material vuelve de la obra al almacén, sea cual sea su origen (salidas de almacén o compras directas a la
+  obra), al **precio medio del material en la obra**.
+- El **expediente** muestra lo que ha recibido su obra, lo devuelto y lo que queda en obra con su importe, que suma en sus **gastos**.
+  Así el coste real de la obra está siempre al día.
+- Las cabeceras muestran lo solicitado, servido, devuelto y pendiente **en euros**.
+
+### 4.6 El almacenero
+
+Mover stock es una responsabilidad. Sólo quien tiene la característica **`CARACTERISTICA: Almacenero`** (y gestiona el almacén) sirve
+salidas de obra, recibe devoluciones, anula movimientos y hace regularizaciones. El resto de usuarios prepara y solicita, y el sistema
+les explica por qué no pueden hacer lo demás.
+
+### 4.7 Consultas
+
+- **Movimientos de almacén**: todas las entradas y salidas, con la operación que las generó y su preasiento.
+- Desde la ficha de cada almacén se abren su inventario, sus movimientos, sus compras, sus ventas y sus recuentos con el almacén ya
+  filtrado.
+- Cada pantalla tiene su manual (el **?** del pie) y la IA puede contestar preguntas sobre los datos de logística como en cualquier
+  otro negocio.
+
+## 5. Inteligencia Artificial integrada
 
 SE10 no usa la IA como un añadido cosmético: la tiene integrada en el propio motor de consulta y en la digitalización documental, y es agnóstica de proveedor (Gemini, Mistral, Perplexity, OpenAI, DeepSeek, Claude, Apyhub — configurable por variable de sistema).
 
@@ -78,29 +155,29 @@ SE10 no usa la IA como un añadido cosmético: la tiene integrada en el propio m
 - **Lectura automática de facturas**: sube una factura en PDF/imagen (OCR), o en formato **Facturae 3.2/3.2.1/3.2.2** o **UBL 2.1/2.5**, y la IA extrae proveedor, NIF, importes, líneas, IVA, IRPF y forma de pago, cuadrando automáticamente los totales.
 - **Lectura de justificantes de pago**: extracción automática de ordenante, beneficiario, cuentas e importe a partir de un documento de pago.
 
-## 5. Facturación electrónica y relación con Hacienda
+## 6. Facturación electrónica y relación con Hacienda
 
 - Soporte nativo de los esquemas **Facturae** (3.2, 3.2.1, 3.2.2) y **UBL**, tanto en emisión como en lectura/importación.
 - Integración con **Veri*Factu**: generación de huella/hash de los registros de facturación, firma electrónica y comunicación con el sistema de facturación de la AEAT, con su propia sección de "Facturas registradas en la AEAT" dentro de Ventas.
 - Códigos QR de factura (QRCoder) conforme a la normativa.
 
-## 6. Remesas bancarias (SEPA)
+## 7. Remesas bancarias (SEPA)
 
 Tanto en Ventas (remesas de facturas emitidas, cobro) como en Gastos (remesas de pago), el sistema genera ficheros **SEPA** normalizados (transferencias, adeudos, nóminas) listos para presentar en banca electrónica, y es capaz de leer remesas devueltas.
 
-## 7. Exportación e informes
+## 8. Exportación e informes
 
 - **Exportación a Excel** con estilos (cabeceras, totales, formato de columnas) mediante un motor propio sobre EPPlus, disponible desde cualquier grid del sistema.
 - **Plantillas de exportación parametrizables**: cada negocio puede tener registradas sus propias plantillas de exportación (a Excel u otros formatos), asociadas a un permiso concreto, de forma que un cliente puede tener exportaciones a medida sin tocar el núcleo de la aplicación.
 - **Motor de plantillas de impresión** (sobre QuestPDF): presupuestos, facturas emitidas, facturas recibidas, pagos y partes de trabajo se imprimen mediante plantillas con cabecera, logo de la sociedad, pie de página y bloques de detalle reutilizables — así como etiquetas y documentos Word (.docx) generados por plantilla para casos concretos (por ejemplo, plantillas de facturas en Word).
 
-## 8. Seguridad y adaptabilidad multiempresa
+## 9. Seguridad y adaptabilidad multiempresa
 
 - Modelo de **usuarios, puestos de trabajo, roles y permisos**, con permisos tanto de acceso a pantallas/acciones como de acceso a datos (por ejemplo, quién puede usar una plantilla de exportación concreta).
 - Todo el modelo de negocio cuelga de **Sociedad → Centro Gestor**, lo que permite operar con varias empresas o delegaciones dentro de la misma instalación, cada una con su propia numeración, plantillas y catálogos.
 - La configuración de tipos/estados/transiciones/circuitos es específica de cada instalación: adaptar SE10 a una nueva empresa o sector es, ante todo, un ejercicio de parametrización, no de desarrollo.
 
-## 9. Otras utilidades transversales
+## 10. Otras utilidades transversales
 
 - **Trabajos sometidos**: tareas de fondo que el sistema ejecuta de forma asíncrona (envíos masivos, generación de remesas, exportaciones, análisis de correo/facturas...) con su propio catálogo y registro de ejecuciones por usuario, consultable desde Configuración.
 - **Gestor de correos**: no es solo un registro pasivo — el sistema **envía** correo (SMTP) y también **lee buzones** (IMAP, y lectura de Gmail) para incorporar automáticamente correos entrantes y sus adjuntos al sistema documental, asociándolos al negocio que corresponda.
@@ -108,7 +185,7 @@ Tanto en Ventas (remesas de facturas emitidas, cobro) como en Gastos (remesas de
 - **Gestor de agendas**: cada agenda del sistema se publica como un fichero `.ics` en vivo al que se puede **suscribir** un cliente externo (Google Calendar, Outlook...), de forma que los eventos gestionados en SE10 aparecen automáticamente en el calendario habitual del usuario sin duplicar la introducción de datos. Además, cada evento puede enviarse como invitación `.ics` individual (`METHOD:REQUEST`) para convocar reuniones directamente por correo.
 - **Doble factor de autenticación (2FA)**: envío de código de verificación por correo como segundo factor en el acceso al sistema.
 
-## 10. Y esto es solo el principio...
+## 11. Y esto es solo el principio...
 
 Quedan por documentar en detalle, entre otros:
 - El motor de circuitos documentales y su editor visual.
