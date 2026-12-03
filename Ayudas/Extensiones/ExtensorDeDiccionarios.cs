@@ -135,6 +135,16 @@ namespace Utilidades
                     return (T)valor;
                 }
 
+                // una fecha sin hora ("aaaa-mm-dd", la de los selectores de fecha) llega como texto: Newtonsoft sólo convierte a DateTime las que
+                // llevan hora ("aaaa-mm-ddThh:mm:ss"); sin esto el cast fallaba y LeerValor con valor por defecto devolvía ése (p.e. null, hoy)
+                if (elemento.Value is string texto && (typeof(T) == typeof(DateTime) || typeof(T) == typeof(DateTime?)))
+                {
+                    if (DateTime.TryParse(texto, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var fecha)
+                        || DateTime.TryParse(texto, System.Globalization.CultureInfo.CurrentCulture, System.Globalization.DateTimeStyles.None, out fecha))
+                        return (T)(object)fecha;
+                    throw new InvalidOperationException($"El valor '{texto}' de la clave '{clave}' no es una fecha");
+                }
+
                 if (elemento.Value.GetType() == typeof(double) && (typeof(T) == typeof(decimal) || typeof(T) == typeof(decimal?)))
                 {
                     object value = Convert.ToDecimal(elemento.Value);
