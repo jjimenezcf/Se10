@@ -99,7 +99,22 @@ namespace ModeloDeDto.Logistica
            Fila = 2,
            Columna = 2)
         ]
-        public decimal Precio { get; set; }
+        public decimal Precio { get; set; }        
+        
+        //--------------------------------------------
+        [IUPropiedad(
+           Etiqueta = "Recibida el",
+           Ayuda = "fecha en la que la línea entró en el almacén",
+           TipoDeControl = enumTipoControl.SelectorDeFecha,
+           EditableAlCrear = false,
+           EditableAlEditar = false,
+           VisibleAlCrear = false,
+           Obligatorio = false,
+           Formato = enumFormato.Fecha,
+           Fila = 3,
+           Columna = 0)
+        ]
+        public DateTime? RecibidaEl { get; set; }
 
         //--------------------------------------------
         [IUPropiedad(
@@ -114,7 +129,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Numero_6,
            Fila = 3,
-           Columna = 0)
+           Columna = 1)
         ]
         public decimal? EnObra { get; set; }
 
@@ -131,24 +146,10 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Moneda,
            Fila = 3,
-           Columna = 1)
+           Columna = 2)
         ]
         public decimal Importe { get; set; }
 
-        //--------------------------------------------
-        [IUPropiedad(
-           Etiqueta = "Recibida el",
-           Ayuda = "fecha en la que la línea entró en el almacén",
-           TipoDeControl = enumTipoControl.SelectorDeFecha,
-           EditableAlCrear = false,
-           EditableAlEditar = false,
-           VisibleAlCrear = false,
-           Obligatorio = false,
-           Formato = enumFormato.Fecha,
-           Fila = 4,
-           Columna = 0)
-        ]
-        public DateTime? RecibidaEl { get; set; }
 
         //--------------------------------------------
         // Filas 5 y 6, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea. Recibido exige enviado: al
