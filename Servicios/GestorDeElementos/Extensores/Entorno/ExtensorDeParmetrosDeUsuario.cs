@@ -324,6 +324,29 @@ namespace GestorDeElementos.Extensores
             EliminarCachesDeConsultas(contexto);
         }
 
+        // posición de las columnas de un grid que no es de un negocio (al mover una columna)
+        public static void Guardar_USU_Disposicion_Del_Encolumnado(this VistaMvcDtm vista, ContextoSe contexto, Dictionary<string, object> parametros)
+        {
+            var disposicion = parametros.LeerValor<List<DisposicionDeColumna>>(ltrParametrosEp.datosPeticion);
+            JObject encolumnadoJson = JObject.FromObject(new { encolumnado = disposicion });
+            vista.GuardarParametroDeVista(contexto, enumParametrosDeUsuario.USU_Disposicion_Del_Encolumnado, vista.ParametroDeVistaEnBd(contexto, enumParametrosDeUsuario.USU_Disposicion_Del_Encolumnado), encolumnadoJson.ToString());
+        }
+
+        // ordenación del grid que no es de un negocio (al pulsar en el título de una columna)
+        public static void Guardar_USU_Ordenacion_Del_Resultado(this VistaMvcDtm vista, ContextoSe contexto, Dictionary<string, object> parametros)
+        {
+            var ordenEstablecido = parametros.LeerValor<List<OrdenDeColumna>>(ltrParametrosEp.datosPeticion);
+            JObject ordenacionJobject = JObject.FromObject(new { ordenacion = ordenEstablecido });
+            vista.GuardarParametroDeVista(contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado, vista.ParametroDeVistaEnBd(contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado), ordenacionJobject.ToString());
+        }
+
+        private static ParametroVistaPorUsuarioDtm ParametroDeVistaEnBd(this VistaMvcDtm vista, ContextoSe contexto, enumParametrosDeUsuario parametro) =>
+            contexto.SeleccionarPorAk<ParametroVistaPorUsuarioDtm>(new Dictionary<string, object> {
+                { nameof(ParametroVistaPorUsuarioDtm.IdVista), vista.Id },
+                { nameof(ParametroVistaPorUsuarioDtm.IdUsuario), contexto.DatosDeConexion.IdUsuario },
+                { nameof(ParametroVistaPorUsuarioDtm.Nombre), parametro.ToString() },
+            }, errorSiNoHay: false);
+
         private static void EliminarCachesDeConsultas(ContextoSe contexto) =>
             ServicioDeCaches.EliminarCachesDeDescriptores($"{contexto.DatosDeConexion.IdUsuario}-{ModoDescriptor.Consulta}");
 

@@ -265,9 +265,14 @@ namespace MVCSistemaDeElementos.Descriptores
                     }
                     if (zonaDeDatos.Mnt.Crud.EsConsultaDeGrid)
                     {
-                        columnasJobject = (JObject)zonaDeDatos.Mnt.Crud.VistaDtm.LeerParametroDeVistaPorUsuario<JObject>(zonaDeDatos.Mnt.Crud.Contexto, enumParametrosDeUsuario.USU_Colunas_Del_Grid);
+                        // columnas visibles y su posición, guardadas por la vista (ver ExtensorDeParmetrosDeUsuario)
+                        var vista = zonaDeDatos.Mnt.Crud.VistaDtm;
+                        columnasJobject = (JObject)vista.LeerParametroDeVistaPorUsuario<JObject>(zonaDeDatos.Mnt.Crud.Contexto, enumParametrosDeUsuario.USU_Colunas_Del_Grid);
                         if (columnasJobject.HasValues)
                             visibilidadDeColumnas = columnasJobject[ltrParametrosDeUsuarios.columnasJson].ToObject<List<VisibilidadDeColumna>>();
+                        disposicionJobject = (JObject)vista.LeerParametroDeVistaPorUsuario<JObject>(zonaDeDatos.Mnt.Crud.Contexto, enumParametrosDeUsuario.USU_Disposicion_Del_Encolumnado);
+                        if (disposicionJobject.HasValues)
+                            disposicionDeColumnas = disposicionJobject[ltrParametrosDeUsuarios.encolumnado].ToObject<List<DisposicionDeColumna>>();
                     }
                 }
             }

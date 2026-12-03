@@ -1040,7 +1040,9 @@
         }
 
         public async GuardarOrdenacionDelResultado() {
-            if (!this.EsCrud || !Definido(this.EnumeradoDeNegocio) || this.EnumeradoDeNegocio == enumNegocio.No_Definido)
+            // sin negocio (grids de consulta) se guarda por la vista, si la hay
+            const sinNegocio = !Definido(this.EnumeradoDeNegocio) || this.EnumeradoDeNegocio == enumNegocio.No_Definido;
+            if (!this.EsCrud || (sinNegocio && !(this.IdVista > 0)))
                 return;
 
             const params2 = {

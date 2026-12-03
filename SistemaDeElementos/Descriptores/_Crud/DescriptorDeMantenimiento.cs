@@ -202,9 +202,14 @@ namespace MVCSistemaDeElementos.Descriptores
         private string RenderCuerpoCabecera(string htmlMenu)
         {
             List<OrdenDeColumna> ordenacion = new List<OrdenDeColumna> { };
-            if (Crud.Negocio != enumNegocio.No_Definido && (!Datos?.EsHistorial ?? false) && !Crud.EsModal)
+            if ((!Datos?.EsHistorial ?? false) && !Crud.EsModal)
             {
-                JObject ordenacionJobject = (JObject)Crud.Negocio.LeerParametroDeUsuario<JObject>(Crud.Contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado);
+                // sin negocio, en los grids de consulta, la ordenación se guarda por la vista
+                JObject ordenacionJobject = Crud.Negocio != enumNegocio.No_Definido
+                    ? (JObject)Crud.Negocio.LeerParametroDeUsuario<JObject>(Crud.Contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado)
+                    : Crud.EsConsultaDeGrid
+                        ? (JObject)Crud.VistaDtm.LeerParametroDeVistaPorUsuario<JObject>(Crud.Contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado)
+                        : new JObject();
                 if (ordenacionJobject.HasValues)
                     ordenacion = ordenacionJobject[ltrParametrosDeUsuarios.ordenacion].ToObject<List<OrdenDeColumna>>();
             }
