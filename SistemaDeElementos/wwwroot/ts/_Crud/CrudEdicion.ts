@@ -2456,16 +2456,17 @@
             let controlador: string = modal.getAttribute(atControl.controlador);
             let accion: string = modal.getAttribute(atModal.accion);
             let idElemento1 = Numero(modal.getAttribute(atModal.idElemento1));
+            const hayQueRecargarArchivos = Numero(json['idarchivo']) > 0;
 
             if (!Definido(accion))
                 ApiDePeticiones.CrearDetalle(this, controlador, Ajax.EndPoint.CrearDetalle, this.CrudDeMnt.IdNegocio, json, new Array<Parametro>())
-                    .then((peticion: ApiDeAjax.DescriptorAjax) => this.DespuesVincular(peticion, modal))
+                    .then((peticion: ApiDeAjax.DescriptorAjax) => this.DespuesVincular(peticion, modal, hayQueRecargarArchivos))
                     .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
             else {
                 var parametros = new Array<Parametro>();
                 parametros.push(new Parametro(ltrPropiedades.Elemento.Elemento, json))
                 ApiDePeticiones.CrearDependiente(this, controlador, accion, this.CrudDeMnt.IdNegocio, idElemento1, parametros)
-                    .then((peticion: ApiDeAjax.DescriptorAjax) => this.DespuesVincular(peticion, modal))
+                    .then((peticion: ApiDeAjax.DescriptorAjax) => this.DespuesVincular(peticion, modal, hayQueRecargarArchivos))
                     .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
             }
         }
@@ -2475,9 +2476,10 @@
             let json: JSON = ApiDelCrud.MapearControlesDesdeElCrudAlJson(this, modal, enumModoTrabajo.creando);
             let controlador: string = modal.getAttribute(atModal.controlador);
             let accion: string = modal.getAttribute(atModal.accion);
+            const hayQueRecargarArchivos = Numero(json['idarchivo']) > 0;
 
             ApiDePeticiones.CreaRelacion(this, controlador, Definido(accion) ? accion : Ajax.EndPoint.CrearRelacion, this.CrudDeMnt.IdNegocio, json)
-                .then((peticion: ApiDeAjax.DescriptorAjax) => this.DespuesVincular(peticion, modal))
+                .then((peticion: ApiDeAjax.DescriptorAjax) => this.DespuesVincular(peticion, modal, hayQueRecargarArchivos))
                 .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
         }
 
@@ -2499,7 +2501,7 @@
             ApiPanel.OcultarModal(modal);
         }
 
-        private DespuesVincular(peticion: ApiDeAjax.DescriptorAjax, modal: HTMLDivElement): any {
+        private DespuesVincular(peticion: ApiDeAjax.DescriptorAjax, modal: HTMLDivElement, hayQueRecargarArchivos: boolean = false): any {
             let edicion: CrudEdicion = peticion.llamador as CrudEdicion;
 
             //blanquear los controles de la interface
@@ -2511,6 +2513,11 @@
                 let grid: HTMLDivElement = document.getElementById(idGrid) as HTMLDivElement;
                 let campoRestrictor: string = grid.getAttribute(atGridDeDetalle.campoRestrictor);
                 this.RecargarGridDeRelacion(grid, edicion.CrudDeMnt.IdNegocio, ObtenerCampoRestrictor(edicion.ElementoEditado.Registro, campoRestrictor));
+
+                if (hayQueRecargarArchivos && Definido(edicion.PanelDeArchivos)) {
+                    const alTerminarDeLeer = edicion.IdArchivoMostrado === 0 ? (lectura: ApiDeAjax.DescriptorAjax) => edicion.AlTerminarDeLeerArchivos(lectura) : null;
+                    ApiDeArchivos.MostrarArchivosAnexados(edicion.PanelDeArchivos.id, edicion.CrudDeMnt.NombreDeNegocio, edicion.Id, alTerminarDeLeer);
+                }
             }
 
             if (peticion.nombre === Ajax.EndPoint.CrearRelacion || peticion.nombre === Ajax.EndPoint.CrearRelacionPost) {
