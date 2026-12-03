@@ -1746,8 +1746,9 @@ namespace GestorDeElementos
                 ((IAuditadoDto)elemento).CreadoEl = ((IAuditoria)registro).FechaCreacion;
                 ((IAuditadoDto)elemento).ModificadoEl = ((IAuditoria)registro).FechaModificacion;
 
-                ((IAuditadoDto)elemento).IdCreador = ((IAuditoria)registro).UsuarioCreador == null ? 0 : ((IElementoDtm)registro).UsuarioCreador.Id;
-                ((IAuditadoDto)elemento).IdModificador = ((IAuditoria)registro).UsuarioModificador == null ? null : ((IElementoDtm)registro).UsuarioModificador.Id;
+                // por el id y no por la navegación, que puede venir sin leer; hay registros auditados que no son elementos (p.e. los movimientos de almacén)
+                ((IAuditadoDto)elemento).IdCreador = ((IAuditoria)registro).IdUsuaCrea;
+                ((IAuditadoDto)elemento).IdModificador = ((IAuditoria)registro).IdUsuaModi;
 
                 ((IAuditadoDto)elemento).Creador = ((IAuditoria)registro).UsuarioCreador == null
                     ? ((IAuditadoDto)elemento).IdCreador > 0
