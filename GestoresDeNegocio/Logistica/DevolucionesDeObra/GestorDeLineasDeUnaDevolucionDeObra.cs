@@ -28,7 +28,10 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.EnObra, x => x.Ignore())
                 .ForMember(dto => dto.DevolucionDeObra, x => x.Ignore())
                 .ForMember(dto => dto.Almacen, x => x.Ignore())
-                .ForMember(dto => dto.IdExpediente, x => x.Ignore());
+                .ForMember(dto => dto.IdExpediente, x => x.Ignore())
+                .ForMember(dto => dto.Enviado, x => x.Ignore())
+                .ForMember(dto => dto.Recibido, x => x.Ignore())
+                .ForMember(dto => dto.DevueltaEl, x => x.Ignore());
                 CreateMap<LineaDeUnaDevolucionDeObraDto, LineaDeUnaDevolucionDeObraDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Precio, dto => dto.Ignore())
@@ -59,6 +62,37 @@ namespace GestoresDeNegocio.Logistica
             return consulta;
         }
 
+        // Checks "Enviado" y "Recibido" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la línea y aplicarlos
+        // después (recibido implica enviado)
+        protected override void DespuesDeMapearElRegistro(LineaDeUnaDevolucionDeObraDto elemento, LineaDeUnaDevolucionDeObraDtm registro, ParametrosDeNegocio opciones)
+        {
+            base.DespuesDeMapearElRegistro(elemento, registro, opciones);
+            if (opciones.Operacion != enumTipoOperacion.Insertar)
+                return;
+            opciones.Parametros[ltrDeUnaDevolucionDeObra.RecibirAlCrear] = elemento.Recibido;
+            opciones.Parametros[ltrDeUnaDevolucionDeObra.EnviarAlCrear] = elemento.Enviado || elemento.Recibido;
+        }
+
+        // Tras crear la línea con los checks marcados: si la devolución está en cumplimentación se envía (DDO_Etapa_Cumplimentacion -->
+        // DDO_Etapa_Enviado) y, con "Recibido", pasa a recibiéndose (DDO_Etapa_Enviado --> DDO_Etapa_Recibiendo) y la línea entra en el
+        // almacén (ver ExtensorDeDevolucionesDeObra.RecibirLinea), todo en la misma transacción que la línea
+        protected override void DespuesDePersistir(LineaDeUnaDevolucionDeObraDtm linea, ParametrosDeNegocio parametros)
+        {
+            base.DespuesDePersistir(linea, parametros);
+            if (!parametros.Insertando || parametros.EstaEjecutandoUnaAccion)
+                return;
+
+            if (parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.EnviarAlCrear, false))
+            {
+                var devolucion = Contexto.SeleccionarPorId<DevolucionDeObraDtm>(linea.IdElemento, usarLaCache: false);
+                if (devolucion.EstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Cumplimentacion))
+                    devolucion.TransitarALaEtapa(Contexto, enumEtapasDeDevolucionDeObra.DDO_Etapa_Enviado.EstadosDeLaEtapa());
+            }
+
+            if (parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))
+                ExtensorDeDevolucionesDeObra.RecibirLinea(Contexto, linea.Id);
+        }
+
         // Las líneas pendientes se añaden, modifican o borran en cumplimentación y, una vez enviada la devolución o mientras se recibe, sólo
         // el almacenero (ver ExtensorDeDevolucionesDeObra.ValidarQueSePuedenCambiarLasLineas); una línea recibida no se toca (se anula su
         // recepción desde sus acciones). El precio y la fecha de recepción los pone el sistema al recibir. Como mucho se devuelve lo que hay
@@ -72,6 +106,9 @@ namespace GestoresDeNegocio.Logistica
             var devolucion = Contexto.SeleccionarPorId<DevolucionDeObraDtm>(linea.IdElemento, usarLaCache: false);
             var operacion = parametros.Eliminando ? "borrar" : parametros.Insertando ? "añadir" : "modificar";
             devolucion.ValidarQueSePuedenCambiarLasLineas(Contexto, operacion);
+            // con "Recibido" marcado, antes de grabar nada: ha de ser almacenero y gestionar la devolución recibiéndose
+            if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))
+                devolucion.ValidarQuePuedeDarLaRecepcion(Contexto);
 
             if (parametros.Insertando)
             {
@@ -93,6 +130,7 @@ namespace GestoresDeNegocio.Logistica
             if (linea.Cantidad <= 0)
                 GestorDeErrores.Emitir("La cantidad devuelta ha de ser mayor que 0");
             linea.ValidarQueEsUnMaterial(Contexto);
+            // como mucho se devuelve lo que hay en la obra a la fecha de la devolución
             linea.ValidarCantidadDevuelta(Contexto, devolucion, devolucion.FechaDeRecepcion());
         }
 
@@ -103,6 +141,8 @@ namespace GestoresDeNegocio.Logistica
             elemento.DevolucionDeObra = devolucion.Referencia;
             elemento.Almacen = devolucion.Almacen(Contexto).Expresion;
             elemento.IdExpediente = devolucion.IdExpediente ?? 0;
+            // informativa: la fecha de devolución es la de la cabecera
+            elemento.DevueltaEl = devolucion.DevueltoEl;
             // de una pendiente, lo que hay en la obra y el precio al que entraría a la fecha de recepción
             elemento.EnObra = linea.EnObra(Contexto, devolucion);
             if (!linea.Recibida)

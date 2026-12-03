@@ -132,6 +132,10 @@ namespace GestoresDeNegocio.Logistica
             {
                 if (!devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(Contexto, usarLaCache: false).Any(l => !l.Recibida))
                     GestorDeErrores.Emitir($"La {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' no tiene líneas que devolver, no se puede enviar");
+
+                // sin fecha de devolución, se devuelve el día que se envía: queda en la cabecera (la graba GestorDeHitos al persistir el cambio de estado)
+                if (devolucion.DevueltoEl == null)
+                    devolucion.DevueltoEl = System.DateTime.Today;
             }
             else if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Cancelacion.Estados()))
                 devolucion.AntesDeCancelar(Contexto);
@@ -158,6 +162,25 @@ namespace GestoresDeNegocio.Logistica
             if (elemento.ModoDeAcceso.HayPermisosDe(enumModoDeAccesoDeDatos.Gestor)
                 && !devolucion.EstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Cumplimentacion))
                 elemento.ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor;
+        }
+
+        //------------------------------------------------------------------------------------------------------------- material en la obra
+
+        /// <summary>
+        /// Lo que hay de un material en la obra de un expediente a una fecha (sin fecha, hoy) y el precio medio ponderado al que entraría en el
+        /// almacén si se devolviera ese día (null si no ha entrado nada en la obra); ver ExtensorDeDevolucionesDeObra.StockYPmpEnObra. Lo pide la
+        /// modal de las líneas al elegir el material o cambiar la fecha (DevolucionesDeObraController.epObtenerStockyPmp). Exige acceso al
+        /// expediente
+        /// </summary>
+        public (decimal stock, decimal? pmp) ObtenerStockyPmp(int idExpediente, int idUnitario, System.DateTime? fecha)
+        {
+            if (idExpediente == 0)
+                GestorDeErrores.Emitir("Ha de indicar el expediente de la obra");
+            if (idUnitario == 0)
+                GestorDeErrores.Emitir("Ha de indicar el material");
+            if (ApiDePermisos.LeerModoDeAcceso(Contexto, enumNegocio.Expediente, idExpediente) == enumModoDeAccesoDeDatos.SinPermiso)
+                GestorDeErrores.Emitir($"El usuario {Contexto.DatosDeConexion.Login} no tiene acceso al expediente");
+            return ExtensorDeDevolucionesDeObra.StockYPmpEnObra(Contexto, idExpediente, idUnitario, (fecha ?? System.DateTime.Today).Date);
         }
 
         //------------------------------------------------------------------------------------------------------------- impresión

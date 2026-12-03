@@ -238,6 +238,15 @@ namespace GestorDeElementos.Extensores
              : devolucion.IdExpediente is null ? null
              : PrecioMedioEnObra(contexto, (int)devolucion.IdExpediente, linea.IdUnitario, devolucion.FechaDeRecepcion());
 
+        /// <summary>
+        /// Lo que hay de un material en la obra de un expediente a una fecha (lo que ha entrado, por compras directas y desde los almacenes,
+        /// menos lo devuelto) y el precio medio ponderado al que está, que es al que entraría en el almacén si se devolviera ese día (null si no
+        /// ha entrado nada). Lo usa la modal de las líneas para proponer la cantidad y mostrar el precio de entrada (ver
+        /// GestorDeDevolucionesDeObra.ObtenerStockyPmp)
+        /// </summary>
+        public static (decimal stock, decimal? pmp) StockYPmpEnObra(ContextoSe contexto, int idExpediente, int idUnitario, DateTime fecha)
+            => (CantidadEnObra(contexto, idExpediente, idUnitario, fecha), PrecioMedioEnObra(contexto, idExpediente, idUnitario, fecha));
+
         //------------------------------------------------------------------------------------------------------------- validaciones
 
         // El expediente ha de estar en la etapa en la que se le pueden asociar presupuestos o en ejecución
@@ -258,7 +267,8 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"El almacén '{devolucion.Almacen(contexto).Expresion}' es de la sociedad '{sociedadDelAlmacen.Expresion}' y el expediente '{devolucion.Expediente(contexto).Referencia}' de '{sociedadDelExpediente.Expresion}': han de ser de la misma sociedad");
         }
 
-        // Fecha en la que entra una línea que se recibe: la "Devuelto el" de la cabecera si no es posterior a hoy, si no hoy
+        // Fecha en la que entran en el almacén las líneas que se reciben: la "Devuelto el" de la cabecera (una devolución tiene una sola fecha)
+        // si no es posterior a hoy, si no hoy
         public static DateTime FechaDeRecepcion(this DevolucionDeObraDtm devolucion)
         {
             var hoy = DateTime.Today;
@@ -315,6 +325,21 @@ namespace GestorDeElementos.Extensores
             devolucion.ValidarQueEsAlmacenero(contexto, $"{operacion} líneas de la {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' una vez enviada");
         }
 
+        // Check "Recibido" al crear una línea: la recepción la da sólo el almacenero que además puede gestionar la devolución recibiéndose
+        // (quien crea la línea puede tener permiso al estado inicial y no al de recibiendo). Se valida antes de grabar la línea
+        public static void ValidarQuePuedeDarLaRecepcion(this DevolucionDeObraDtm devolucion, ContextoSe contexto)
+        {
+            if (!contexto.EsAlmacenero())
+                GestorDeErrores.Emitir($"Ha de ser almacenero (característica '{enumCaracteristica.Almacenero.NombreDelPermiso()}') para poder dar la recepción de la línea en el almacén: créela sin marcar 'Recibido'");
+            if (contexto.DatosDeConexion.EsAdministrador)
+                return;
+            var negocio = enumNegocio.DevolucionObra;
+            var gestionaRecibiendo = enumEtapasDeDevolucionDeObra.DDO_Etapa_Recibiendo.Lista()
+                .Any(idEstado => ApiDePermisos.HayPermisosDeEstado(contexto, negocio, negocio.Estado(contexto, idEstado)));
+            if (!gestionaRecibiendo)
+                GestorDeErrores.Emitir($"Para poder dar la recepción de la línea ha de ser almacenero y gestionar la {negocio.Singular(true)} '{devolucion.Referencia}' cuando se está recibiendo (permiso al estado de la etapa '{enumEtapasDeDevolucionDeObra.DDO_Etapa_Recibiendo.Nombre()}')");
+        }
+
         // Se recibe en cumplimentación, enviada o recibiéndose (cerrado o cancelado no se toca), y sólo el almacenero
         private static void ValidarQueSePuedeRecibir(DevolucionDeObraDtm devolucion, ContextoSe contexto, string accion)
         {
@@ -340,6 +365,7 @@ namespace GestorDeElementos.Extensores
             devolucion.ValidarExpediente(contexto, "recibir");
             devolucion.ValidarSociedad(contexto);
 
+            // todas las líneas entran a la fecha de la devolución (ver FechaDeRecepcion)
             var fecha = devolucion.FechaDeRecepcion();
             ValidarPeriodoAbierto(devolucion, contexto, fecha, null, $"recibir el {fecha:dd/MM/yyyy}");
 

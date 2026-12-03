@@ -531,6 +531,10 @@ namespace Utilidades
         Ddo_AnularRecepcion,
         Ddo_FiltrosPorClaseDeUnitario,
         Ddo_FiltrosDeExpediente,
+        Ddo_LeerStockYPmp,
+        Ddo_AlCambiarEnviado,
+        Ddo_AlCambiarRecibido,
+        Ddo_TrasCrearLinea,
 
         Ddv_Tras_Seleccionar_Venta,
         Ddv_Tras_Blanquear_Venta,

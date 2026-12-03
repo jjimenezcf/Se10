@@ -48,7 +48,8 @@ guardarla y al recibirla, acumulando las líneas del mismo material).
 ## Transiciones
 
 ### DDO: En cumplimentación ---> DDO: Enviar --> DDO: Enviado  (manual)
-Quien la cumplimenta la envía al almacén. Ha de tener alguna línea pendiente.
+Quien la cumplimenta la envía al almacén. Ha de tener alguna línea pendiente. Si la cabecera no tiene *Devuelto el*, se le pone la
+fecha del día y queda grabada.
 
 ### DDO: En cumplimentación ---> DDO: Cancelar --> DDO: Cancelado  (manual)
 Se desiste de la devolución. Pide el motivo. No se puede si tiene alguna línea recibida.
@@ -60,14 +61,14 @@ El almacén no la acepta. Pide el motivo.
 El sistema cambia de etapa con estas transiciones, una tras otra cuando hace falta (al recibir una devolución en cumplimentación pasa
 primero a enviada y después a recibiendo, y en los hitos quedan los dos cambios):
 - **DDO: En cumplimentación ---> DDO: Enviar (Auto) --> DDO: Enviado**: el almacenero empieza a recibir una devolución que nadie ha
-  enviado al almacén.
+  enviado al almacén. Como al enviarla a mano, sin *Devuelto el* se le pone la fecha del día.
 - **DDO: Enviado ---> DDO: Recibir (Auto) --> DDO: Recibiendo**: se recibe la primera línea, o todo.
 - **DDO: Recibiendo ---> DDO: Cerrar (Auto) --> DDO: Cerrado**: se ha recibido todo con la opción *Recibir*.
 
 ### Recibir todo: hasta DDO: Cerrado  (sistema)
 Opción **Recibir** del menú de la edición (sólo el almacenero): la devolución pasa a recibiendo (si no lo estaba), se recibe todo lo
 pendiente y queda cerrada.
-- Las líneas entran a la fecha de recepción: *Devuelto el* de la cabecera si no es posterior a hoy; si no, hoy.
+- Las líneas entran a la fecha de recepción: *Devuelto el* de la cabecera (la única fecha del documento) si no es posterior a hoy; si no, o si está en blanco, hoy.
 - Se valida lo que hay de cada material en la obra; si de alguno se devuelve más, no se recibe nada.
 - Se valida que no haya un cierre contable en esa fecha o después.
 - Por cada línea se crea su **entrada en el almacén** (tipo de movimiento *Devolución de consumo*) al precio medio en la obra, que se
@@ -76,6 +77,13 @@ pendiente y queda cerrada.
 ### Recibir una línea: hasta DDO: Recibiendo  (sistema)
 Al recibir una línea (icono **Recibir**), sólo el almacenero. La devolución pasa a recibiendo si no lo estaba (desde cumplimentación,
 pasando por enviado). Si ya se está recibiendo no transita.
+
+### Al crear una línea: checks Enviado y Recibido  (sistema)
+En la modal de crear una línea, tras grabarla y en la misma operación:
+- **Enviado**: si la devolución está en cumplimentación pasa a *DDO: Enviado* (`DDO_Etapa_Cumplimentacion` → `DDO_Etapa_Enviado`).
+- **Recibido** (marca también *Enviado*): además pasa a *DDO: Recibiendo* (`DDO_Etapa_Enviado` → `DDO_Etapa_Recibiendo`) y la línea entra
+  en el almacén a la fecha de la devolución. Antes de grabar nada el servidor exige que el usuario sea almacenero y tenga permiso al estado
+  de recibiendo (puede tener el del estado inicial para crear y no el de recibiendo); si no, da el error y la línea no se crea.
 
 ### DDO: Recibiendo ---> DDO: Cerrar --> DDO: Cerrado  (manual)
 Se da por terminada la devolución. Ha de tener algo recibido; las líneas pendientes se quedan sin recibir.

@@ -39,8 +39,10 @@ qué.
 - **Almacén**: a dónde vuelve el material (fija el centro gestor).
 - **Expediente**: de qué obra vuelve. Ha de estar en una etapa en la que se le puedan asociar presupuestos o en ejecución, y ser de la
   misma sociedad que el almacén.
-- **Devuelto el**: cuándo sale el material de la obra. Es la fecha a la que se reciben las líneas (si es posterior a hoy, hoy). No puede
-  ser anterior o igual al último cierre contable de la sociedad del almacén.
+- **Devuelto el**: cuándo sale el material de la obra. Es la única fecha del documento: todas las líneas se reciben a esa fecha (si es
+  posterior a hoy, hoy). Puede quedar en blanco mientras se cumplimenta: al pasar a *Enviado* (con *DDO: Enviar*, con el check
+  *Enviado* de una línea o al recibirla el almacenero) se le pone la fecha del día. No puede ser anterior o igual al último cierre
+  contable de la sociedad del almacén.
 - **A devolver**, **Recibido**, **Pendiente** y **Valor devuelto**: cifras calculadas de las líneas.
 
 ## El precio: precio medio del material en la obra
@@ -63,9 +65,21 @@ más.
 
 ### ...para devolver material de una obra al almacén?
 
-1. **Crear**: almacén, expediente y nombre. *Devuelto el* puede quedar vacía (se recibe hoy).
-2. En el **Detalle** añada una línea por material: unitario (sólo **materiales**, unitarios cuya naturaleza es de la clase *Material*)
-   y cantidad. Se comprueba que haya esa cantidad en la obra.
+1. **Crear**: almacén, expediente y nombre. *Devuelto el* puede quedar vacía: al enviarla se le pone la fecha del día.
+2. En el **Detalle** añada una línea por material:
+   - **Material**: sólo materiales (unitarios cuya naturaleza es de la clase *Material*).
+   - **Devuelto el**: sólo informativa, la *Devuelto el* de la cabecera (en blanco si no la tiene, y entonces se toma hoy). La fecha de
+     devolución es la del documento, no de cada línea.
+   - **Cantidad**: al entrar en ella con un material nuevo elegido se propone lo que hay de él en la obra a esa fecha (lo entrado menos
+     lo devuelto) y se muestra el precio de entrada; si no hay nada, se avisa de que a esa fecha no hay material a devolver. Mientras
+     no se cambie el material, volver a entrar no pisa la cantidad escrita.
+   - **Precio de entrada**: sólo se muestra; es el precio medio del material en la obra a esa fecha, al que entrará en el almacén (no el
+     de salida, porque en la obra se mezclan compras directas, salidas de los almacenes y devoluciones).
+   - **Enviado** y **Recibido** (a la derecha, uno debajo del otro, sólo al crear la línea): con *Enviado*, si la devolución está en
+     cumplimentación pasa a *Enviado*; con *Recibido* (que marca también *Enviado*) pasa además a *Recibiendo* y la línea entra en el
+     almacén. *Recibido* sólo lo puede usar quien tiene la característica de almacenero y puede gestionar la devolución recibiéndose (si
+     no, el servidor lo dice y no se crea la línea).
+   Al guardar se comprueba que haya esa cantidad en la obra.
 3. Cuando termine, transite con **DDO: Enviar**: la devolución pasa a *Enviado* y queda en manos del almacenero.
 
 ### ...para recibirla entera? (almacenero)

@@ -258,11 +258,24 @@ namespace ltrPropiedades {
             Almacen: 'almacen',
             // línea sobre la que se ejecuta una acción (ver ltrDeUnaDevolucionDeObra.IdLinea)
             IdLinea: 'IdLinea',
+            idExpediente: 'idexpediente',
+            devueltoEl: 'devueltoel',
             linea: {
                 orden: 'orden',
                 unitario: 'unitario',
+                devueltaEl: 'devueltael',
+                cantidad: 'cantidad',
+                precio: 'precio',
+                enviado: 'enviado',
+                recibido: 'recibido',
                 recibida: 'recibida',
                 recibidaEl: 'recibidael'
+            },
+            // parámetros de epObtenerStockyPmp (ver DevolucionesDeObraController)
+            StockYPmp: {
+                IdExpediente: 'IdExpediente',
+                IdUnitario: 'IdUnitario',
+                DevueltaEl: 'DevueltaEl'
             }
         },
     };

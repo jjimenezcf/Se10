@@ -251,7 +251,8 @@ const Ajax = {
             DevolucionesDeObra: {
                 Recibir: 'epRecibir',
                 RecibirLinea: 'epRecibirLinea',
-                AnularRecepcion: 'epAnularRecepcion'
+                AnularRecepcion: 'epAnularRecepcion',
+                ObtenerStockyPmp: 'epObtenerStockyPmp'
             }
         },
         Contabilidad: {

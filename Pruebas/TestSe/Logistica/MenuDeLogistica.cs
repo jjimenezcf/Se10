@@ -22,7 +22,8 @@ namespace TestLogistica
                 (PruebaDeDevolucionDeFacturaEmitida.Nombre, (c, i) => new PruebaDeDevolucionDeFacturaEmitida().Ejecutar(c, i)),
                 (new PruebaDeSalidasDeObra(config, elQuePideEsAlmacenero: false).Nombre, (c, i) => new PruebaDeSalidasDeObra(config, elQuePideEsAlmacenero: false).Ejecutar(c, i)),
                 (new PruebaDeSalidasDeObra(config, elQuePideEsAlmacenero: true).Nombre, (c, i) => new PruebaDeSalidasDeObra(config, elQuePideEsAlmacenero: true).Ejecutar(c, i)),
-                (PruebaDeAlmacenero.Nombre, (c, i) => new PruebaDeAlmacenero(config).Ejecutar(c, i))
+                (PruebaDeAlmacenero.Nombre, (c, i) => new PruebaDeAlmacenero(config).Ejecutar(c, i)),
+                (PruebaDeDevolucionDeObra.Nombre, (c, i) => new PruebaDeDevolucionDeObra(config).Ejecutar(c, i))
             };
 
             while (true)

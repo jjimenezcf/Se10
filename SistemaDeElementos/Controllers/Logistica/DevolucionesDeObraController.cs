@@ -169,6 +169,18 @@ namespace MVCSistemaDeElementos.Controllers
             return (devolucion.Id, "Se ha anulado la recepción de la línea, que vuelve a estar pendiente");
         });
 
+        // Lo que hay de un material en la obra de un expediente a una fecha (la de devolución de la cabecera; sin fecha, hoy) y el precio medio
+        // al que entraría en el almacén: lo pide la modal de las líneas al elegir el material, para proponer la cantidad y mostrar el precio de
+        // entrada (ver GestorDeDevolucionesDeObra.ObtenerStockyPmp y Logistica.Ddo_LeerStockYPmp)
+        public JsonResult epObtenerStockyPmp(string parametrosJson) => EjecutarAccion(parametrosJson, nameof(epObtenerStockyPmp), "Error al leer lo que hay del material en la obra.", parametros =>
+        {
+            var idExpediente = (int)parametros.LeerValor<long>(nameof(DevolucionDeObraDtm.IdExpediente), 0);
+            var idUnitario = (int)parametros.LeerValor<long>(nameof(LineaDeUnaDevolucionDeObraDtm.IdUnitario), 0);
+            var fecha = parametros.LeerValor<DateTime?>(nameof(LineaDeUnaDevolucionDeObraDto.DevueltaEl), null);
+            var (stock, pmp) = GestorDeDevolucionesDeObra.Gestor(Contexto, Contexto.Mapeador).ObtenerStockyPmp(idExpediente, idUnitario, fecha);
+            return (new { Stock = stock, Pmp = pmp, Fecha = (fecha ?? DateTime.Today).Date }, null);
+        });
+
         public IActionResult MaestrosDeDevolucionesDeObra()
         {
             var r = new Resultado();

@@ -31,6 +31,37 @@ static class Desplegador
     const string Vswhere = @"C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe";
     const string MarcaDeSalida = "##SALIDA##";
     const int GigasLibresMinimos = 5;
+    const int ReintentosDeLaCopia = 3;
+    const int SegundosParaQueParen = 120;
+
+    // Fragmentos remotos: los sitios, grupos y directorios se leen del script de despliegue para no mantener aquí otra lista de clientes
+    static string LeerSitiosDelScript => $$"""
+        $fallos = 0
+        $script = [IO.File]::ReadAllText('{{DirectorioRemoto}}\{{_destino.ScriptDesplegar}}')
+        $directorios = @([regex]::Matches($script, '(?im)^set DIR\d+=(.+?)\s*$') | ForEach-Object { $_.Groups[1].Value.TrimEnd('\') })
+        $sitios = @([regex]::Matches($script, '(?i)Start-WebSite\s+([^\s"]+)') | ForEach-Object { $_.Groups[1].Value })
+        $grupos = @([regex]::Matches($script, '(?i)Start-WebAppPool\s+-Name\s+([^\s"]+)') | ForEach-Object { $_.Groups[1].Value })
+        if (-not $directorios -or -not $sitios -or -not $grupos) { 'FALLO: no se han podido leer los sitios del script de despliegue'; $fallos++ }
+        """;
+
+    // Cuenta en $fallos los directorios con algún fichero que no es igual al de Se
+    static string CompararDirectorios => $$"""
+        $origen = '{{DirectorioRemoto}}\Se'
+        $ficheros = @(Get-ChildItem -LiteralPath $origen -Recurse -File)
+        if ($ficheros.Count -eq 0) { "FALLO: $origen está vacío"; $fallos++ }
+        foreach ($directorio in $directorios) {
+            $distintos = 0; $ejemplo = $null
+            foreach ($fichero in $ficheros) {
+                $copia = [IO.FileInfo](Join-Path $directorio $fichero.FullName.Substring($origen.Length + 1))
+                if (-not $copia.Exists -or $copia.Length -ne $fichero.Length -or $copia.LastWriteTimeUtc -ne $fichero.LastWriteTimeUtc) {
+                    $distintos++
+                    if (-not $ejemplo) { $ejemplo = $copia.FullName }
+                }
+            }
+            if ($distintos -gt 0) { "FALLO: $directorio tiene $distintos fichero(s) sin actualizar, por ejemplo $ejemplo"; $fallos++ }
+            else { "OK $directorio ($($ficheros.Count) ficheros)" }
+        }
+        """;
 
     static readonly string Proyecto = $@"{DirectorioDelRepositorio}\SistemaDeElementos\SistemaDeElementos.csproj";
     static readonly string ProyectoDelEmpaquetador = $@"{DirectorioDelRepositorio}\Z_EmpaquetarPublicacion\Z_EmpaquetarSitioWeb.csproj";
@@ -226,9 +257,65 @@ static class Desplegador
             case Paso.Empaquetar: Empaquetar(); break;
             case Paso.Copiar: Copiar(); break;
             case Paso.Descomprimir: Descomprimir(); break;
-            case Paso.Desplegar: EjecutarScriptRemoto(_destino.ScriptDesplegar); break;
+            case Paso.Desplegar: DesplegarSitios(); break;
         }
     }
+
+    // Stop-WebAppPool vuelve antes de que el w3wp termine, y si el xcopy llega a tiempo de encontrar alguna dll todavía cargada no la copia
+    // ("Infracción al compartir"). Por eso antes de copiar se espera a que los procesos de los sitios hayan terminado, y si tras la copia
+    // queda algún fichero sin actualizar se paran otra vez los servicios y se repite el script de despliegue
+    static void DesplegarSitios()
+    {
+        PararYEsperarALosSitios();
+        for (int reintento = 0; ; reintento++)
+        {
+            EjecutarScriptRemoto(_destino.ScriptDesplegar);
+            int sinActualizar = DirectoriosSinActualizar();
+            if (sinActualizar == 0)
+                return;
+            if (reintento == ReintentosDeLaCopia)
+                throw new FalloDeDespliegue($"Tras {ReintentosDeLaCopia} reintento(s) sigue habiendo {sinActualizar} directorio(s) sin actualizar.");
+
+            Escribir($"Hay {sinActualizar} directorio(s) sin actualizar (algún fichero bloqueado): se paran otra vez los servicios y se repite la copia " +
+                     $"(reintento {reintento + 1} de {ReintentosDeLaCopia})");
+            PararYEsperarALosSitios();
+        }
+    }
+
+    static void PararYEsperarALosSitios()
+    {
+        EjecutarRemoto($$"""
+            {{LeerSitiosDelScript}}
+            Import-Module WebAdministration
+            foreach ($sitio in $sitios) { if ((Get-WebsiteState -Name $sitio).Value -eq 'Started') { Stop-WebSite -Name $sitio } }
+            foreach ($grupo in $grupos) { if ((Get-WebAppPoolState -Name $grupo).Value -eq 'Started') { Stop-WebAppPool -Name $grupo } }
+
+            # quedan vivos: grupos aún no parados, sus w3wp y cualquier proceso que se ejecute desde los directorios de los sitios
+            $patrones = @($grupos | ForEach-Object { '-ap "' + [regex]::Escape($_) + '"' })
+            function Vivos {
+                $procesos = @(Get-CimInstance Win32_Process | Where-Object {
+                    $proceso = $_
+                    ($proceso.Name -eq 'w3wp.exe' -and @($patrones | Where-Object { $proceso.CommandLine -match $_ }).Count -gt 0) -or
+                    ($proceso.ExecutablePath -and @($directorios | Where-Object { $proceso.ExecutablePath.StartsWith($_ + '\', [StringComparison]::OrdinalIgnoreCase) }).Count -gt 0)
+                })
+                $grupos = @($grupos | Where-Object { (Get-WebAppPoolState -Name $_).Value -ne 'Stopped' })
+                $procesos.Count + $grupos.Count
+            }
+
+            $limite = (Get-Date).AddSeconds({{SegundosParaQueParen}})
+            while (($vivos = Vivos) -gt 0 -and (Get-Date) -lt $limite) { Start-Sleep -Seconds 2 }
+            if ($vivos -gt 0) { "AVISO: tras {{SegundosParaQueParen}} s quedan $vivos grupo(s) o proceso(s) de los sitios sin parar: se copia igualmente" }
+            else { "Servicios parados y sus procesos terminados" }
+            "{{MarcaDeSalida}}0"
+            """);
+    }
+
+    // Directorios de los sitios con algún fichero distinto de los de Se
+    static int DirectoriosSinActualizar() => EjecutarRemoto($$"""
+            {{LeerSitiosDelScript}}
+            {{CompararDirectorios}}
+            "{{MarcaDeSalida}}$fallos"
+            """);
 
     static void Comprobar(Paso desde, Paso hasta)
     {
@@ -446,28 +533,8 @@ static class Desplegador
     {
         // Los sitios y directorios se leen del script de despliegue para no mantener aquí otra lista de clientes
         int fallos = EjecutarRemoto($$"""
-            $fallos = 0
-            $origen = '{{DirectorioRemoto}}\Se'
-            $script = [IO.File]::ReadAllText('{{DirectorioRemoto}}\{{_destino.ScriptDesplegar}}')
-            $directorios = [regex]::Matches($script, '(?im)^set DIR\d+=(.+?)\s*$') | ForEach-Object { $_.Groups[1].Value }
-            $sitios = [regex]::Matches($script, '(?i)Start-WebSite\s+([^\s"]+)') | ForEach-Object { $_.Groups[1].Value }
-            $grupos = [regex]::Matches($script, '(?i)Start-WebAppPool\s+-Name\s+([^\s"]+)') | ForEach-Object { $_.Groups[1].Value }
-            if (-not $directorios -or -not $sitios -or -not $grupos) { 'FALLO: no se han podido leer los sitios del script de despliegue'; $fallos++ }
-
-            $ficheros = @(Get-ChildItem -LiteralPath $origen -Recurse -File)
-            if ($ficheros.Count -eq 0) { "FALLO: $origen está vacío"; $fallos++ }
-            foreach ($directorio in $directorios) {
-                $distintos = 0; $ejemplo = $null
-                foreach ($fichero in $ficheros) {
-                    $copia = [IO.FileInfo](Join-Path $directorio $fichero.FullName.Substring($origen.Length + 1))
-                    if (-not $copia.Exists -or $copia.Length -ne $fichero.Length -or $copia.LastWriteTimeUtc -ne $fichero.LastWriteTimeUtc) {
-                        $distintos++
-                        if (-not $ejemplo) { $ejemplo = $copia.FullName }
-                    }
-                }
-                if ($distintos -gt 0) { "FALLO: $directorio tiene $distintos fichero(s) sin actualizar, por ejemplo $ejemplo"; $fallos++ }
-                else { "OK $directorio ($($ficheros.Count) ficheros)" }
-            }
+            {{LeerSitiosDelScript}}
+            {{CompararDirectorios}}
 
             Import-Module WebAdministration
             foreach ($sitio in $sitios) {

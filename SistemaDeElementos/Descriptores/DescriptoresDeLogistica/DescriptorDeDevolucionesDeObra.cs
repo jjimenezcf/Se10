@@ -122,6 +122,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
             var modalDeCreacion = expansor.DescriptorDeCrearRelaciones(Editor.Crud.Contexto, typeof(LineaDeUnaDevolucionDeObraDto), typeof(LineasDeUnaDevolucionDeObraController), nameof(LineaDeUnaDevolucionDeObraDto.IdElemento), "Añadir línea");
             modalDeCreacion.AccionTrasAbrirModal = $"javascript: {RutaBase}.{enumFunctionTs.Ddo_InicializarModalParaCrearLineas}({ExtensorDeDevolucionesDeObra.IncrementarOrdenEn(Contexto)})";
+            // con "Enviado" o "Recibido" la devolución cambia de estado al crear la línea: se recarga la cabecera
+            modalDeCreacion.AccionTrasCrear = $"javascript: {RutaBase}.{enumFunctionTs.Ddo_TrasCrearLinea}()";
 
             expansor.DescriptorDeEditarRelaciones(Editor.Crud.Contexto, typeof(LineaDeUnaDevolucionDeObraDto), typeof(LineasDeUnaDevolucionDeObraController), "Editar línea", soloConsulta: false);
         }

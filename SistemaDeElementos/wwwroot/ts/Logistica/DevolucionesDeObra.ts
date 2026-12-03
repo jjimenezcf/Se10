@@ -140,8 +140,124 @@ namespace Logistica {
         orden.value = (valor + incremento).toString();
         editor.UltimoOrdenPropuesto = valor + incremento;
 
+        // la fecha de devolución es sólo informativa: la "Devuelto el" de la cabecera, una para todo el documento; si no hay, en blanco
+        const devueltaEl = ApiControl.BuscarControl(modal, ltrPropiedades.Logistica.DevolucionDeObra.linea.devueltaEl, true) as HTMLInputElement;
+        if (Definido(devueltaEl)) {
+            const deLaCabecera = ddo_FechaDeLaCabecera_interno(editor);
+            if (Definido(deLaCabecera)) MapearAlControl.FechaDate(devueltaEl, deLaCabecera);
+            else devueltaEl.value = '';
+        }
+        const cantidad = ApiControl.BuscarEditor(modal, ltrPropiedades.Logistica.DevolucionDeObra.linea.cantidad);
+        cantidad.value = '';
+        cantidad.removeAttribute(ddo_MaterialConsultado);
+        ApiControl.BuscarEditor(modal, ltrPropiedades.Logistica.DevolucionDeObra.linea.precio).value = '';
+        for (const propiedad of [ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido]) {
+            const check = ApiControl.BuscarCheck(modal, propiedad);
+            if (Definido(check)) check.checked = false;
+        }
+
         const unitario = ApiControl.BuscarControl(modal, ltrPropiedades.Logistica.DevolucionDeObra.linea.unitario, true) as HTMLInputElement;
         unitario.focus();
+    }
+
+    // Recibido exige enviado: al marcar recibido se marca enviado (el servidor valida que sea almacenero y gestione la devolución recibiéndose)
+    export function Ddo_AlCambiarRecibido(check: HTMLInputElement) {
+        if (!check.checked) return;
+        const modal = ddo_ModalDeLaLinea_interno(check);
+        const enviado = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.DevolucionDeObra.linea.enviado) : null;
+        if (Definido(enviado)) enviado.checked = true;
+    }
+
+    // al desmarcar enviado no se puede recibir: se desmarca recibido
+    export function Ddo_AlCambiarEnviado(check: HTMLInputElement) {
+        if (check.checked) return;
+        const modal = ddo_ModalDeLaLinea_interno(check);
+        const recibido = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.DevolucionDeObra.linea.recibido) : null;
+        if (Definido(recibido)) recibido.checked = false;
+    }
+
+    // Tras crear una línea con "Enviado" o "Recibido" la devolución puede haber cambiado de estado y tener una línea recibida: se recargan la
+    // cabecera (estado, cifras y versión), las líneas y, si ha cambiado el estado, los hitos (ver CrudEdicionDevolucionDeObra.DespuesDeMapearElementoDevuelto)
+    export function Ddo_TrasCrearLinea(): void {
+        const editor = ddo_Editor_interno();
+        if (!Definido(editor)) return;
+        editor.GuardarElEstadoAntesDeLaAccion();
+        editor.RecargarTrasUnaAccion();
+    }
+
+    function ddo_FechaDeLaCabecera_interno(editor: CrudEdicionDevolucionDeObra): Date {
+        const devueltoEl = ObtenerPropiedad(editor.Registro, ltrPropiedades.Logistica.DevolucionDeObra.devueltoEl, null, false);
+        return IsNullOrEmpty(devueltoEl) ? null : new Date(devueltoEl);
+    }
+
+    // atributo del editor de la cantidad con el material del que ya se ha propuesto lo que hay en la obra (ver Ddo_LeerStockYPmp)
+    const ddo_MaterialConsultado = 'ddo-material-consultado';
+
+    // La modal de la línea en la que está el control que ha lanzado el evento (la de crear o la de editar): el primer contenedor suyo que
+    // tiene el material y la cantidad
+    function ddo_ModalDeLaLinea_interno(control: HTMLElement): HTMLElement {
+        const propiedades = ltrPropiedades.Logistica.DevolucionDeObra.linea;
+        let contenedor: HTMLElement = Definido(control) ? control.parentElement : null;
+        while (Definido(contenedor) && !(Definido(contenedor.querySelector(`[propiedad=${propiedades.cantidad}]`)) && Definido(contenedor.querySelector(`[propiedad=${propiedades.unitario}]`))))
+            contenedor = contenedor.parentElement;
+        return contenedor;
+    }
+
+    // Al elegir el material (lista: la lista dinámica del material): se pide al servidor lo que hay de él en la obra a la fecha de devolución
+    // de la cabecera (sin fecha, hoy) y el precio medio al que entraría en el almacén (DevolucionesDeObraController.epObtenerStockyPmp). Se
+    // propone esa cantidad y se muestra el precio de entrada; si no hay nada que devolver se avisa.
+    // Se lanza al entrar en la cantidad (cantidad: su editor), sólo en la modal de crear (al editar el material no cambia) y sólo si el
+    // material es otro que el ya consultado (ddo_MaterialConsultado): así no se pisa la cantidad que haya escrito el usuario
+    export function Ddo_LeerStockYPmp(cantidad: HTMLInputElement): void {
+        const editor = ddo_Editor_interno();
+        const modal = ddo_ModalDeLaLinea_interno(cantidad);
+        const modalDeCrear = Definido(editor) ? editor.ModalDeCreacionDeLineas : null;
+        if (!Definido(modal) || !Definido(modalDeCrear) || !modalDeCrear.contains(cantidad))
+            return;
+        const propiedades = ltrPropiedades.Logistica.DevolucionDeObra;
+        const lista = ApiControl.BuscarListaDinamicaPorPropiedad(modal as HTMLDivElement, propiedades.linea.unitario) as HTMLInputElement;
+        const idUnitario = Definido(lista) ? Numero(lista.getAttribute(atListasDinamicas.idSeleccionado)) : 0;
+        const idExpediente = Numero(ObtenerPropiedad(editor.Registro, propiedades.idExpediente, 0, false));
+        if (!(idUnitario > 0) || !(idExpediente > 0)) {
+            cantidad.removeAttribute(ddo_MaterialConsultado);
+            return;
+        }
+        if (cantidad.getAttribute(ddo_MaterialConsultado) === idUnitario.toString())
+            return;
+        cantidad.setAttribute(ddo_MaterialConsultado, idUnitario.toString());
+
+        const fecha = ddo_FechaDeLaCabecera_interno(editor);
+        let parametros: Array<Parametro> = new Array<Parametro>();
+        parametros.push(new Parametro(propiedades.StockYPmp.IdExpediente, idExpediente));
+        parametros.push(new Parametro(propiedades.StockYPmp.IdUnitario, idUnitario));
+        if (Definido(fecha))
+            parametros.push(new Parametro(propiedades.StockYPmp.DevueltaEl, `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`));
+
+        ApiDePeticiones.EjecutarPeticion(editor, ltrControladores.Logistica.DevolucionesDeObra, Ajax.EndPoint.Logistica.DevolucionesDeObra.ObtenerStockyPmp, parametros, new Array<Parametro>())
+            .then((peticion) => {
+                const datos = peticion.resultado.datos;
+                const stock = Numero(ObtenerPropiedadJson(datos, 'stock'));
+                const pmp = ObtenerPropiedadJson(datos, 'pmp');
+                const precio = ApiControl.BuscarEditor(modal as HTMLDivElement, propiedades.linea.precio);
+                if (Definido(precio)) {
+                    if (pmp === null || pmp === undefined) precio.value = '';
+                    else AsignarValor(precio, Numero(pmp));
+                }
+                if (stock <= 0) {
+                    cantidad.value = '';
+                    const dia = new Date(ObtenerPropiedadJson(datos, 'fecha'));
+                    MensajesSe.Error('Devolución de obra', `A ${dia.toLocaleDateString()} no hay material a devolver en la obra`);
+                    return;
+                }
+                // ya tiene el foco: se selecciona para que se pueda sobrescribir
+                AsignarValor(cantidad, stock);
+                cantidad.select();
+            })
+            .catch((peticion) => {
+                // si falla, al volver a entrar se reintenta
+                cantidad.removeAttribute(ddo_MaterialConsultado);
+                ApiDePeticiones.EmitirError(peticion);
+            });
     }
 
     export function Ddo_Tras_Seleccionar_Almacen(): void {

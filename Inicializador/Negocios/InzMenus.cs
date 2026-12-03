@@ -411,17 +411,19 @@ namespace SistemaDeElementos.Inicializador
                 , descripcion: $"Gestión de {enumNegocio.SalidaObra.Plural().ToLower()}"
                 , icono: enumNegocio.SalidaObra.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.SalidasDeObra, orden: 48);
 
-            // Las devoluciones de obra (material de la obra de un expediente que vuelve al almacén) van con las salidas de obra
+            // Las devoluciones de obra (material de la obra de un expediente que vuelve al almacén) van detrás de las salidas de obra y por
+            // delante de las regularizaciones
             GestorDeMenus.CrearMenuSiNoExiste(gestor
                 , nombre: enumVistas.Logistica.DevolucionesDeObra
                 , descripcion: $"Gestión de {enumNegocio.DevolucionObra.Plural().ToLower()}"
-                , icono: enumNegocio.DevolucionObra.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.DevolucionesDeObra, orden: 48);
+                , icono: enumNegocio.DevolucionObra.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.DevolucionesDeObra, orden: 49);
 
-            // Regularizaciones va detrás de las devoluciones de venta (como en la configuración) y por delante de los movimientos de almacén.
+            // Regularizaciones va detrás de las devoluciones de obra y por delante de los movimientos de almacén (el orden de un menú que ya
+            // existe se actualiza al inicializar)
             GestorDeMenus.CrearMenuSiNoExiste(gestor
                 , nombre: enumVistas.Logistica.Regularizaciones
                 , descripcion: $"Gestión de {enumNegocio.Regularizacion.Plural()}"
-                , icono: enumNegocio.Regularizacion.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.Regularizaciones, orden: 48);
+                , icono: enumNegocio.Regularizacion.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.Regularizaciones, orden: 50);
 
             GestorDeMenus.CrearMenuSiNoExiste(gestor
                 , nombre: enumVistas.Logistica.MovimientosDeAlmacen

@@ -22,6 +22,10 @@ namespace ServicioDeDatos.Logistica
         // lo pone AntesDeTransitar: la devolución que se persiste al cambiar de estado no pasa las validaciones de la cabecera de
         // AntesDePersistir (lo editado que se guarda antes de transitar sí)
         public const string PersistiendoElCambioDeEstado = nameof(PersistiendoElCambioDeEstado);
+        // checks "Enviado" y "Recibido" de la modal de crear una línea: tras crearla se envía la devolución y se recibe la línea (ver
+        // GestorDeLineasDeUnaDevolucionDeObra)
+        public const string EnviarAlCrear = nameof(EnviarAlCrear);
+        public const string RecibirAlCrear = nameof(RecibirAlCrear);
     }
 
     // Documento de devolución de material de la obra de un expediente a un almacén, al revés que la salida de obra (SalidaDeObraDtm): el
