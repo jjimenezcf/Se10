@@ -644,6 +644,7 @@ namespace Utilidades
                 case enumCssGrid.fila_2fr_0px_2fr_0px: return "fila-2fr-0px-2fr-0px";
                 case enumCssGrid.fila_2fr_0px_1fr_1fr_0px_0px: return "fila-2fr-0px-1fr-1fr-0px-0px";
                 case enumCssGrid.fila_100px_1fr_2fr_0px_0px: return "fila-100px-1fr-2fr-0px-0px";
+                case enumCssGrid.fila_1fr_2fr_1fr: return "fila-1fr-2fr-1fr";
                 case enumCssGrid.Splitter: return "splitter-tabla";
             }
             throw new Exception($"No se ha definido que renderizar para la clase {clase}");

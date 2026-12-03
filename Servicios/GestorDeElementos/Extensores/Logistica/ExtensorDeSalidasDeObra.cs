@@ -143,20 +143,15 @@ namespace GestorDeElementos.Extensores
             => Math.Round(salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto).Where(l => l.Servida(contexto)).Sum(l => l.Importe)
                         - salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe), 2);
 
-        // Porcentajes de la cabecera, en valor y sobre lo solicitado (que es el 100 %): lo servido a su precio de salida, lo pendiente al
-        // precio medio del almacén hoy (al que saldría) y lo devuelto (sobrantes) a su precio de devolución. Servido + pendiente = 100 %.
-        // Sin nada solicitado, o sin valor, todo es 0
-        public static (decimal solicitado, decimal servido, decimal devuelto, decimal pendiente) PorcentajesEnValor(this SalidaDeObraDtm salida, ContextoSe contexto)
+        // Cifras de la cabecera en euros: lo servido a su precio de salida, lo pendiente al precio medio del almacén hoy (al que saldría),
+        // lo solicitado (servido + pendiente) y lo devuelto (sobrantes) a su precio de devolución
+        public static (decimal solicitado, decimal servido, decimal devuelto, decimal pendiente) ValoresDeLaCabecera(this SalidaDeObraDtm salida, ContextoSe contexto)
         {
             var lineas = salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto);
-            var servido = lineas.Where(l => l.Servida(contexto)).Sum(l => l.Importe);
-            var pendiente = lineas.Where(l => !l.Servida(contexto)).Sum(l => l.Cantidad * CosteEnElAlmacen(contexto, salida.IdAlmacen, l.IdUnitario, DateTime.Today));
-            var devuelto = salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe);
-            var solicitado = servido + pendiente;
-            if (solicitado <= 0)
-                return (0, 0, 0, 0);
-            decimal Porcentaje(decimal valor) => Math.Round(valor * 100 / solicitado, 2);
-            return (100, Porcentaje(servido), Porcentaje(devuelto), Porcentaje(pendiente));
+            var servido = Math.Round(lineas.Where(l => l.Servida(contexto)).Sum(l => l.Importe), 2);
+            var pendiente = Math.Round(lineas.Where(l => !l.Servida(contexto)).Sum(l => l.Cantidad * CosteEnElAlmacen(contexto, salida.IdAlmacen, l.IdUnitario, DateTime.Today)), 2);
+            var devuelto = Math.Round(salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe), 2);
+            return (servido + pendiente, servido, devuelto, pendiente);
         }
 
         // Lo entregado desde los almacenes en la obra del expediente (lo servido menos lo devuelto, al precio de salida): suma en sus gastos
@@ -303,6 +298,16 @@ namespace GestorDeElementos.Extensores
 
         public static decimal StockA(this SalidaDeObraDtm salida, ContextoSe contexto, int idUnitario, DateTime fecha)
             => ExtensorDeAlmacenes.UltimoMovimientoHasta(contexto, salida.IdAlmacen, idUnitario, fecha.Date.AddDays(1).AddTicks(-1))?.Stock ?? 0;
+
+        // Stock y precio medio (al que saldría) del material en el almacén de la salida a una fecha, con un solo acceso al último movimiento
+        // hasta ese día; sin movimientos, 0 y 0
+        public static (decimal stock, decimal precio) StockYPrecioDeSalida(this SalidaDeObraDtm salida, ContextoSe contexto, int idUnitario, DateTime fecha)
+        {
+            if (idUnitario <= 0)
+                GestorDeErrores.Emitir("Ha de indicar el material");
+            var ultimo = ExtensorDeAlmacenes.UltimoMovimientoHasta(contexto, salida.IdAlmacen, idUnitario, fecha.Date.AddDays(1).AddTicks(-1));
+            return (ultimo?.Stock ?? 0, ultimo?.Valor ?? 0);
+        }
 
         //------------------------------------------------------------------------------------------------------------- servir
 

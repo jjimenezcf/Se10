@@ -152,10 +152,10 @@ namespace ModeloDeDto.Logistica
 
 
         //--------------------------------------------
-        // Filas 5 y 6, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea. Recibido exige enviado: al
-        // marcar recibido se marca enviado y al desmarcar enviado se desmarca recibido (ver Logistica.Ddo_AlCambiarEnviado)
+        // Filas 5 y 6, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea. "Dar por devuelto" exige "Dar por enviado": al
+        // marcar devuelto se marca enviado y al desmarcar enviado se desmarca devuelto (ver Logistica.Ddo_AlCambiarEnviado y GestorDeLineasDeUnaDevolucionDeObra)
         [IUPropiedad(
-            Etiqueta = "Enviado",
+            Etiqueta = "Dar por enviado",
             Ayuda = "Tras crear la línea, si la devolución está en cumplimentación se envía al almacén",
             TipoDeControl = enumTipoControl.Check,
             css = enumCssControles.CheckApilado,
@@ -171,7 +171,7 @@ namespace ModeloDeDto.Logistica
         public bool Enviado { get; set; }
 
         [IUPropiedad(
-            Etiqueta = "Recibido",
+            Etiqueta = "Dar por devuelto",
             Ayuda = "Tras crear la línea se recibe en el almacén (y la devolución pasa a recibiéndose): sólo quien tiene la característica de almacenero y puede gestionar la devolución recibiéndose",
             TipoDeControl = enumTipoControl.Check,
             css = enumCssControles.CheckApilado,

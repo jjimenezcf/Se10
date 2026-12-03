@@ -154,22 +154,11 @@ namespace TestLogistica
             return id;
         }
 
-        // el de config.json o el primero de la sociedad del almacén en una etapa en la que se le pueden asociar presupuestos o en ejecución
+        // el de config.json, uno de la sociedad del almacén o uno de obra que crea el administrador (ver ExpedienteDeLaObra)
         private bool ElegirElExpediente()
         {
-            _informe.Paso("Elegir el expediente de la obra");
-            var estados = enumEtapasDeExpedientes.EXP_Etapa_Asociar_Presupuestos.Lista().Concat(enumEtapasDeExpedientes.EXP_Etapa_Ejecucion.Lista()).ToList();
-            var idSociedad = _almacen.Sociedad(_contexto).Id;
-            _expediente = _config.IdExpediente > 0
-                ? _contexto.SeleccionarPorId<ExpedienteDtm>(_config.IdExpediente)
-                : _contexto.Set<ExpedienteDtm>().Where(e => estados.Contains(e.IdEstado)).OrderByDescending(e => e.Id).Take(200).ToList()
-                    .FirstOrDefault(e => e.Sociedad(_contexto).Id == idSociedad);
-
-            if (!_informe.Comprobar(_expediente is not null, "hay un expediente de la sociedad del almacén al que servir material",
-                "indique uno en config.json (Logistica.IdExpediente)"))
-                return false;
-            _informe.Dato($"expediente '{_expediente.Referencia}'");
-            return true;
+            _expediente = ExpedienteDeLaObra.ElegirOCrear(_contexto, _informe, _config, _almacen);
+            return _expediente is not null;
         }
 
         // salida a obra del primer material de la compra (como la opción "Salida a obra" del inventario): se crea, se sirve y se cierra
@@ -231,7 +220,7 @@ namespace TestLogistica
                 "el usuario gestiona las devoluciones de obra del CG del almacén");
         }
 
-        // asigna el rol al puesto y genera la seguridad del usuario por tipo y por CG, como el trabajo de generar seguridad
+        // asigna el rol al puesto y genera la seguridad del usuario por tipo, por CG y por estado, como el trabajo de generar seguridad
         private void AsignarRol(string nombre)
         {
             InzSeguridadComun.AsignarRolesAlPuesto(_contexto, _puesto.Id, new[] { nombre });
@@ -243,6 +232,8 @@ namespace TestLogistica
         {
             GestorDeTiposDeElemento<ContextoSe, TipoDeElementoDtm, TipoDeElementoDto>.GenerarSeguridadParaElUsuario(_contexto, _usuario.Id);
             GestorDeCentrosGestores.GenerarSeguridadParaElUsuario(_contexto, _usuario.Id);
+            // los estados del rol de gestor (crear en cumplimentación)
+            GestorDeEstados.GenerarSeguridadParaElUsuario(_contexto, _usuario.Id);
             ServicioDeCaches.EliminarTodas();
         }
 

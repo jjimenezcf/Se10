@@ -177,6 +177,31 @@ namespace Logistica {
         unitario.focus();
     }
 
+    // "Dar por prefacturado" exige "Dar por servido": al marcarlo se marca servido
+    export function Dsa_AlCambiarLineaPrefacturada(check: HTMLInputElement) {
+        if (!check.checked) return;
+        const editor = Crud.crudMnt.crudDeEdicion as CrudEdicionVenta;
+        const servido = ApiControl.BuscarCheck(editor.ModalDeCreacionDeLineas, ltrPropiedades.Logistica.Venta.linea.darPorServido);
+        if (Definido(servido)) servido.checked = true;
+    }
+
+    // al desmarcar "Dar por servido" no se puede prefacturar: se desmarca "Dar por prefacturado"
+    export function Dsa_AlCambiarLineaServida(check: HTMLInputElement) {
+        if (check.checked) return;
+        const editor = Crud.crudMnt.crudDeEdicion as CrudEdicionVenta;
+        const prefacturado = ApiControl.BuscarCheck(editor.ModalDeCreacionDeLineas, ltrPropiedades.Logistica.Venta.linea.darPorPrefacturado);
+        if (Definido(prefacturado)) prefacturado.checked = false;
+    }
+
+    // Tras crear una línea: si se ha servido o prefacturado (lo recuerda CrudEdicionVenta.CrearRelacion antes de la petición) el documento
+    // de venta ha cambiado de estado, de total y quizá de archivos: se recargan los datos generales, las líneas y los archivos
+    export function Dsa_TrasCrearLinea(): void {
+        const editor = Crud.crudMnt.crudDeEdicion as CrudEdicionVenta;
+        if (!Definido(editor) || !editor.CambiaDeEstadoAlCrearLaLinea) return;
+        editor.CambiaDeEstadoAlCrearLaLinea = false;
+        editor.RecargarTrasModificarLoServido();
+    }
+
     export function Dsa_CalcularImportesDeLinea() {
         var editor = (Crud.crudMnt.crudDeEdicion as CrudEdicionVenta);
         let modal: HTMLDivElement = editor.EstaCreandoUnaLinea ? editor.ModalDeCreacionDeLineas : editor.ModalDeEdicionDeLineas;

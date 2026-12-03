@@ -37,5 +37,28 @@ namespace TestLogistica
                 Console.WriteLine("Rollback realizado: la BD queda como estaba.");
             }
         }
+
+        // Maestros de salidas de obra (estados, transiciones, tipos, permisos, etapas y roles del tipo) grabados en la BD, como la opción
+        // "Maestros de salidas de obra" de la web (SalidasDeObraController.MaestrosDeSalidasDeObra): fuera del modo test para que su Commit
+        // confirme. Es idempotente
+        public static void MaestrosDeSalidasDeObra()
+        {
+            var contexto = CrearContexto();
+            contexto.Test = false;
+            try
+            {
+                Inicializador.Logistica.InzSalidasDeObra.ModeloDeSalidasDeObra(contexto);
+                Console.WriteLine("Maestros de salidas de obra inicializados en la BD.");
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"No se han podido inicializar los maestros de salidas de obra: {e.GetBaseException().Message}");
+            }
+            finally
+            {
+                contexto.Test = true;
+                ServicioDeCaches.EliminarTodas();
+            }
+        }
     }
 }

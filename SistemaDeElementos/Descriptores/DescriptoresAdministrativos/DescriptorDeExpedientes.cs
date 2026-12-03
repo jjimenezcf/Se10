@@ -523,10 +523,12 @@ namespace MVCSistemaDeElementos.Descriptores
             columnas.Add(titulo: "Almacén", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Almacen));
             columnas.Add(titulo: "Salida el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), formato: enumFormato.Fecha, tamano: 120);
             columnas.Add(titulo: "Material", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Unitario));
-            columnas.Add(titulo: "Cantidad", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Cantidad), formato: enumFormato.Numero_6, tamano: 120);
+            columnas.Add(titulo: "Servido", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Cantidad), formato: enumFormato.Numero_6, tamano: 120);
             columnas.Add(titulo: "Devuelto", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Devuelto), formato: enumFormato.Numero_6, tamano: 120);
+            columnas.Add(titulo: "En obra", propiedad: nameof(LineaDeUnaSalidaDeObraDto.EnObra), formato: enumFormato.Numero_6, tamano: 120);
             columnas.Add(titulo: "Precio", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Precio), formato: enumFormato.Moneda, tamano: 120);
-            columnas.Add(titulo: "Importe", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Importe), formato: enumFormato.Moneda, tamano: 150);
+            // lo que queda en la obra (servido menos devuelto), lo que suma en los gastos del expediente
+            columnas.Add(titulo: "Importe en obra", propiedad: nameof(LineaDeUnaSalidaDeObraDto.ImporteEnObra), formato: enumFormato.Moneda, tamano: 150);
             columnas.Add(titulo: "IdExpediente", propiedad: nameof(LineaDeUnaSalidaDeObraDto.IdExpediente), mostrar: false);
             columnas.Add(titulo: "IdElemento", propiedad: nameof(LineaDeUnaSalidaDeObraDto.IdElemento), mostrar: false);
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Id), propiedad: nameof(LineaDeUnaSalidaDeObraDto.Id), mostrar: false);

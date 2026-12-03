@@ -78,10 +78,10 @@ pendiente y queda cerrada.
 Al recibir una línea (icono **Recibir**), sólo el almacenero. La devolución pasa a recibiendo si no lo estaba (desde cumplimentación,
 pasando por enviado). Si ya se está recibiendo no transita.
 
-### Al crear una línea: checks Enviado y Recibido  (sistema)
+### Al crear una línea: checks Dar por enviado y Dar por devuelto  (sistema)
 En la modal de crear una línea, tras grabarla y en la misma operación:
-- **Enviado**: si la devolución está en cumplimentación pasa a *DDO: Enviado* (`DDO_Etapa_Cumplimentacion` → `DDO_Etapa_Enviado`).
-- **Recibido** (marca también *Enviado*): además pasa a *DDO: Recibiendo* (`DDO_Etapa_Enviado` → `DDO_Etapa_Recibiendo`) y la línea entra
+- **Dar por enviado**: si la devolución está en cumplimentación pasa a *DDO: Enviado* (`DDO_Etapa_Cumplimentacion` → `DDO_Etapa_Enviado`).
+- **Dar por devuelto** (marca también *Dar por enviado*; en cumplimentación no se admite sin él): además pasa a *DDO: Recibiendo* (`DDO_Etapa_Enviado` → `DDO_Etapa_Recibiendo`) y la línea entra
   en el almacén a la fecha de la devolución. Antes de grabar nada el servidor exige que el usuario sea almacenero y tenga permiso al estado
   de recibiendo (puede tener el del estado inicial para crear y no el de recibiendo); si no, da el error y la línea no se crea.
 

@@ -35,7 +35,6 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.ADevolver, dtm => dtm.Ignore())
                 .ForMember(dto => dto.Recibido, dtm => dtm.Ignore())
                 .ForMember(dto => dto.Pendiente, dtm => dtm.Ignore())
-                .ForMember(dto => dto.ValorDevuelto, dtm => dtm.Ignore())
                 .ForMember(dto => dto.EsAlmacenero, dtm => dtm.Ignore());
 
                 CreateMap<DevolucionDeObraDto, DevolucionDeObraDtm>()
@@ -151,10 +150,8 @@ namespace GestoresDeNegocio.Logistica
             if (!parametros.LeerPorId)
                 return;
 
-            elemento.ADevolver = devolucion.ADevolver(Contexto);
-            elemento.Recibido = devolucion.Recibido(Contexto);
-            elemento.Pendiente = devolucion.Pendiente(Contexto);
-            elemento.ValorDevuelto = devolucion.ValorDevuelto(Contexto);
+            // en euros (ver ExtensorDeDevolucionesDeObra.ValoresDeLaCabecera)
+            (elemento.ADevolver, elemento.Recibido, elemento.Pendiente) = devolucion.ValoresDeLaCabecera(Contexto);
             elemento.EsAlmacenero = Contexto.EsAlmacenero();
 
             // la cabecera sólo se edita en cumplimentación (ver AntesDePersistir): en el resto se consulta, aunque se puede transitar y, mientras

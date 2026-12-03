@@ -30,7 +30,11 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.Almacen, x => x.Ignore())
                 .ForMember(dto => dto.IdExpediente, x => x.Ignore())
                 .ForMember(dto => dto.Stock, x => x.Ignore())
-                .ForMember(dto => dto.Servida, x => x.Ignore());
+                .ForMember(dto => dto.Servida, x => x.Ignore())
+                .ForMember(dto => dto.EnObra, x => x.Ignore())
+                .ForMember(dto => dto.ImporteEnObra, x => x.Ignore())
+                .ForMember(dto => dto.DarPorSolicitado, x => x.Ignore())
+                .ForMember(dto => dto.DarPorServido, x => x.Ignore());
                 CreateMap<LineaDeUnaSalidaDeObraDto, LineaDeUnaSalidaDeObraDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Precio, dto => dto.Ignore());
@@ -60,6 +64,39 @@ namespace GestoresDeNegocio.Logistica
             return consulta;
         }
 
+        // Checks "Dar por solicitado" y "Dar por servido" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la
+        // línea y aplicarlos después
+        protected override void DespuesDeMapearElRegistro(LineaDeUnaSalidaDeObraDto elemento, LineaDeUnaSalidaDeObraDtm registro, ParametrosDeNegocio opciones)
+        {
+            base.DespuesDeMapearElRegistro(elemento, registro, opciones);
+            if (opciones.Operacion != enumTipoOperacion.Insertar)
+                return;
+            opciones.Parametros[ltrDeUnaSalidaDeObra.SolicitarAlCrear] = elemento.DarPorSolicitado;
+            opciones.Parametros[ltrDeUnaSalidaDeObra.ServirAlCrear] = elemento.DarPorServido;
+        }
+
+        // Tras crear la línea con los checks marcados, en la misma transacción que la línea: con "Dar por solicitado", si la salida está en
+        // cumplimentación pasa a solicitado (DSO_Etapa_Cumplimentacion --> DSO_Etapa_Solicitado); con "Dar por servido", si está solicitada
+        // pasa a sirviendo (DSO_Etapa_Solicitado --> DSO_Etapa_Sirviendo) y se sirve todo lo pendiente (ver ExtensorDeSalidasDeObra.ServirTodo,
+        // que la cierra). Se transita por etapas, con las transiciones del sistema que las cambian
+        protected override void DespuesDePersistir(LineaDeUnaSalidaDeObraDtm linea, ParametrosDeNegocio parametros)
+        {
+            base.DespuesDePersistir(linea, parametros);
+            if (!parametros.Insertando || parametros.EstaEjecutandoUnaAccion || parametros.EsUnaTransicion)
+                return;
+
+            var salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false);
+            if (parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.SolicitarAlCrear, false) && salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cumplimentacion))
+                salida = salida.TransitarALaEtapa(Contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado.EstadosDeLaEtapa());
+
+            if (!parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.ServirAlCrear, false))
+                return;
+            salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false);
+            if (salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado))
+                salida.TransitarALaEtapa(Contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo.EstadosDeLaEtapa());
+            ExtensorDeSalidasDeObra.ServirTodo(Contexto, Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false));
+        }
+
         // Las líneas pendientes se añaden, modifican o borran en cumplimentación y, una vez solicitada la salida o mientras se sirve, sólo el
         // almacenero (ver ExtensorDeSalidasDeObra.ValidarQueSePuedenCambiarLasLineas); una línea servida no se toca (se anula su salida o se
         // devuelve sobrante desde sus acciones). El precio lo pone el sistema al servir. La fecha de servida, si se indica, no puede ser
@@ -67,12 +104,22 @@ namespace GestoresDeNegocio.Logistica
         protected override void AntesDePersistir(LineaDeUnaSalidaDeObraDtm linea, ParametrosDeNegocio parametros)
         {
             base.AntesDePersistir(linea, parametros);
+            // también al servirla (entrega parcial o total, que es una acción): no se sirve en el futuro
+            if (!parametros.Eliminando && linea.ServidaEl?.Date > System.DateTime.Today)
+                GestorDeErrores.Emitir($"La fecha de servida de la línea {linea.Orden} ({linea.ServidaEl:dd/MM/yyyy}) no puede ser posterior a hoy");
             if (parametros.EsUnaTransicion || parametros.EstaEjecutandoUnaAccion)
                 return;
 
             var salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false);
             var operacion = parametros.Eliminando ? "borrar" : parametros.Insertando ? "añadir" : "modificar";
             salida.ValidarQueSePuedenCambiarLasLineas(Contexto, operacion);
+            // con "Dar por servido" marcado, antes de grabar nada: en cumplimentación no se sirve sin solicitarla y sólo sirve el almacenero
+            if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.ServirAlCrear, false))
+            {
+                if (salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cumplimentacion) && !parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.SolicitarAlCrear, false))
+                    GestorDeErrores.Emitir($"No se puede dar por servida la {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}' sin solicitarla: está en cumplimentación, marque también 'Dar por solicitado'");
+                salida.ValidarQueEsAlmacenero(Contexto, "dar por servida la salida");
+            }
 
             System.DateTime? salidaAnterior = null;
             if (parametros.Insertando)
@@ -108,13 +155,25 @@ namespace GestoresDeNegocio.Logistica
             var sobrantes = linea.Sobrantes(Contexto);
             elemento.Devuelto = sobrantes.Sum(s => s.Cantidad);
             elemento.DevueltoEl = sobrantes.Max(s => (System.DateTime?)s.DevueltoEl);
+            // lo que queda en la obra (span "Entregas de almacén" del expediente): una pendiente no ha salido
+            elemento.EnObra = servida ? linea.Cantidad - elemento.Devuelto : 0;
+            elemento.ImporteEnObra = servida ? System.Math.Round(linea.Cantidad * linea.Precio - sobrantes.Sum(s => s.Cantidad * s.Precio), 2) : 0;
 
             var salida = linea.SalidaDeObra(Contexto);
+            // la salida de obra en la fila 0 de la modal (si no, al editar sale en blanco)
+            elemento.Elemento = salida.Expresion;
             elemento.SalidaDeObra = salida.Referencia;
             elemento.Almacen = salida.Almacen(Contexto).Expresion;
             elemento.IdExpediente = salida.IdExpediente ?? 0;
-            // stock a la fecha en que sale: la de servida (la del movimiento o la indicada) o, si no la tiene, hoy (ver StockALaEntrega)
-            elemento.Stock = linea.StockALaEntrega(Contexto, salida);
+            // stock a la fecha en que sale: la de servida (la del movimiento o la indicada) o, si no la tiene, hoy (ver FechaDeServicio); una
+            // pendiente muestra el precio al que saldría ese día (el del almacén) y su importe; una servida, el de su salida
+            var (stock, precio) = salida.StockYPrecioDeSalida(Contexto, linea.IdUnitario, linea.FechaDeServicio(salida));
+            elemento.Stock = stock;
+            if (!servida)
+            {
+                elemento.Precio = precio;
+                elemento.Importe = System.Math.Round(precio * linea.Cantidad, 2);
+            }
 
             // una línea servida se consulta; una pendiente sólo se edita en cumplimentación o, solicitada o sirviéndose, por el almacenero
             if (parametros.LeerPorId && elemento.ModoDeAcceso.HayPermisosDe(enumModoDeAccesoDeDatos.Gestor)

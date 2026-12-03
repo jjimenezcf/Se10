@@ -27,6 +27,8 @@ namespace Logistica {
         servida: boolean;
         servidaEl: string;
         devuelto: number;
+        idUnitario: number;
+        unitario: string;
     }
 
     function dso_IdDeLaFila_interno(parametros: string): string {
@@ -46,7 +48,9 @@ namespace Logistica {
             precio: aNumero(leer(propiedades.precio)),
             servida: EsTrue(leer(propiedades.servida)),
             servidaEl: leer(propiedades.servidaEl),
-            devuelto: aNumero(leer(propiedades.devuelto))
+            devuelto: aNumero(leer(propiedades.devuelto)),
+            idUnitario: aNumero(leer(propiedades.idUnitario)),
+            unitario: leer(propiedades.unitario)
         };
     }
 
@@ -112,9 +116,97 @@ namespace Logistica {
         dso_Crud_interno().AbrirModalDeServicioParcial(linea);
     }
 
-    // Al cambiar la fecha de la modal de entrega parcial se vuelve a leer el stock disponible a esa fecha
+    // Al salir de "Servida el" de la modal de entrega parcial: no puede ser posterior a hoy; si es válida se vuelve a leer el stock disponible
+    // a esa fecha
     export function Dso_RecalcularStock(): void {
-        dso_Crud_interno().LeerDatosDelServicioParcial(false);
+        const crud = dso_Crud_interno();
+        const fecha = ApiControl.BuscarControl(crud.ModalServicioParcial, ltrPropiedades.Logistica.SalidaDeObra.ServicioParcial.Fecha, true) as HTMLInputElement;
+        if (dso_EsPosteriorAHoy_interno(fecha)) {
+            MensajesSe.Error('Entrega parcial', 'La fecha de servida no puede ser posterior a hoy');
+            return;
+        }
+        crud.LeerDatosDelServicioParcial(false);
+    }
+
+    // Si el selector de fecha (valor aaaa-mm-dd) tiene una fecha posterior a hoy
+    function dso_EsPosteriorAHoy_interno(fecha: HTMLInputElement): boolean {
+        if (!Definido(fecha) || IsNullOrEmpty(fecha.value))
+            return false;
+        const [ano, mes, dia] = fecha.value.split("-").map(Number);
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        return new Date(ano, mes - 1, dia) > hoy;
+    }
+
+    // "Dar por servido" exige "Dar por solicitado": al marcarlo se marca solicitado
+    export function Dso_AlCambiarServido(check: HTMLInputElement) {
+        if (!check.checked) return;
+        const modal = dso_ModalDeLaLinea_interno(check);
+        const solicitado = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorSolicitado) : null;
+        if (Definido(solicitado)) solicitado.checked = true;
+    }
+
+    // al desmarcar "Dar por solicitado" no se puede servir: se desmarca "Dar por servido"
+    export function Dso_AlCambiarSolicitado(check: HTMLInputElement) {
+        if (check.checked) return;
+        const modal = dso_ModalDeLaLinea_interno(check);
+        const servido = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorServido) : null;
+        if (Definido(servido)) servido.checked = false;
+    }
+
+    // Tras crear una línea con "Dar por solicitado" o "Dar por servido" la salida puede haber cambiado de estado y tener líneas servidas: se
+    // recargan la cabecera (estado, cifras y versión), las líneas y, si ha cambiado el estado, los hitos
+    export function Dso_TrasCrearLinea(): void {
+        const editor = dso_Editor_interno();
+        if (!Definido(editor)) return;
+        editor.GuardarElEstadoAntesDeLaAccion();
+        editor.RecargarTrasUnaAccion();
+    }
+
+    // La modal de la línea en la que está el control (la de crear o la de editar): el primer contenedor suyo con el material y la cantidad
+    function dso_ModalDeLaLinea_interno(control: HTMLElement): HTMLDivElement {
+        const propiedades = ltrPropiedades.Logistica.SalidaDeObra.linea;
+        let contenedor: HTMLElement = Definido(control) ? control.parentElement : null;
+        while (Definido(contenedor) && !(Definido(contenedor.querySelector(`[propiedad=${propiedades.cantidad}]`)) && Definido(contenedor.querySelector(`[propiedad=${propiedades.unitario}]`))))
+            contenedor = contenedor.parentElement;
+        return contenedor as HTMLDivElement;
+    }
+
+    // Al salir de la cantidad (cantidad: su editor) en la modal de la línea, si hay material: se piden al servidor el stock y el precio de
+    // salida del almacén a la fecha en que sale la línea, su "Servida el" o, si no la tiene, hoy (SalidasDeObraController.epStockYPrecio),
+    // y se calcula el importe. Sólo en una línea pendiente (la servida se consulta: su precio es el de su salida)
+    export function Dso_LeerStockYPrecio(cantidad: HTMLInputElement): void {
+        const editor = dso_Editor_interno();
+        const modal = dso_ModalDeLaLinea_interno(cantidad);
+        if (!Definido(editor) || !Definido(modal) || cantidad.readOnly || cantidad.disabled)
+            return;
+        const propiedades = ltrPropiedades.Logistica.SalidaDeObra;
+        const lista = ApiControl.BuscarListaDinamicaPorPropiedad(modal, propiedades.linea.unitario) as HTMLInputElement;
+        const idUnitario = Definido(lista) ? Numero(lista.getAttribute(atListasDinamicas.idSeleccionado)) : 0;
+        const idSalida = Numero(ObtenerPropiedad(editor.Registro, literal.id, 0, false));
+        if (!(idUnitario > 0) || !(idSalida > 0))
+            return;
+
+        let parametros: Array<Parametro> = new Array<Parametro>();
+        parametros.push(new Parametro(propiedades.StockYPrecio.IdElemento, idSalida));
+        parametros.push(new Parametro(propiedades.StockYPrecio.IdUnitario, idUnitario));
+        const servidaEl = ApiControl.BuscarControl(modal, propiedades.linea.servidaEl, true) as HTMLInputElement;
+        if (Definido(servidaEl) && !IsNullOrEmpty(servidaEl.value))
+            parametros.push(new Parametro(propiedades.StockYPrecio.ServidaEl, servidaEl.value));
+
+        ApiDePeticiones.EjecutarPeticion(editor, ltrControladores.Logistica.SalidasDeObra, Ajax.EndPoint.Logistica.SalidasDeObra.StockYPrecio, parametros, new Array<Parametro>())
+            .then((peticion) => {
+                const datos = peticion.resultado.datos;
+                const precio = Numero(ObtenerPropiedadJson(datos, 'precio'));
+                const stock = ApiControl.BuscarEditor(modal, propiedades.linea.stock);
+                if (Definido(stock)) AsignarValor(stock, Numero(ObtenerPropiedadJson(datos, 'stock')));
+                const editorDelPrecio = ApiControl.BuscarEditor(modal, propiedades.linea.precio);
+                if (Definido(editorDelPrecio)) AsignarValor(editorDelPrecio, precio);
+                const importe = ApiControl.BuscarEditor(modal, propiedades.linea.importe);
+                const pedido = IsNullOrEmpty(cantidad.value) ? 0 : Numero(cantidad.value);
+                if (Definido(importe)) AsignarValor(importe, Math.round(pedido * precio * 100) / 100);
+            })
+            .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
     }
 
     // "Anular" de una línea servida: borra su salida del almacén y la línea vuelve a estar pendiente
@@ -213,12 +305,6 @@ namespace Logistica {
         orden.value = (valor + incremento).toString();
         editor.UltimoOrdenPropuesto = valor + incremento;
 
-        // la fecha de entrega se propone la "Entregarla el" de la cabecera (el servidor valida que no sea anterior a hoy)
-        const entregarlaEl = ObtenerPropiedad(editor.Registro, ltrPropiedades.Logistica.SalidaDeObra.EntregarlaEl, null, false);
-        const entregarEl = ApiControl.BuscarControl(modal, ltrPropiedades.Logistica.SalidaDeObra.linea.entregarEl, true) as HTMLInputElement;
-        if (Definido(entregarEl) && !IsNullOrEmpty(entregarlaEl))
-            MapearAlControl.FechaDate(entregarEl, new Date(entregarlaEl));
-
         const unitario = ApiControl.BuscarControl(modal, ltrPropiedades.Logistica.SalidaDeObra.linea.unitario, true) as HTMLInputElement;
         unitario.focus();
     }
@@ -256,13 +342,19 @@ namespace Logistica {
         private _lineaAServir: LineaDelGridDeSalidaDeObra = undefined;
         private _lineaADevolver: LineaDelGridDeSalidaDeObra = undefined;
 
-        // Entrega parcial: se abre la modal y se piden al servidor el almacén, el expediente, la fecha propuesta, el stock a esa fecha y lo que
-        // se puede servir (lo pedido o, si no hay bastante, el stock)
+        // Entrega parcial: se abre la modal con el material de la línea (el del grid) y se piden al servidor el almacén, el expediente, la
+        // fecha propuesta, el stock a esa fecha y lo que se puede servir (lo pedido o, si no hay bastante, el stock)
         public AbrirModalDeServicioParcial(linea: LineaDelGridDeSalidaDeObra) {
             const editor = this.crudDeEdicion;
+            const modal = this.ModalServicioParcial;
             this._lineaAServir = linea;
-            editor.Expansor_AbrirModalParaPedirDatos(this.ModalServicioParcial.id, editor.ElementoEditado.Id, undefined, new Array<string>(), false);
+            editor.Expansor_AbrirModalParaPedirDatos(modal.id, editor.ElementoEditado.Id, undefined, new Array<string>(), false);
+            this.MapearRestrictor(modal, ltrPropiedades.Logistica.SalidaDeObra.ServicioParcial.IdUnitario, linea.idUnitario, linea.unitario);
             this.LeerDatosDelServicioParcial(true);
+        }
+
+        private MapearRestrictor(modal: HTMLDivElement, propiedad: string, id: number, texto: string) {
+            MapearAlControl.Restrictor(ApiControl.BuscarRestrictor(modal, propiedad, ltrTipoControl.restrictorDeEdicion), id, texto ?? '', true);
         }
 
         // Con proponer se rellena todo (al abrir); si no, sólo el stock a la fecha indicada (al cambiarla)
@@ -284,8 +376,8 @@ namespace Logistica {
                     AsignarValor(ApiControl.BuscarEditor(modal, propiedades.Stock), Numero(ObtenerPropiedadJson(datos, 'stock')));
                     if (!proponer)
                         return;
-                    ApiControl.BuscarEditor(modal, propiedades.Almacen).value = ObtenerPropiedadJson(datos, 'almacen') ?? '';
-                    ApiControl.BuscarEditor(modal, propiedades.Expediente).value = ObtenerPropiedadJson(datos, 'expediente') ?? '';
+                    this.MapearRestrictor(modal, propiedades.IdAlmacen, Numero(ObtenerPropiedadJson(datos, 'idAlmacen')), ObtenerPropiedadJson(datos, 'almacen'));
+                    this.MapearRestrictor(modal, propiedades.IdExpediente, Numero(ObtenerPropiedadJson(datos, 'idExpediente')), ObtenerPropiedadJson(datos, 'expediente'));
                     MapearAlControl.FechaDate(fecha, new Date(ObtenerPropiedadJson(datos, 'fecha')));
                     AsignarValor(ApiControl.BuscarEditor(modal, propiedades.Cantidad), Numero(ObtenerPropiedadJson(datos, 'cantidad')));
                     ApiControl.BuscarEditor(modal, propiedades.Cantidad).focus();
@@ -300,9 +392,14 @@ namespace Logistica {
             if (!Definido(linea))
                 return;
             const cantidad = Numero(ApiControl.BuscarEditor(modal, propiedades.Cantidad).value);
-            const fecha = (ApiControl.BuscarControl(modal, propiedades.Fecha, true) as HTMLInputElement).value;
+            const controlDeFecha = ApiControl.BuscarControl(modal, propiedades.Fecha, true) as HTMLInputElement;
+            const fecha = controlDeFecha.value;
             if (IsNullOrEmpty(fecha)) {
-                MensajesSe.Error('Entrega parcial', 'Indique la fecha de salida');
+                MensajesSe.Error('Entrega parcial', 'Indique la fecha de servida');
+                return;
+            }
+            if (dso_EsPosteriorAHoy_interno(controlDeFecha)) {
+                MensajesSe.Error('Entrega parcial', 'La fecha de servida no puede ser posterior a hoy');
                 return;
             }
             if (!(cantidad > 0)) {

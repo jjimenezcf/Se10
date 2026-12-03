@@ -71,8 +71,13 @@ y queda cerrada.
 
 ### Servir una línea o parte: hasta DSO: Sirviendo  (sistema)
 Al servir una línea (icono **Servir**, toda la cantidad pedida) o parte de ella (icono **Parcial**, modal de entrega parcial), sólo el almacenero. La salida pasa a sirviendo si no lo estaba (desde cumplimentación, pasando por solicitado). Si ya se está sirviendo no transita.
-- La entrega parcial muestra el almacén, el expediente, la fecha (al cambiarla se recalcula el stock), el stock disponible a esa fecha y propone como cantidad lo que se puede servir: lo pedido o, si no hay bastante, el stock.
+- La entrega parcial muestra el almacén y el expediente, el material, la fecha de servida (no posterior a hoy; al cambiarla se recalcula el stock), el stock disponible a esa fecha y propone como cantidad lo que se puede servir: lo pedido o, si no hay bastante, el stock.
 - Si se sirve menos de lo pedido, la línea se queda con lo servido y **lo que falta pasa a una línea nueva** pendiente de servir, con la misma fecha de entrega: así cada entrega tiene su fecha de salida.
+
+### Al crear una línea: checks Dar por solicitado y Dar por servido  (sistema)
+En la modal de crear una línea, tras grabarla y en la misma operación:
+- **Dar por solicitado**: si la salida está en cumplimentación pasa a *DSO: Solicitado* (`DSO_Etapa_Cumplimentacion` → `DSO_Etapa_Solicitado`, con *DSO: Solicitar (Auto)*).
+- **Dar por servido** (marca también *Dar por solicitado*; en cumplimentación no se admite sin él): si está solicitada pasa a *DSO: Sirviendo* (`DSO_Etapa_Solicitado` → `DSO_Etapa_Sirviendo`, con *DSO: Servir (Auto)*) y se sirve todo lo pendiente como en *Servir todo*, con lo que queda cerrada. Antes de grabar nada el servidor exige que el usuario sea almacenero; si no, o si falta stock, da el error y la línea no se crea.
 
 ### DSO: Sirviendo ---> DSO: Cerrar --> DSO: Cerrado  (manual)
 Se da por terminada la salida. Ha de tener algo servido; las líneas pendientes se quedan sin servir.

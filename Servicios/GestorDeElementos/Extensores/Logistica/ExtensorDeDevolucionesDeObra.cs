@@ -106,6 +106,18 @@ namespace GestorDeElementos.Extensores
         public static decimal ValorDevuelto(this DevolucionDeObraDtm devolucion, ContextoSe contexto)
             => Math.Round(devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(contexto).Where(l => l.Recibida).Sum(l => l.Importe), 2);
 
+        // Cifras de la cabecera en euros: lo recibido a su precio de entrada en el almacén, lo pendiente al precio medio del material en la
+        // obra hoy (al que entraría) y lo que se devuelve (recibido + pendiente)
+        public static (decimal aDevolver, decimal recibido, decimal pendiente) ValoresDeLaCabecera(this DevolucionDeObraDtm devolucion, ContextoSe contexto)
+        {
+            var lineas = devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(contexto);
+            var recibido = Math.Round(lineas.Where(l => l.Recibida).Sum(l => l.Importe), 2);
+            var idExpediente = devolucion.IdExpediente ?? 0;
+            var pendiente = Math.Round(lineas.Where(l => !l.Recibida)
+                .Sum(l => l.Cantidad * (idExpediente > 0 ? PrecioMedioEnObra(contexto, idExpediente, l.IdUnitario, DateTime.Today) ?? 0 : 0)), 2);
+            return (recibido + pendiente, recibido, pendiente);
+        }
+
         // Lo devuelto desde la obra del expediente a los almacenes (lo recibido, a su precio): resta de sus gastos (ver ExtensorDeExpedientes.Gastos)
         public static decimal DevueltoDesdeLaObra(this ExpedienteDtm expediente, ContextoSe contexto)
         {
@@ -325,12 +337,12 @@ namespace GestorDeElementos.Extensores
             devolucion.ValidarQueEsAlmacenero(contexto, $"{operacion} líneas de la {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' una vez enviada");
         }
 
-        // Check "Recibido" al crear una línea: la recepción la da sólo el almacenero que además puede gestionar la devolución recibiéndose
+        // Check "Dar por devuelto" al crear una línea: la recepción la da sólo el almacenero que además puede gestionar la devolución recibiéndose
         // (quien crea la línea puede tener permiso al estado inicial y no al de recibiendo). Se valida antes de grabar la línea
         public static void ValidarQuePuedeDarLaRecepcion(this DevolucionDeObraDtm devolucion, ContextoSe contexto)
         {
             if (!contexto.EsAlmacenero())
-                GestorDeErrores.Emitir($"Ha de ser almacenero (característica '{enumCaracteristica.Almacenero.NombreDelPermiso()}') para poder dar la recepción de la línea en el almacén: créela sin marcar 'Recibido'");
+                GestorDeErrores.Emitir($"Ha de ser almacenero (característica '{enumCaracteristica.Almacenero.NombreDelPermiso()}') para poder dar la recepción de la línea en el almacén: créela sin marcar 'Dar por devuelto'");
             if (contexto.DatosDeConexion.EsAdministrador)
                 return;
             var negocio = enumNegocio.DevolucionObra;

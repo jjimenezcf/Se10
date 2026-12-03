@@ -389,6 +389,20 @@ namespace Logistica {
             return EstaElEnumerado(this.Etapas, enumEtapasDeVenta, enumEtapasDeVenta.DSA_Etapa_Facturacion);
         }
 
+        // Si la línea que se crea lleva "Dar por servido" o "Dar por prefacturado": se mira antes de la petición, porque al terminar la modal
+        // se blanquea, y tras ella se recargan los datos generales (ver Logistica.Dsa_TrasCrearLinea)
+        public CambiaDeEstadoAlCrearLaLinea: boolean = false;
+
+        public CrearRelacion(idModal: string): void {
+            const modal = document.getElementById(idModal) as HTMLDivElement;
+            if (modal === this.ModalDeCreacionDeLineas) {
+                const marcado = (propiedad: string) => { const check = ApiControl.BuscarCheck(modal, propiedad); return Definido(check) && check.checked; };
+                const propiedades = ltrPropiedades.Logistica.Venta.linea;
+                this.CambiaDeEstadoAlCrearLaLinea = marcado(propiedades.darPorServido) || marcado(propiedades.darPorPrefacturado);
+            }
+            super.CrearRelacion(idModal);
+        }
+
         // Tras devolver una línea se recargan el grid de líneas, que muestra lo ya devuelto, y el de devoluciones
         public RecargarGridDeLineas() {
             this.RecargarGrid(ltrEspanes.Logistica.Ventas.Lineas);

@@ -62,19 +62,19 @@ namespace GestoresDeNegocio.Logistica
             return consulta;
         }
 
-        // Checks "Enviado" y "Recibido" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la línea y aplicarlos
-        // después (recibido implica enviado)
+        // Checks "Dar por enviado" y "Dar por devuelto" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la línea y
+        // aplicarlos después
         protected override void DespuesDeMapearElRegistro(LineaDeUnaDevolucionDeObraDto elemento, LineaDeUnaDevolucionDeObraDtm registro, ParametrosDeNegocio opciones)
         {
             base.DespuesDeMapearElRegistro(elemento, registro, opciones);
             if (opciones.Operacion != enumTipoOperacion.Insertar)
                 return;
             opciones.Parametros[ltrDeUnaDevolucionDeObra.RecibirAlCrear] = elemento.Recibido;
-            opciones.Parametros[ltrDeUnaDevolucionDeObra.EnviarAlCrear] = elemento.Enviado || elemento.Recibido;
+            opciones.Parametros[ltrDeUnaDevolucionDeObra.EnviarAlCrear] = elemento.Enviado;
         }
 
         // Tras crear la línea con los checks marcados: si la devolución está en cumplimentación se envía (DDO_Etapa_Cumplimentacion -->
-        // DDO_Etapa_Enviado) y, con "Recibido", pasa a recibiéndose (DDO_Etapa_Enviado --> DDO_Etapa_Recibiendo) y la línea entra en el
+        // DDO_Etapa_Enviado) y, con "Dar por devuelto", pasa a recibiéndose (DDO_Etapa_Enviado --> DDO_Etapa_Recibiendo) y la línea entra en el
         // almacén (ver ExtensorDeDevolucionesDeObra.RecibirLinea), todo en la misma transacción que la línea
         protected override void DespuesDePersistir(LineaDeUnaDevolucionDeObraDtm linea, ParametrosDeNegocio parametros)
         {
@@ -106,9 +106,14 @@ namespace GestoresDeNegocio.Logistica
             var devolucion = Contexto.SeleccionarPorId<DevolucionDeObraDtm>(linea.IdElemento, usarLaCache: false);
             var operacion = parametros.Eliminando ? "borrar" : parametros.Insertando ? "añadir" : "modificar";
             devolucion.ValidarQueSePuedenCambiarLasLineas(Contexto, operacion);
-            // con "Recibido" marcado, antes de grabar nada: ha de ser almacenero y gestionar la devolución recibiéndose
+            // con "Dar por devuelto" marcado, antes de grabar nada: en cumplimentación no se recibe sin enviarla, y ha de ser almacenero y
+            // gestionar la devolución recibiéndose
             if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.RecibirAlCrear, false))
+            {
+                if (devolucion.EstaEnLaEtapa(enumEtapasDeDevolucionDeObra.DDO_Etapa_Cumplimentacion) && !parametros.Parametros.LeerValor(ltrDeUnaDevolucionDeObra.EnviarAlCrear, false))
+                    GestorDeErrores.Emitir($"No se puede dar por devuelta la {enumNegocio.DevolucionObra.Singular(true)} '{devolucion.Referencia}' sin enviarla: está en cumplimentación, marque también 'Dar por enviado'");
                 devolucion.ValidarQuePuedeDarLaRecepcion(Contexto);
+            }
 
             if (parametros.Insertando)
             {

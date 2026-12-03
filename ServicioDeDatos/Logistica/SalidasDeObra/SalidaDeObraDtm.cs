@@ -20,6 +20,9 @@ namespace ServicioDeDatos.Logistica
         // lo pone AntesDeTransitar: la salida que se persiste al cambiar de estado (con la fecha de solicitud que se le haya asignado) no
         // pasa las validaciones de la cabecera de AntesDePersistir
         public const string AsignandoFechasAlTransitar = nameof(AsignandoFechasAlTransitar);
+        // checks "Dar por solicitado" y "Dar por servido" de la modal de crear una línea (ver GestorDeLineasDeUnaSalidaDeObra)
+        public const string SolicitarAlCrear = nameof(SolicitarAlCrear);
+        public const string ServirAlCrear = nameof(ServirAlCrear);
     }
 
     // Documento de salida de material de un almacén a la obra de un expediente: el usuario o el almacenero lo redacta (a partir de una

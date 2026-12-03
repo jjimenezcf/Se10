@@ -176,7 +176,7 @@ namespace Logistica {
         if (Definido(recibido)) recibido.checked = false;
     }
 
-    // Tras crear una línea con "Enviado" o "Recibido" la devolución puede haber cambiado de estado y tener una línea recibida: se recargan la
+    // Tras crear una línea con "Dar por enviado" o "Dar por devuelto" la devolución puede haber cambiado de estado y tener una línea recibida: se recargan la
     // cabecera (estado, cifras y versión), las líneas y, si ha cambiado el estado, los hitos (ver CrudEdicionDevolucionDeObra.DespuesDeMapearElementoDevuelto)
     export function Ddo_TrasCrearLinea(): void {
         const editor = ddo_Editor_interno();

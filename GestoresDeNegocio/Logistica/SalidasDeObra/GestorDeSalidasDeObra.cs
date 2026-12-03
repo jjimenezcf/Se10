@@ -156,8 +156,8 @@ namespace GestoresDeNegocio.Logistica
             if (!parametros.LeerPorId)
                 return;
 
-            // en porcentaje del valor de lo solicitado (ver ExtensorDeSalidasDeObra.PorcentajesEnValor)
-            (elemento.Solicitado, elemento.Servido, elemento.Devuelto, elemento.Pendiente) = salida.PorcentajesEnValor(Contexto);
+            // en euros (ver ExtensorDeSalidasDeObra.ValoresDeLaCabecera)
+            (elemento.Solicitado, elemento.Servido, elemento.Devuelto, elemento.Pendiente) = salida.ValoresDeLaCabecera(Contexto);
             elemento.ValorEnObra = salida.ValorEnObra(Contexto);
             elemento.EsAlmacenero = Contexto.EsAlmacenero();
 

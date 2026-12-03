@@ -26,8 +26,8 @@ namespace ModeloDeDto.Logistica
         public int IdUnitario { get; set; }
 
         [IUPropiedad(
-            Etiqueta = "Unitario",
-            Ayuda = "Indique el unitario",
+            Etiqueta = "Material",
+            Ayuda = "Indique el material",
             TipoDeControl = enumTipoControl.ListaDinamica,
             SeleccionarDe = typeof(UnitarioDto),
             // en la lista se ve "(referencia) nombre" del unitario
@@ -121,8 +121,9 @@ namespace ModeloDeDto.Logistica
            EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Moneda,
+           MantenerHuecoDeLaIzquierda = true,
            Fila = 3,
-           Columna = 0)
+           Columna = 2)
         ]
         public decimal? PrecioAlmacen { get; set; }
 
@@ -137,10 +138,47 @@ namespace ModeloDeDto.Logistica
            EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Porcentaje,
+           MantenerHuecoDeLaIzquierda = true,
            Fila = 3,
-           Columna = 1)
+           Columna = 3)
         ]
         public decimal? Margen { get; set; }
+
+        //--------------------------------------------
+        // Filas 4 y 5, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea, como en las salidas de obra.
+        // Prefacturado exige servido: al marcar prefacturado se marca servido y al desmarcar servido se desmarca prefacturado (ver
+        // Logistica.Dsa_AlCambiarLineaServida y GestorDeLineasDeUnaVenta)
+        [IUPropiedad(
+            Etiqueta = "Dar por servido",
+            Ayuda = "Tras crear la línea, si el documento de venta está solicitado se sirve: sale del almacén",
+            TipoDeControl = enumTipoControl.Check,
+            css = enumCssControles.CheckApilado,
+            VisibleEnGrid = false,
+            VisibleAlEditar = false,
+            Obligatorio = false,
+            OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_AlCambiarLineaServida) + "(this)",
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 4,
+            Columna = 3
+            )
+        ]
+        public bool DarPorServido { get; set; }
+
+        [IUPropiedad(
+            Etiqueta = "Dar por prefacturado",
+            Ayuda = "Tras crear la línea y servirla, el documento de venta pasa a facturación y se crea su prefactura",
+            TipoDeControl = enumTipoControl.Check,
+            css = enumCssControles.CheckApilado,
+            VisibleEnGrid = false,
+            VisibleAlEditar = false,
+            Obligatorio = false,
+            OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_AlCambiarLineaPrefacturada) + "(this)",
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 5,
+            Columna = 3
+            )
+        ]
+        public bool DarPorPrefacturado { get; set; }
 
         // lo ya devuelto de la línea en las devoluciones de venta, para proponer lo que queda por devolver (ver Logistica.Dsa_DevolverLinea)
         [IUPropiedad(Etiqueta = "Cantidad devuelta", Visible = false)]

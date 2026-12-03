@@ -36,7 +36,7 @@ puesto). Sin él, los iconos de servir, parcial, anular y devolver se ven desact
   misma sociedad que el almacén.
 - **Solicitado el**: cuándo se pide. Puede quedar vacía mientras se cumplimenta; al solicitarla (*DSO: Solicitar*) o al empezar a servirla, si no tiene, se pone la de hoy. No puede ser anterior o igual al último cierre contable de la sociedad del almacén ni posterior a *Entregarla el*.
 - **Entregarla el**: para cuándo se necesita (puede quedar vacía: las líneas se piden entonces para hoy).
-- **Solicitado**, **Servido**, **Devuelto** y **Pendiente**: en **porcentaje del valor de lo solicitado**, que es el 100 %. Lo servido va a su precio de salida, lo pendiente al precio medio del almacén hoy (al que saldría) y lo devuelto a su precio de devolución; servido y pendiente suman el 100 %.
+- **Solicitado**, **Servido**, **Devuelto** y **Pendiente**: en **euros**. Lo servido va a su precio de salida, lo pendiente al precio medio del almacén hoy (al que saldría) y lo devuelto a su precio de devolución; lo solicitado es lo servido más lo pendiente.
 - **Valor en obra**: lo servido menos lo devuelto, en euros, al precio de salida de cada línea.
 
 ## ¿Cómo hago...?
@@ -46,9 +46,13 @@ puesto). Sin él, los iconos de servir, parcial, anular y devolver se ven desact
 1. **Crear**: almacén, expediente y nombre. *Solicitado el* y *Entregarla el* pueden quedar vacías.
 2. En el **Detalle** añada una línea por material: unitario (sólo **materiales**, es decir, unitarios cuya naturaleza es de la clase *Material*; los servicios no se pueden pedir), cantidad y, si ya se sabe, **Servida el**: el día en que se sirve, que será el
    de su salida del almacén (posterior al último cierre contable y no posterior a hoy; si la deja en blanco, al servirla se pone la del día).
-   Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al guardarla se muestra el
-   **Stock** del material en el almacén a la fecha en que saldrá: su *Servida el* o, si no la tiene, hoy (no se sabe lo que habrá en el futuro): si es menor que lo pedido, el almacén no
-   podrá servirlo sin una compra previa. En una línea servida, el stock es el que quedó a su fecha de servida.
+   Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al salir de la cantidad se muestran el
+   **Stock a fecha** y el **Precio de salida** del material en el almacén (con el importe) a la fecha en que saldrá: su *Servida el* o, si no la tiene, hoy (no se sabe lo que habrá en el futuro): si es menor que lo pedido, el almacén no
+   podrá servirlo sin una compra previa. En una línea servida, el stock es el que quedó a su fecha de servida y el precio, el de su salida.
+   A la derecha, sólo al crear la línea, **Dar por solicitado** y **Dar por servido**: con *Dar por solicitado*, si la salida está en
+   cumplimentación pasa a *Solicitado*; con *Dar por servido* (sólo el almacenero) pasa además a *Sirviendo* y se sirve todo lo
+   pendiente, con lo que queda *Cerrada*. Al marcar *Dar por servido* se marca *Dar por solicitado*, y al desmarcar éste se desmarca
+   aquél: en cumplimentación no se puede servir sin solicitarla. Si falta stock no se crea la línea.
 3. Cuando termine, transite con **DSO: Solicitar**: la salida pasa a *Solicitado* y queda en manos del almacenero.
 
 ### ...para servirla entera? (almacenero)
@@ -59,8 +63,10 @@ queda **cerrada**. Si no hay stock suficiente de algún material no se sirve nad
 ### ...para servir una línea o parte de ella? (almacenero)
 
 - Icono **Servir** de la línea: sale toda la cantidad pedida a su *Servida el* o, si no la tiene, hoy.
-- Icono **Parcial**: abre la *Entrega parcial* con el almacén, el expediente, la fecha, el **stock disponible** a esa fecha y la
-  cantidad que se puede servir. Si sirve menos de lo pedido, lo que falta queda en una línea nueva pendiente.
+- Icono **Parcial**: abre la *Entrega parcial* con el almacén y el expediente en una fila, el **material** de la línea en otra y,
+  en la tercera, **Servida el** (la de la línea o, si no la tiene, hoy; no puede ser posterior a hoy), el **stock disponible** a esa
+  fecha y la cantidad que se puede servir. Al cambiar la fecha se recalcula el stock. Si sirve menos de lo pedido, lo que falta queda
+  en una línea nueva pendiente.
 
 La primera vez que se sirve algo la salida pasa a **Sirviendo** (desde *En cumplimentación* o desde *Solicitado*).
 
@@ -87,4 +93,23 @@ precio de salida y, si los hay, los sobrantes con su fecha de devolución. Se an
 - Si hay un cierre contable posterior a la fecha de un movimiento o su preasiento está contabilizado, no se deja modificarlo: haga
   una nueva salida de obra o un documento de devolución de obra.
 - Una salida **cerrada** no se puede borrar ni modificar (ni sus líneas, salidas o sobrantes).
-- En el expediente, el apartado **Entregas de almacén** muestra lo servido a su obra, y suma en sus gastos.
+- En el expediente, el apartado **Entregas de almacén** muestra lo servido a su obra, con las columnas *Servido* (cantidad),
+  *Devuelto* (lo devuelto como sobrante), *En obra* (servido menos devuelto), *Precio* (el de salida) e **Importe en obra** (lo que
+  queda en obra por su precio), que es lo que suma en sus gastos.
+- La fecha *Servida el* de una línea no puede ser posterior a hoy: se valida al salir del campo y al grabar la línea.
+
+---
+
+#### Detalle técnico
+
+- Línea: `LineaDeUnaSalidaDeObraDto` (checks `DarPorSolicitado` / `DarPorServido`, sólo al crear) y
+  `GestorDeLineasDeUnaSalidaDeObra`: guarda los checks en los parámetros (`ltrDeUnaSalidaDeObra.SolicitarAlCrear` / `ServirAlCrear`),
+  valida en `AntesDePersistir` (fecha de servida, servir sin solicitar, ser almacenero) y en `DespuesDePersistir` transita con
+  `TransitarALaEtapa` a `DSO_Etapa_Solicitado` (transición del sistema *DSO: Solicitar (Auto)*) y a `DSO_Etapa_Sirviendo` (*DSO: Servir
+  (Auto)*), y sirve lo pendiente (`ExtensorDeSalidasDeObra.ServirTodo`).
+- Cabecera: `ExtensorDeSalidasDeObra.ValoresDeLaCabecera` (solicitado, servido, devuelto y pendiente en euros).
+- Entrega parcial: `ServicioParcialDto` y `SalidasDeObraController.epDatosServicioParcial`; stock y precio de la línea con
+  `epStockYPrecio`.
+- ts: `wwwroot/ts/Logistica/SalidasDeObra.ts` (`Dso_AlCambiarSolicitado`, `Dso_AlCambiarServido`, `Dso_TrasCrearLinea`,
+  `Dso_RecalcularStock`, entrega parcial).
+- Maestros (estados, transiciones y roles): opción *Maestros de salidas de obra* (`InzSalidasDeObra.ModeloDeSalidasDeObra`).

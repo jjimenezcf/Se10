@@ -26,7 +26,9 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.Importe, x => x.MapFrom(dtm => dtm.Importe))
                 .ForMember(dto => dto.PrecioAlmacen, x => x.Ignore())
                 .ForMember(dto => dto.Margen, x => x.Ignore())
-                .ForMember(dto => dto.CantidadDevuelta, x => x.Ignore());
+                .ForMember(dto => dto.CantidadDevuelta, x => x.Ignore())
+                .ForMember(dto => dto.DarPorServido, x => x.Ignore())
+                .ForMember(dto => dto.DarPorPrefacturado, x => x.Ignore());
                 CreateMap<LineaDeUnaVentaDto, LineaDeUnaVentaDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore());
             }
@@ -60,6 +62,45 @@ namespace GestoresDeNegocio.Logistica
             var venta = Contexto.SeleccionarPorId<VentaDtm>(linea.IdElemento, usarLaCache: false);
             if (!venta.EstaEnLaEtapa(enumEtapasDeVenta.DSA_Etapa_Solicitud))
                 GestorDeErrores.Emitir($"Las líneas del {enumNegocio.Venta.Singular(true)} '{venta.Referencia}' no se pueden {(parametros.Operacion == enumTipoOperacion.Eliminar ? "borrar" : parametros.Operacion == enumTipoOperacion.Insertar ? "añadir" : "modificar")} por no estar en la etapa de {enumEtapasDeVenta.DSA_Etapa_Solicitud.Nombre(true)}");
+
+            // con "Dar por prefacturado" marcado, antes de grabar nada: no se prefactura sin servir
+            if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaVenta.PrefacturarAlCrear, false)
+                && !parametros.Parametros.LeerValor(ltrDeUnaVenta.ServirAlCrear, false))
+                GestorDeErrores.Emitir($"No se puede dar por prefacturado el {enumNegocio.Venta.Singular(true)} '{venta.Referencia}' sin servirlo: marque también 'Dar por servido'");
+        }
+
+        // Checks "Dar por servido" y "Dar por prefacturado" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar
+        // la línea y aplicarlos después
+        protected override void DespuesDeMapearElRegistro(LineaDeUnaVentaDto elemento, LineaDeUnaVentaDtm registro, ParametrosDeNegocio opciones)
+        {
+            base.DespuesDeMapearElRegistro(elemento, registro, opciones);
+            if (opciones.Operacion != enumTipoOperacion.Insertar)
+                return;
+            opciones.Parametros[ltrDeUnaVenta.ServirAlCrear] = elemento.DarPorServido;
+            opciones.Parametros[ltrDeUnaVenta.PrefacturarAlCrear] = elemento.DarPorPrefacturado;
+        }
+
+        // Tras crear la línea con los checks marcados, en la misma transacción que la línea: con "Dar por servido", si el documento de venta
+        // está en la etapa de solicitud pasa a la de servicio (se crean las salidas del almacén de sus líneas, ver GestorDeVentas.DespuesDeTransitar)
+        // y, con "Dar por prefacturado", de ahí a la de facturación (se crea la prefactura). A servicio se pasa con la transición del sistema;
+        // a facturación no hay transición del sistema y se usa la del usuario (DSA: Facturar)
+        protected override void DespuesDePersistir(LineaDeUnaVentaDtm linea, ParametrosDeNegocio parametros)
+        {
+            base.DespuesDePersistir(linea, parametros);
+            if (!parametros.Insertando || parametros.EstaEjecutandoUnaAccion || parametros.EsUnaTransicion)
+                return;
+            if (!parametros.Parametros.LeerValor(ltrDeUnaVenta.ServirAlCrear, false))
+                return;
+
+            var venta = Contexto.SeleccionarPorId<VentaDtm>(linea.IdElemento, usarLaCache: false);
+            if (!venta.EstaEnLaEtapa(enumEtapasDeVenta.DSA_Etapa_Solicitud))
+                return;
+            venta.TransitarALaEtapa(Contexto, enumEtapasDeVenta.DSA_Etapa_Servicio.EstadosDeLaEtapa());
+
+            if (!parametros.Parametros.LeerValor(ltrDeUnaVenta.PrefacturarAlCrear, false))
+                return;
+            venta = Contexto.SeleccionarPorId<VentaDtm>(linea.IdElemento, usarLaCache: false);
+            venta.TransitarALaEtapa(Contexto, enumEtapasDeVenta.DSA_Etapa_Facturacion.EstadosDeLaEtapa(), delSistema: false);
         }
 
         protected override void DespuesDeMapearElElemento(LineaDeUnaVentaDtm linea, LineaDeUnaVentaDto elemento, ParametrosDeNegocio parametros)

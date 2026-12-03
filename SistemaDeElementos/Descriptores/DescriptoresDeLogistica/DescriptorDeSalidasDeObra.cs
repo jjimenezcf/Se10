@@ -102,7 +102,7 @@ namespace MVCSistemaDeElementos.Descriptores
 
             var columnas = new DescriptorDeColumnas("lineasDeUnaSalidaDeObra");
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Orden), alineacion: enumAliniacion.derecha, tamano: 80);
-            columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Unitario));
+            columnas.Add(titulo: "Material", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Unitario));
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Cantidad), tamano: 120, formato: enumFormato.Numero_6);
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Stock), formato: enumFormato.Numero_6, tamano: 110);
             columnas.Add(titulo: "Servida el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), formato: enumFormato.Fecha, tamano: 110);
@@ -111,6 +111,8 @@ namespace MVCSistemaDeElementos.Descriptores
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Devuelto), formato: enumFormato.Numero_6, tamano: 110);
             columnas.Add(titulo: "Devuelto el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.DevueltoEl), formato: enumFormato.Fecha, tamano: 110);
             columnas.Add(titulo: "Servida", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Servida), mostrar: false);
+            // el material de la línea para la modal de entrega parcial (ver Logistica.Dso_ServicioParcial)
+            columnas.Add(titulo: "IdUnitario", propiedad: nameof(LineaDeUnaSalidaDeObraDto.IdUnitario), mostrar: false);
             columnas.Add(titulo: "IdElemento", propiedad: nameof(LineaDeUnaSalidaDeObraDto.IdElemento), mostrar: false);
             columnas.Add(titulo: "Id", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Id), mostrar: false);
 
@@ -130,6 +132,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
             var modalDeCreacion = expansor.DescriptorDeCrearRelaciones(Editor.Crud.Contexto, typeof(LineaDeUnaSalidaDeObraDto), typeof(LineasDeUnaSalidaDeObraController), nameof(LineaDeUnaSalidaDeObraDto.IdElemento), "Añadir línea");
             modalDeCreacion.AccionTrasAbrirModal = $"javascript: {RutaBase}.{enumFunctionTs.Dso_InicializarModalParaCrearLineas}({ExtensorDeSalidasDeObra.IncrementarOrdenEn(Contexto)})";
+            // con "Dar por solicitado" o "Dar por servido" la salida cambia de estado al crear la línea: se recarga (ver Logistica.Dso_TrasCrearLinea)
+            modalDeCreacion.AccionTrasCrear = $"javascript: {RutaBase}.{enumFunctionTs.Dso_TrasCrearLinea}()";
 
             expansor.DescriptorDeEditarRelaciones(Editor.Crud.Contexto, typeof(LineaDeUnaSalidaDeObraDto), typeof(LineasDeUnaSalidaDeObraController), "Editar línea", soloConsulta: false);
         }

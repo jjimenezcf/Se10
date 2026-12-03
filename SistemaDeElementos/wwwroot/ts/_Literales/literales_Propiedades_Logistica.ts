@@ -166,7 +166,10 @@ namespace ltrPropiedades {
                 precio: 'precio',
                 descuento: 'descuento',
                 importe: 'importe',
-                cantidadDevuelta: 'cantidaddevuelta'
+                cantidadDevuelta: 'cantidaddevuelta',
+                // checks de la modal de crear (ver Logistica.Dsa_AlCambiarLineaServida)
+                darPorServido: 'darporservido',
+                darPorPrefacturado: 'darporprefacturado'
             },
             DevolverLinea: {
                 IdLineaDeVenta: 'IdLineaDeVenta',
@@ -231,13 +234,26 @@ namespace ltrPropiedades {
                 precio: 'precio',
                 servida: 'servida',
                 servidaEl: 'servidael',
-                entregarEl: 'entregarel',
+                idUnitario: 'idunitario',
+                // checks de la modal de crear (ver Logistica.Dso_AlCambiarSolicitado)
+                darPorSolicitado: 'darporsolicitado',
+                darPorServido: 'darporservido',
+                stock: 'stock',
+                importe: 'importe',
                 devuelto: 'devuelto'
+            },
+            // parámetros de epStockYPrecio (ver SalidasDeObraController)
+            StockYPrecio: {
+                IdElemento: 'IdElemento',
+                IdUnitario: 'IdUnitario',
+                ServidaEl: 'ServidaEl'
             },
             ServicioParcial: {
                 IdLinea: 'IdLinea',
-                Almacen: 'Almacen',
-                Expediente: 'Expediente',
+                // restrictores de la modal de entrega parcial (ver ServicioParcialDto)
+                IdAlmacen: 'IdAlmacen',
+                IdExpediente: 'IdExpediente',
+                IdUnitario: 'IdUnitario',
                 Fecha: 'Fecha',
                 Stock: 'Stock',
                 Cantidad: 'Cantidad'

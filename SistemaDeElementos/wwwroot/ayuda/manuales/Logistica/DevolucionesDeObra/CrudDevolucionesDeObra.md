@@ -41,9 +41,11 @@ qué.
   misma sociedad que el almacén.
 - **Devuelto el**: cuándo sale el material de la obra. Es la única fecha del documento: todas las líneas se reciben a esa fecha (si es
   posterior a hoy, hoy). Puede quedar en blanco mientras se cumplimenta: al pasar a *Enviado* (con *DDO: Enviar*, con el check
-  *Enviado* de una línea o al recibirla el almacenero) se le pone la fecha del día. No puede ser anterior o igual al último cierre
+  *Dar por enviado* de una línea o al recibirla el almacenero) se le pone la fecha del día. No puede ser anterior o igual al último cierre
   contable de la sociedad del almacén.
-- **A devolver**, **Recibido**, **Pendiente** y **Valor devuelto**: cifras calculadas de las líneas.
+- **A devolver**, **Recibido** y **Pendiente**, en una fila y en **euros**: lo recibido va a su precio de entrada
+  en el almacén, lo pendiente al precio medio del material en la obra hoy (al que entraría), y lo que se devuelve es la suma de ambos.
+  Lo recibido es lo que se descuenta de los gastos del expediente.
 
 ## El precio: precio medio del material en la obra
 
@@ -75,10 +77,11 @@ más.
      no se cambie el material, volver a entrar no pisa la cantidad escrita.
    - **Precio de entrada**: sólo se muestra; es el precio medio del material en la obra a esa fecha, al que entrará en el almacén (no el
      de salida, porque en la obra se mezclan compras directas, salidas de los almacenes y devoluciones).
-   - **Enviado** y **Recibido** (a la derecha, uno debajo del otro, sólo al crear la línea): con *Enviado*, si la devolución está en
-     cumplimentación pasa a *Enviado*; con *Recibido* (que marca también *Enviado*) pasa además a *Recibiendo* y la línea entra en el
-     almacén. *Recibido* sólo lo puede usar quien tiene la característica de almacenero y puede gestionar la devolución recibiéndose (si
-     no, el servidor lo dice y no se crea la línea).
+   - **Dar por enviado** y **Dar por devuelto** (a la derecha, uno debajo del otro, sólo al crear la línea): con *Dar por enviado*, si
+     la devolución está en cumplimentación pasa a *Enviado*; con *Dar por devuelto* pasa además a *Recibiendo* y la línea entra en el
+     almacén. Al marcar *Dar por devuelto* se marca *Dar por enviado*, y al desmarcar éste se desmarca aquél: en cumplimentación no se
+     puede dar por devuelta sin enviarla. *Dar por devuelto* sólo lo puede usar quien tiene la característica de almacenero y puede
+     gestionar la devolución recibiéndose (si no, el servidor lo dice y no se crea la línea).
    Al guardar se comprueba que haya esa cantidad en la obra.
 3. Cuando termine, transite con **DDO: Enviar**: la devolución pasa a *Enviado* y queda en manos del almacenero.
 
@@ -107,3 +110,14 @@ precio. Se anexa a los archivos de la devolución.
 - El precio no se indica: lo calcula el sistema al recibir.
 - Una devolución **cerrada** no se puede borrar ni modificar.
 - Lo recibido, a su precio, **se descuenta de los gastos del expediente**.
+
+---
+
+#### Detalle técnico
+
+- Cabecera: `DevolucionDeObraDto` (*A devolver*, *Recibido* y *Pendiente* en la misma fila, a la derecha manteniendo el hueco de la
+  izquierda) y `ExtensorDeDevolucionesDeObra.ValoresDeLaCabecera` (en euros; lo pendiente, al precio medio en la obra hoy).
+- Línea: `LineaDeUnaDevolucionDeObraDto` (checks *Dar por enviado* / *Dar por devuelto*, sólo al crear) y
+  `GestorDeLineasDeUnaDevolucionDeObra`: en `AntesDePersistir` rechaza dar por devuelta en cumplimentación sin enviarla y valida que
+  pueda recibirla; en `DespuesDePersistir` transita con `TransitarALaEtapa` y recibe la línea.
+- ts: `wwwroot/ts/Logistica/DevolucionesDeObra.ts` (enlace de los dos checks y recarga tras crear la línea).

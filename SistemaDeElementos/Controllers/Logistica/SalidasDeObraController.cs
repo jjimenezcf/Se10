@@ -174,13 +174,33 @@ namespace MVCSistemaDeElementos.Controllers
             var datos = new ServicioParcialDto
             {
                 IdLinea = linea.Id,
+                IdAlmacen = salida.IdAlmacen,
                 Almacen = salida.Almacen(Contexto).Expresion,
+                IdExpediente = salida.IdExpediente,
                 Expediente = salida.Expediente(Contexto).Expresion,
+                IdUnitario = linea.IdUnitario,
+                Unitario = linea.Unitario(Contexto).Expresion,
                 Fecha = fecha,
                 Stock = stock,
                 Cantidad = Math.Max(0, Math.Min(stock, linea.Cantidad))
             };
             return (datos, null);
+        });
+
+        // Stock y precio de salida de un material en el almacén de la salida a la fecha en que sale la línea (la de servida indicada o, si no
+        // la hay, hoy): lo pide la modal de la línea al salir de la cantidad (ver ExtensorDeSalidasDeObra.StockYPrecioDeSalida y
+        // Logistica.Dso_LeerStockYPrecio)
+        public JsonResult epStockYPrecio(string parametrosJson) => EjecutarAccion(parametrosJson, nameof(epStockYPrecio), "Error al leer el stock y el precio del almacén.", parametros =>
+        {
+            var idSalida = (int)parametros.LeerValor<long>(nameof(LineaDeUnaSalidaDeObraDto.IdElemento), 0);
+            var idUnitario = (int)parametros.LeerValor<long>(nameof(LineaDeUnaSalidaDeObraDto.IdUnitario), 0);
+            var servidaEl = parametros.LeerValor<DateTime?>(nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), null);
+            var salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(idSalida);
+            if (ApiDePermisos.LeerModoDeAcceso(Contexto, enumNegocio.SalidaObra, salida.Id) == enumModoDeAccesoDeDatos.SinPermiso)
+                GestorDeErrores.Emitir($"El usuario {Contexto.DatosDeConexion.Login} no tiene acceso a la {enumNegocio.SalidaObra.Singular(true)}");
+            var fecha = (servidaEl ?? DateTime.Today).Date;
+            var (stock, precio) = salida.StockYPrecioDeSalida(Contexto, idUnitario, fecha);
+            return (new { Stock = stock, Precio = precio, Fecha = fecha }, null);
         });
 
         // Entrega parcial de una línea (modal ServicioParcialDto, ver ExtensorDeSalidasDeObra.ServirLinea)

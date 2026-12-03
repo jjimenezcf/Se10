@@ -4,9 +4,9 @@ using Utilidades;
 namespace ModeloDeDto.Logistica
 {
     // Entrega parcial de una línea de una salida de obra (acción "Parcial" de sus líneas, ver Logistica.Dso_ServicioParcial y
-    // SalidasDeObraController.epServicioParcial). Muestra el almacén y el expediente, se propone la fecha (la de "Servir el" si no es
-    // posterior a hoy) y el stock disponible a esa fecha, y como cantidad lo que se puede servir: lo pedido o, si no hay bastante, el stock.
-    // Lo que no se sirve queda en una línea nueva pendiente de servir
+    // SalidasDeObraController.epServicioParcial). Muestra en una fila el almacén y el expediente, en otra el material de la línea (se toma
+    // del grid) y en la tercera "Servida el" (la de la línea o, si no tiene, hoy; nunca posterior a hoy), el stock disponible a esa fecha y
+    // como cantidad lo que se puede servir: lo pedido o, si no hay bastante, el stock. Lo que no se sirve queda en una línea nueva pendiente
     [IUDto(AnchoEtiqueta = 20, AnchoSeparador = 5, MostrarExpresion = "Entrega parcial")]
     public class ServicioParcialDto
     {
@@ -14,30 +14,62 @@ namespace ModeloDeDto.Logistica
         public int IdLinea { get; set; }
 
         [IUPropiedad(
-           Etiqueta = "Almacén",
-           TipoDeControl = enumTipoControl.Editor,
-           EditableAlCrear = false,
-           EditableAlEditar = false,
-           Obligatorio = false,
-           Fila = 0,
-           Columna = 0)
+            Etiqueta = "Almacén",
+            Ayuda = "almacén de donde sale el material",
+            TipoDeControl = enumTipoControl.RestrictorDeEdicion,
+            MostrarExpresion = nameof(Almacen),
+            Fila = 0,
+            Columna = 0,
+            VisibleEnGrid = false,
+            Obligatorio = false,
+            Controlador = nameof(enumControladoresLogistica.Almacenes),
+            VistaDondeNavegar = enumVistasLogisticas.CrudAlmacenes
+            )
         ]
+        public int? IdAlmacen { get; set; }
+
+        [IUPropiedad(Etiqueta = "Almacén", Visible = false)]
         public string Almacen { get; set; }
 
         [IUPropiedad(
-           Etiqueta = "Expediente",
-           TipoDeControl = enumTipoControl.Editor,
-           EditableAlCrear = false,
-           EditableAlEditar = false,
-           Obligatorio = false,
-           Fila = 1,
-           Columna = 0)
+            Etiqueta = "Expediente",
+            Ayuda = "expediente a cuya obra va el material",
+            TipoDeControl = enumTipoControl.RestrictorDeEdicion,
+            MostrarExpresion = nameof(Expediente),
+            Fila = 0,
+            Columna = 1,
+            VisibleEnGrid = false,
+            Obligatorio = false,
+            Controlador = nameof(enumControladoresAdministrativos.Expedientes),
+            VistaDondeNavegar = enumVistasAdministrativo.CrudExpedientes
+            )
         ]
+        public int? IdExpediente { get; set; }
+
+        [IUPropiedad(Etiqueta = "Expediente", Visible = false)]
         public string Expediente { get; set; }
 
         [IUPropiedad(
-           Etiqueta = "Fecha",
-           Ayuda = "fecha de salida del almacén; al cambiarla se recalcula el stock disponible",
+            Etiqueta = "Material",
+            Ayuda = "material de la línea que se sirve",
+            TipoDeControl = enumTipoControl.RestrictorDeEdicion,
+            MostrarExpresion = nameof(Unitario),
+            Fila = 1,
+            Columna = 0,
+            VisibleEnGrid = false,
+            Obligatorio = false,
+            Controlador = nameof(enumControladoresMt.Unitarios),
+            VistaDondeNavegar = enumVistasMts.CrudUnitarios
+            )
+        ]
+        public int? IdUnitario { get; set; }
+
+        [IUPropiedad(Etiqueta = "Material", Visible = false)]
+        public string Unitario { get; set; }
+
+        [IUPropiedad(
+           Etiqueta = "Servida el",
+           Ayuda = "fecha en la que sale del almacén (la de \"Servida el\" de la línea o, si no tiene, hoy); no puede ser posterior a hoy y, al cambiarla, se recalcula el stock disponible",
            TipoDeControl = enumTipoControl.SelectorDeFecha,
            OnBlur = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dso_RecalcularStock) + "()",
            Obligatorio = true,
@@ -70,8 +102,8 @@ namespace ModeloDeDto.Logistica
            Alineada = enumAliniacion.derecha,
            Obligatorio = true,
            Formato = enumFormato.Numero_4,
-           Fila = 3,
-           Columna = 0)
+           Fila = 2,
+           Columna = 2)
         ]
         public decimal? Cantidad { get; set; }
     }

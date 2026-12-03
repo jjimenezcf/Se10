@@ -242,6 +242,7 @@ const Ajax = {
                 Servir: 'epServir',
                 ServirLinea: 'epServirLinea',
                 DatosServicioParcial: 'epDatosServicioParcial',
+                StockYPrecio: 'epStockYPrecio',
                 ServicioParcial: 'epServicioParcial',
                 AnularSalida: 'epAnularSalida',
                 DevolverSobrante: 'epDevolverSobrante',

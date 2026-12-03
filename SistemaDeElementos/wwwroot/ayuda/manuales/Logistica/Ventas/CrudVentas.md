@@ -36,9 +36,16 @@ stateDiagram-v2
 ### ...para vender material?
 
 1. **Crear**: cliente, almacén (ha de estar activo) y nombre.
-2. En el apartado de **líneas** añada el material, la cantidad, el precio y el descuento. Se muestran el *Precio almacén* (valor
-   medio del stock) y el margen.
+2. En el apartado de **líneas** añada el **material**, la cantidad, el precio y el descuento. Al editarla se muestran, a la derecha bajo
+   el descuento y el importe, el *Precio almacén* (valor medio del stock a la fecha de solicitud) y el *Margen*. En el apartado de
+   líneas la columna del material se titula *Material*.
 3. Aplique **Servir** y, cuando toque, **Facturar**.
+
+Atajo: al crear una línea, a la derecha están los checks **Dar por servido** y **Dar por prefacturado**. Con el documento solicitado,
+tras grabar la línea *Dar por servido* lo pasa a **Sirviendo** (salen del almacén todas sus líneas) y *Dar por prefacturado* lo pasa
+además a **Facturado** (se crea la prefactura); después se recargan los datos generales del documento. Prefacturar exige servir: al
+marcar *Dar por prefacturado* se marca *Dar por servido*, al desmarcar éste se desmarca aquél, y si se envía prefacturado sin servido
+se rechaza la línea.
 
 Reglas de cada línea: cantidad mayor que cero, precio no negativo, fecha no posterior a hoy ni anterior al último cierre contable, y
 que haya existencias suficientes en el almacén a esa fecha.
@@ -88,4 +95,7 @@ Bloque **Datos de ventas**: *Almacén*, *Unitario* (documentos con alguna línea
   transiciones en `Inicializador/Procesos/Logistica/InzVentas.cs`.
 - ts: `wwwroot/ts/Logistica/Ventas.ts`: modales de devolver y modificar lo servido (proponen lo pendiente y validan que no se devuelva
   de más), check de aceptar y cancelar del grid de devoluciones, *Cambiar datos* sólo en las etapas permitidas, líneas editables sólo en
-  solicitud.
+  solicitud. Checks de la modal de crear línea: `Logistica.Dsa_AlCambiarLineaServida` / `Dsa_AlCambiarLineaPrefacturada` (en
+  `ApiDeLogistica.ts`); `CrudEdicionVenta.CrearRelacion` anota antes de la petición si se sirve o prefactura y `Dsa_TrasCrearLinea`
+  recarga entonces la cabecera, las líneas y los archivos. En el servidor, `GestorDeLineasDeUnaVenta` (parámetros
+  `ltrDeUnaVenta.ServirAlCrear` / `PrefacturarAlCrear`): valida en `AntesDePersistir` y transita en `DespuesDePersistir`.

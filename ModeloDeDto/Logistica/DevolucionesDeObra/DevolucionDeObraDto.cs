@@ -109,20 +109,21 @@ namespace ModeloDeDto.Logistica
         public DateTime? DevueltoEl { get; set; }
 
         //--------------------------------------------
-        // cifras de la cabecera (ver GestorDeDevolucionesDeObra.DespuesDeMapearElElemento): lo que se devuelve, lo recibido en el almacén, lo
-        // pendiente de recibir y el valor de lo recibido
+        // cifras de la cabecera, en una fila y en euros (ver GestorDeDevolucionesDeObra.DespuesDeMapearElElemento): el valor de lo que se
+        // devuelve, de lo recibido en el almacén y de lo pendiente de recibir; van a la derecha, manteniendo el hueco de la izquierda
         [IUPropiedad(
            Etiqueta = "A devolver",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad total de las líneas",
+           Ayuda = "valor de todo lo que se devuelve: lo recibido a su precio de entrada más lo pendiente al precio medio del material en la obra hoy",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
-           Formato = enumFormato.Numero_4,
+           Formato = enumFormato.Moneda,
            Fila = 12,
-           Columna = 0,
+           MantenerHuecoDeLaIzquierda = true,
+           Columna = 1,
            VisibleEnGrid = false
             )
         ]
@@ -131,15 +132,16 @@ namespace ModeloDeDto.Logistica
         [IUPropiedad(
            Etiqueta = "Recibido",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad que ha entrado en el almacén",
+           Ayuda = "valor de lo que ha entrado en el almacén, a su precio de entrada",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
-           Formato = enumFormato.Numero_4,
+           Formato = enumFormato.Moneda,
            Fila = 12,
-           Columna = 1,
+           MantenerHuecoDeLaIzquierda = true,
+           Columna = 2,
            VisibleEnGrid = false
             )
         ]
@@ -148,36 +150,20 @@ namespace ModeloDeDto.Logistica
         [IUPropiedad(
            Etiqueta = "Pendiente",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad que aún no se ha recibido en el almacén",
-           TipoDeControl = enumTipoControl.Editor,
-           Alineada = enumAliniacion.derecha,
-           VisibleAlCrear = false,
-           EditableAlEditar = false,
-           Obligatorio = false,
-           Formato = enumFormato.Numero_4,
-           Fila = 12,
-           Columna = 2,
-           VisibleEnGrid = false
-            )
-        ]
-        public decimal? Pendiente { get; set; }
-
-        [IUPropiedad(
-           Etiqueta = "Valor devuelto",
-           Tipo = typeof(decimal),
-           Ayuda = "valor de lo recibido en el almacén, al precio medio del material en la obra de cada línea; se descuenta de los gastos del expediente",
+           Ayuda = "valor de lo que aún no se ha recibido en el almacén, al precio medio del material en la obra hoy",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Moneda,
-           Fila = 13,
-           Columna = 0,
+           Fila = 12,
+           MantenerHuecoDeLaIzquierda = true,
+           Columna = 3,
            VisibleEnGrid = false
             )
         ]
-        public decimal? ValorDevuelto { get; set; }
+        public decimal? Pendiente { get; set; }
 
         // si el usuario conectado tiene la característica de almacenero (ver ExtensorDeCaracteristicas): sólo él recibe, añade líneas una vez
         // enviada y anula recepciones (ver Logistica.CrudEdicionDevolucionDeObra.AjustarLineasSegunEtapa)

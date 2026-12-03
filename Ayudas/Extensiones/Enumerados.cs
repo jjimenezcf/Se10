@@ -504,6 +504,9 @@ namespace Utilidades
         Dsa_Tras_Blanquear_Unitario,
         Dsa_CalcularImportesDeLinea,
         Dsa_InicializarModalParaCrearLineas,
+        Dsa_AlCambiarLineaServida,
+        Dsa_AlCambiarLineaPrefacturada,
+        Dsa_TrasCrearLinea,
         Dsa_DevolverLinea,
         Dsa_CalcularImporteADevolver,
         Dsa_CalcularImporteServido,
@@ -517,6 +520,10 @@ namespace Utilidades
         Dso_ServirLinea,
         Dso_ServicioParcial,
         Dso_RecalcularStock,
+        Dso_LeerStockYPrecio,
+        Dso_AlCambiarSolicitado,
+        Dso_AlCambiarServido,
+        Dso_TrasCrearLinea,
         Dso_AnularSalida,
         Dso_DevolverLinea,
         Dso_AnularSobrante,
@@ -1358,7 +1365,8 @@ namespace Utilidades
         fila_2fr_0px_1fr_1fr,
         fila_2fr_0px_1fr_1fr_0px_0px,
         fila_100px_1fr_2fr_0px_0px,
-        fila_2fr_0px_2fr_0px
+        fila_2fr_0px_2fr_0px,
+        fila_1fr_2fr_1fr
     }
 
     public enum enumCssHistorial
