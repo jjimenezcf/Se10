@@ -139,19 +139,32 @@ namespace Logistica {
     }
 
     // "Dar por servido" exige "Dar por solicitado": al marcarlo se marca solicitado
+    // (al desmarcarlo no se puede cerrar: se desmarca "Cerrar documento")
     export function Dso_AlCambiarServido(check: HTMLInputElement) {
-        if (!check.checked) return;
-        const modal = dso_ModalDeLaLinea_interno(check);
-        const solicitado = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorSolicitado) : null;
-        if (Definido(solicitado)) solicitado.checked = true;
+        if (check.checked)
+            dso_MarcarCheck_interno(check, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorSolicitado, true);
+        else
+            dso_MarcarCheck_interno(check, ltrPropiedades.Logistica.SalidaDeObra.linea.cerrarDocumento, false);
     }
 
-    // al desmarcar "Dar por solicitado" no se puede servir: se desmarca "Dar por servido"
+    // al desmarcar "Dar por solicitado" no se puede servir ni cerrar: se desmarcan "Dar por servido" y "Cerrar documento"
     export function Dso_AlCambiarSolicitado(check: HTMLInputElement) {
         if (check.checked) return;
-        const modal = dso_ModalDeLaLinea_interno(check);
-        const servido = Definido(modal) ? ApiControl.BuscarCheck(modal as HTMLDivElement, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorServido) : null;
-        if (Definido(servido)) servido.checked = false;
+        dso_MarcarCheck_interno(check, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorServido, false);
+        dso_MarcarCheck_interno(check, ltrPropiedades.Logistica.SalidaDeObra.linea.cerrarDocumento, false);
+    }
+
+    // "Cerrar documento" exige solicitarla y servirla: al marcarlo se marcan "Dar por solicitado" y "Dar por servido"
+    export function Dso_AlCambiarCerrado(check: HTMLInputElement) {
+        if (!check.checked) return;
+        dso_MarcarCheck_interno(check, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorSolicitado, true);
+        dso_MarcarCheck_interno(check, ltrPropiedades.Logistica.SalidaDeObra.linea.darPorServido, true);
+    }
+
+    function dso_MarcarCheck_interno(control: HTMLInputElement, propiedad: string, marcado: boolean) {
+        const modal = dso_ModalDeLaLinea_interno(control);
+        const check = Definido(modal) ? ApiControl.BuscarCheck(modal, propiedad) : null;
+        if (Definido(check)) check.checked = marcado;
     }
 
     // Tras crear una línea con "Dar por solicitado" o "Dar por servido" la salida puede haber cambiado de estado y tener líneas servidas: se
@@ -207,6 +220,19 @@ namespace Logistica {
                 if (Definido(importe)) AsignarValor(importe, Math.round(pedido * precio * 100) / 100);
             })
             .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
+    }
+
+    // Al salir de "Servida el" en la modal de la línea: no puede ser posterior a hoy; si es válida y ya hay cantidad, se vuelven a leer el stock
+    // y el precio de salida a esa fecha (ver Dso_LeerStockYPrecio)
+    export function Dso_AlSalirDeServidaEl(fecha: HTMLInputElement): void {
+        if (dso_EsPosteriorAHoy_interno(fecha)) {
+            MensajesSe.Error('Servida el', 'La fecha de servida no puede ser posterior a hoy');
+            return;
+        }
+        const modal = dso_ModalDeLaLinea_interno(fecha);
+        const cantidad = Definido(modal) ? ApiControl.BuscarEditor(modal, ltrPropiedades.Logistica.SalidaDeObra.linea.cantidad) as HTMLInputElement : null;
+        if (Definido(cantidad) && !IsNullOrEmpty(cantidad.value))
+            Dso_LeerStockYPrecio(cantidad);
     }
 
     // "Anular" de una línea servida: borra su salida del almacén y la línea vuelve a estar pendiente
@@ -513,8 +539,11 @@ namespace Logistica {
 
         // ver CrudEdicionVenta.UltimoOrdenPropuesto
         private _ultimoOrdenPropuesto: number = 0;
-        public get UltimoOrdenPropuesto(): number { return this._ultimoOrdenPropuesto; }
-        public set UltimoOrdenPropuesto(valor: number) { this._ultimoOrdenPropuesto = valor; }
+        // documento al que corresponde: el editor se reutiliza al editar otro, que empieza sin orden propuesto (su primera línea, el incremento)
+        private _idDelUltimoOrdenPropuesto: number = 0;
+        private get IdDelEditado(): number { return Definido(this.ElementoEditado) ? Numero(this.ElementoEditado.Id) : 0; }
+        public get UltimoOrdenPropuesto(): number { return this._idDelUltimoOrdenPropuesto === this.IdDelEditado ? this._ultimoOrdenPropuesto : 0; }
+        public set UltimoOrdenPropuesto(valor: number) { this._ultimoOrdenPropuesto = valor; this._idDelUltimoOrdenPropuesto = this.IdDelEditado; }
 
         public get EstaEnCumplimentacion(): boolean {
             return EstaElEnumerado(this.Etapas, enumEtapasDeSalidaDeObra, enumEtapasDeSalidaDeObra.DSO_Etapa_Cumplimentacion);
@@ -526,6 +555,10 @@ namespace Logistica {
 
         public get EstaSirviendo(): boolean {
             return EstaElEnumerado(this.Etapas, enumEtapasDeSalidaDeObra, enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo);
+        }
+
+        public get EstaCerrada(): boolean {
+            return EstaElEnumerado(this.Etapas, enumEtapasDeSalidaDeObra, enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado);
         }
 
         // si el usuario conectado tiene la característica de almacenero (lo calcula el servidor al leer la salida)
@@ -632,7 +665,15 @@ namespace Logistica {
             if (this.IdGridDelExpansor(ltrEspanes.Logistica.SalidasDeObra.Lineas) === idGrid)
                 this.AjustarLineasSegunEtapa();
             if (this.IdGridDelExpansor(ltrEspanes.Logistica.SalidasDeObra.Sobrantes) === idGrid)
-                this.AjustarAcciones(idGrid, () => (accion) => accion !== 'Anular' ? null
+                this.AjustarSobrantesSegunEtapa();
+        }
+
+        // "Anular" de un sobrante sólo con la salida sirviéndose (cerrada o cancelada queda deshabilitado) y por el almacenero. Se ajusta al
+        // cargar el grid y también al cargar la cabecera: el grid puede llegar antes que la salida o la etapa cambiar (p.e. al cerrarla)
+        // sin recargarlo, y entonces se habría ajustado con la etapa anterior
+        private AjustarSobrantesSegunEtapa() {
+            this.AjustarAcciones(this.IdGridDelExpansor(ltrEspanes.Logistica.SalidasDeObra.Sobrantes), () => (accion) => accion !== 'Anular' ? null
+                : this.EstaCerrada ? 'La salida de obra está cerrada: el sobrante ya no se puede anular'
                     : !this.EstaSirviendo ? 'Sólo se anulan sobrantes con la salida de obra sirviéndose'
                         : this.MotivoSiNoEsAlmacenero);
         }
@@ -665,6 +706,8 @@ namespace Logistica {
                     return this.MotivoSiNoEsAlmacenero;
                 };
             });
+
+            this.AjustarSobrantesSegunEtapa();
         }
 
         private get MotivoSiNoEsAlmacenero(): string {

@@ -315,9 +315,10 @@ namespace GestorDeElementos.Extensores
         /// Opción "Servir" del menú de edición (sólo el almacenero): sirve todas las líneas pendientes, cada una a su fecha de servicio (ver
         /// FechaDeServicio), y cierra el documento: pasa a sirviendo (ver PasarASirviendo) y, servido todo, de sirviendo a cerrado, siempre con
         /// las transiciones del sistema que cambian de etapa. Si ya se está sirviendo sólo sirve lo pendiente y lo cierra. Si no hay stock para
-        /// alguna línea no se sirve nada. Devuelve la salida releída
+        /// alguna línea no se sirve nada. Con cerrar a false (al crear una línea con "Dar por servido" sin "Cerrar documento") se queda
+        /// sirviéndose. Devuelve la salida releída
         /// </summary>
-        public static SalidaDeObraDtm ServirTodo(ContextoSe contexto, SalidaDeObraDtm salida)
+        public static SalidaDeObraDtm ServirTodo(ContextoSe contexto, SalidaDeObraDtm salida, bool cerrar = true)
         {
             ValidarQueSePuedeServir(salida, contexto, "servir");
             var pendientes = salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto, usarLaCache: false).Where(l => !l.Servida(contexto)).OrderBy(l => l.Orden).ToList();
@@ -362,7 +363,8 @@ namespace GestorDeElementos.Extensores
                 salida.CrearTraza(contexto, "Salida servida", $"{contexto.Usuario.Expresion} ha servido desde el almacén '{salida.Almacen(contexto).Expresion}' a la obra del expediente '{salida.Expediente(contexto).Referencia}':{Environment.NewLine}{string.Join(Environment.NewLine, salidas)}");
 
             salida = contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
-            salida = salida.Cerrar(contexto);
+            if (cerrar)
+                salida = salida.Cerrar(contexto);
             salida.OlvidarGastosDelExpediente();
             return contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
         }

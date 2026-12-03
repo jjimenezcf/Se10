@@ -23,6 +23,7 @@ namespace ServicioDeDatos.Logistica
         // checks "Dar por solicitado" y "Dar por servido" de la modal de crear una línea (ver GestorDeLineasDeUnaSalidaDeObra)
         public const string SolicitarAlCrear = nameof(SolicitarAlCrear);
         public const string ServirAlCrear = nameof(ServirAlCrear);
+        public const string CerrarAlCrear = nameof(CerrarAlCrear);
     }
 
     // Documento de salida de material de un almacén a la obra de un expediente: el usuario o el almacenero lo redacta (a partir de una

@@ -105,13 +105,24 @@ namespace TestLogistica
                     ComprobarElServicio(stockAntes);
                 });
 
-                _informe.Paso("El almacenero crea otra salida y su línea con los checks 'Dar por solicitado' y 'Dar por servido'");
+                _informe.Paso("El almacenero crea otra salida y su línea con los checks 'Dar por solicitado' y 'Dar por servido': se sirve sin cerrarla");
                 ComoUsuario(() =>
                 {
                     _salida = CrearLaSalida();
                     EsperarError("dar por servido sin solicitar", () => AnadirLaLinea(solicitar: false, servir: true), "sin solicitarla");
+                    EsperarError("cerrar sin servir", () => AnadirLaLinea(solicitar: true, servir: false, cerrar: true), "sin servirla");
                     var stockAntes = Stock();
                     AnadirLaLinea(solicitar: true, servir: true);
+                    _salida = Releer();
+                    ComprobarElServicio(stockAntes, cerrada: false);
+                });
+
+                _informe.Paso("El almacenero crea otra salida y su línea con los checks 'Dar por solicitado', 'Dar por servido' y 'Cerrar documento'");
+                ComoUsuario(() =>
+                {
+                    _salida = CrearLaSalida();
+                    var stockAntes = Stock();
+                    AnadirLaLinea(solicitar: true, servir: true, cerrar: true);
                     _salida = Releer();
                     ComprobarElServicio(stockAntes);
                 });
@@ -266,19 +277,20 @@ namespace TestLogistica
 
         // saca a la obra 2 del primer material de la compra (o lo que haya si es menos); solicitar y servir son los checks de la modal de crear
         // la línea "Dar por solicitado" y "Dar por servido" (ver GestorDeLineasDeUnaSalidaDeObra)
-        private void AnadirLaLinea(bool solicitar = false, bool servir = false)
+        private void AnadirLaLinea(bool solicitar = false, bool servir = false, bool cerrar = false)
         {
             var cantidad = Math.Min(2, Stock());
-            var checks = new Dictionary<string, object> { { ltrDeUnaSalidaDeObra.SolicitarAlCrear, solicitar }, { ltrDeUnaSalidaDeObra.ServirAlCrear, servir } };
+            var checks = new Dictionary<string, object> { { ltrDeUnaSalidaDeObra.SolicitarAlCrear, solicitar }, { ltrDeUnaSalidaDeObra.ServirAlCrear, servir }, { ltrDeUnaSalidaDeObra.CerrarAlCrear, cerrar } };
             new LineaDeUnaSalidaDeObraDtm { IdElemento = _salida.Id, Orden = 10, IdUnitario = _idUnitario, Cantidad = cantidad }.Insertar(_contexto, checks);
             _informe.Comprobar(_salida.Detalles<LineaDeUnaSalidaDeObraDtm>(_contexto, usarLaCache: false).Count == 1, $"tiene una línea de {cantidad:0.####} del material");
         }
 
-        // servida: cerrada, con la línea servida hoy al precio medio del almacén, su salida (consumo) a ese precio hecha por el usuario y el
-        // stock bajado
-        private void ComprobarElServicio(decimal stockAntes)
+        // servida: cerrada (o, sin cerrarla, sirviéndose), con la línea servida hoy al precio medio del almacén, su salida (consumo) a ese
+        // precio hecha por el usuario y el stock bajado
+        private void ComprobarElServicio(decimal stockAntes, bool cerrada = true)
         {
-            _informe.Comprobar(_salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado), "la salida está servida y cerrada",
+            var etapa = cerrada ? enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado : enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo;
+            _informe.Comprobar(_salida.EstaEnLaEtapa(etapa), cerrada ? "la salida está servida y cerrada" : "la salida está servida y sigue sirviéndose",
                 $"está en '{_salida.Estado(_contexto).Nombre}'");
 
             var linea = _salida.Detalles<LineaDeUnaSalidaDeObraDtm>(_contexto, usarLaCache: false).Single();

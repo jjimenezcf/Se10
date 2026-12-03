@@ -16,6 +16,7 @@ stateDiagram-v2
     EnCumplimentacion --> Sirviendo: el almacenero sirve
     Solicitado --> Sirviendo: el almacenero sirve
     Sirviendo --> Cerrado: Cerrar / Servir (todo)
+    Cerrado --> Sirviendo: Reabrir
 ```
 
 | Estado | Qué significa | Qué se puede hacer |
@@ -23,7 +24,7 @@ stateDiagram-v2
 | **DSO: En cumplimentación** | Preparándose; no ha salido nada del almacén. | Cambiar la cabecera y las líneas, *Solicitar*, *Cancelar*. El almacenero, además, servir. |
 | **DSO: Solicitado** | Enviada al almacén. | El almacenero: cambiar líneas pendientes, servir (todo, una línea o parte), *Rechazar*. |
 | **DSO: Sirviendo** | Ya ha salido algo. | El almacenero: añadir y servir líneas pendientes, *Servir* lo pendiente, anular salidas, devolver y anular sobrantes, *Cerrar*. |
-| **DSO: Cerrado** | Terminada. | Sólo consulta e impresión. |
+| **DSO: Cerrado** | Terminada. | Consulta e impresión; el gestor puede *Reabrir*la (vuelve a *Sirviendo*). Los sobrantes ya no se anulan (icono desactivado). |
 | **DSO: Cancelado** | No se sirvió. | Sólo consulta. |
 
 **El almacenero** es quien tiene el permiso `CARACTERISTICA: Almacenero` (se lo da un rol de su puesto o un permiso directo del
@@ -46,13 +47,15 @@ puesto). Sin él, los iconos de servir, parcial, anular y devolver se ven desact
 1. **Crear**: almacén, expediente y nombre. *Solicitado el* y *Entregarla el* pueden quedar vacías.
 2. En el **Detalle** añada una línea por material: unitario (sólo **materiales**, es decir, unitarios cuya naturaleza es de la clase *Material*; los servicios no se pueden pedir), cantidad y, si ya se sabe, **Servida el**: el día en que se sirve, que será el
    de su salida del almacén (posterior al último cierre contable y no posterior a hoy; si la deja en blanco, al servirla se pone la del día).
-   Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al salir de la cantidad se muestran el
+   Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al salir de la cantidad (o de *Servida el*, si ya hay cantidad) se muestran el
    **Stock a fecha** y el **Precio de salida** del material en el almacén (con el importe) a la fecha en que saldrá: su *Servida el* o, si no la tiene, hoy (no se sabe lo que habrá en el futuro): si es menor que lo pedido, el almacén no
    podrá servirlo sin una compra previa. En una línea servida, el stock es el que quedó a su fecha de servida y el precio, el de su salida.
-   A la derecha, sólo al crear la línea, **Dar por solicitado** y **Dar por servido**: con *Dar por solicitado*, si la salida está en
-   cumplimentación pasa a *Solicitado*; con *Dar por servido* (sólo el almacenero) pasa además a *Sirviendo* y se sirve todo lo
-   pendiente, con lo que queda *Cerrada*. Al marcar *Dar por servido* se marca *Dar por solicitado*, y al desmarcar éste se desmarca
-   aquél: en cumplimentación no se puede servir sin solicitarla. Si falta stock no se crea la línea.
+   A la derecha, sólo al crear la línea, **Dar por solicitado**, **Dar por servido** y **Cerrar documento**: con *Dar por solicitado*,
+   si la salida está en cumplimentación pasa a *Solicitado*; con *Dar por servido* (sólo el almacenero) pasa además a *Sirviendo* y se
+   sirve todo lo pendiente, y sigue *Sirviendo*; con *Cerrar documento*, además, queda *Cerrada*. Cada check exige los anteriores: al
+   marcar uno se marcan los de arriba y al desmarcar uno se desmarcan los de abajo (en cumplimentación no se puede servir sin
+   solicitarla, ni cerrar sin servirla). Si falta stock no se crea la línea.
+   El orden de la línea se propone a partir de la última del documento; en un documento sin líneas, el primero.
 3. Cuando termine, transite con **DSO: Solicitar**: la salida pasa a *Solicitado* y queda en manos del almacenero.
 
 ### ...para servirla entera? (almacenero)

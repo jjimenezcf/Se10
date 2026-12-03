@@ -38,6 +38,7 @@ namespace Inicializador.Logistica
                 DefinirEtapas(contexto);
                 // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
                 InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.SalidaObra);
+                InzRolesDelTipo.AnadirTransicionesAlGestor(contexto, enumNegocio.SalidaObra, n_tran_dso_reabrir);
                 contexto.Commit(tran);
             }
             catch (Exception ex)
@@ -92,6 +93,7 @@ namespace Inicializador.Logistica
         public static readonly string n_tran_dso_cerrar = $"{n_dso}: Cerrar";
         public static readonly string n_tran_dso_solicitar = $"{n_dso}: Solicitar";
         public static readonly string n_tran_dso_rechazar = $"{n_dso}: Rechazar";
+        public static readonly string n_tran_dso_reabrir = $"{n_dso}: Reabrir";
 
         // del sistema: una por cada cambio de etapa (el código transita con TransitarALaEtapa, ver ExtensorDeSalidasDeObra.PasarASirviendo)
         public static readonly string n_tran_dso_solicitar_auto = $"{n_dso}: Solicitar (Auto)";
@@ -124,6 +126,10 @@ namespace Inicializador.Logistica
                 // sirviendo --> cerrado (del sistema al servirlo todo, o del usuario)
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_cerrar_auto, n_estado_dso_sirviendo, n_estado_dso_cerrado, delSistema: true);
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_cerrar, n_estado_dso_sirviendo, n_estado_dso_cerrado, delSistema: false);
+
+                // cerrado --> sirviendo (del usuario: reabrirla para servir, anular o devolver algo más); sale de un estado terminado, así que
+                // no se deduce del flujo y se da expresamente al rol de gestor (ver ModeloDeSalidasDeObra)
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.SalidaObra, n_tran_dso_reabrir, n_estado_dso_cerrado, n_estado_dso_sirviendo, delSistema: false);
 
                 foreach (var obsoleta in n_tran_dso_obsoletas)
                     GestorDeTransiciones.DesactivarTransicionSiExiste(contexto, enumNegocio.SalidaObra, obsoleta);

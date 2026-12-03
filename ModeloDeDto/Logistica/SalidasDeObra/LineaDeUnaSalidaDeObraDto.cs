@@ -65,6 +65,8 @@ namespace ModeloDeDto.Logistica
            TipoDeControl = enumTipoControl.SelectorDeFecha,
            Obligatorio = false,
            Formato = enumFormato.Fecha,
+           // al salir, si ya hay cantidad, se vuelven a leer el stock y el precio a esa fecha (ver Logistica.Dso_AlSalirDeServidaEl)
+           OnBlur = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dso_AlSalirDeServidaEl) + "(this)",
            Fila = 1,
            Columna = 2)
         ]
@@ -155,7 +157,7 @@ namespace ModeloDeDto.Logistica
 
         [IUPropiedad(
             Etiqueta = "Dar por servido",
-            Ayuda = "Tras crear la línea, ya solicitada, la salida pasa a sirviendo y se sirve todo lo pendiente: sólo quien tiene la característica de almacenero",
+            Ayuda = "Tras crear la línea, ya solicitada, la salida pasa a sirviendo y se sirve todo lo pendiente (sin cerrarla): sólo quien tiene la característica de almacenero",
             TipoDeControl = enumTipoControl.Check,
             css = enumCssControles.CheckApilado,
             VisibleEnGrid = false,
@@ -168,6 +170,23 @@ namespace ModeloDeDto.Logistica
             )
         ]
         public bool DarPorServido { get; set; }
+
+        // exige solicitado y servido: al marcarlo se marcan los dos y al desmarcar cualquiera de ellos se desmarca (ver Logistica.Dso_AlCambiarCerrado)
+        [IUPropiedad(
+            Etiqueta = "Cerrar documento",
+            Ayuda = "Tras crear la línea y servir todo lo pendiente, la salida se cierra",
+            TipoDeControl = enumTipoControl.Check,
+            css = enumCssControles.CheckApilado,
+            VisibleEnGrid = false,
+            VisibleAlEditar = false,
+            Obligatorio = false,
+            OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dso_AlCambiarCerrado) + "(this)",
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 5,
+            Columna = 3
+            )
+        ]
+        public bool CerrarDocumento { get; set; }
 
         //--------------------------------------------
         // sólo en el grid (ver DescriptorDeSalidasDeObra)

@@ -238,6 +238,7 @@ namespace ltrPropiedades {
                 // checks de la modal de crear (ver Logistica.Dso_AlCambiarSolicitado)
                 darPorSolicitado: 'darporsolicitado',
                 darPorServido: 'darporservido',
+                cerrarDocumento: 'cerrardocumento',
                 stock: 'stock',
                 importe: 'importe',
                 devuelto: 'devuelto'

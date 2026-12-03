@@ -523,6 +523,8 @@ namespace Utilidades
         Dso_LeerStockYPrecio,
         Dso_AlCambiarSolicitado,
         Dso_AlCambiarServido,
+        Dso_AlCambiarCerrado,
+        Dso_AlSalirDeServidaEl,
         Dso_TrasCrearLinea,
         Dso_AnularSalida,
         Dso_DevolverLinea,

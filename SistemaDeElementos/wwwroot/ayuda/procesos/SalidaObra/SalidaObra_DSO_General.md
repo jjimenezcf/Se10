@@ -19,6 +19,7 @@ stateDiagram-v2
     EnCumplimentacion --> Solicitado: Solicitar (Auto)
     Solicitado --> Sirviendo: Servir (Auto)
     Sirviendo --> Cerrado: Cerrar / Cerrar (Auto)
+    Cerrado --> Sirviendo: Reabrir
 ```
 
 | Estado | Etapa | Observaciones |
@@ -26,7 +27,7 @@ stateDiagram-v2
 | DSO: En cumplimentación | `DSO_Etapa_Cumplimentacion` | Estado inicial. Quien la cumplimenta edita la cabecera y las líneas. Todavía no ha salido nada del almacén. |
 | DSO: Solicitado | `DSO_Etapa_Solicitado` | Enviada al almacén. La cabecera ya no se cambia; las líneas sólo las cambia el almacenero, que es quien la sirve o la rechaza. |
 | DSO: Sirviendo | `DSO_Etapa_Sirviendo` | Ha salido algo del almacén. El almacenero sigue sirviendo lo pendiente, anula salidas y devuelve o anula sobrantes. |
-| DSO: Cerrado | `DSO_Etapa_Cerrado` | Estado terminado. No se pueden borrar ni modificar sus líneas, salidas ni sobrantes: lo que sobre se devolverá con un documento de devolución de obra. |
+| DSO: Cerrado | `DSO_Etapa_Cerrado` | Estado terminado. No se pueden borrar ni modificar sus líneas, salidas ni sobrantes (el icono de anular sobrante se ve desactivado): lo que sobre se devolverá con un documento de devolución de obra, o se reabre con *DSO: Reabrir*. |
 | DSO: Cancelado | `DSO_Etapa_Cancelacion` | Estado final: se cancela o se rechaza antes de servir nada. |
 
 ## Qué se puede pedir
@@ -37,7 +38,7 @@ Sólo **materiales**: unitarios cuya naturaleza es de la clase *Material*. Los s
 
 - **Solicitado el**: cuándo se pide; si no se indica al crearla, hoy.
 - **Entregarla el**: para cuándo se necesita; si no se indica al crearla, hoy. No puede ser anterior a hoy.
-- **Stock** de cada línea: el del material en el almacén a la fecha en que sale: su *Servida el* (la del movimiento si se ha servido, la indicada si no) o, si no la tiene, hoy, ya que no se sabe lo que habrá en el futuro. Es la fecha a la que se valida el stock al servir. En una pendiente, si es menor que lo pedido no se podrá servir sin una compra previa.
+- **Stock** de cada línea: el del material en el almacén a la fecha en que sale: su *Servida el* (la del movimiento si se ha servido, la indicada si no) o, si no la tiene, hoy, ya que no se sabe lo que habrá en el futuro. Se recalcula al salir de la cantidad y al cambiar *Servida el* si ya hay cantidad. Es la fecha a la que se valida el stock al servir. En una pendiente, si es menor que lo pedido no se podrá servir sin una compra previa.
 - **Servida el** de cada línea: el día en que se sirve, que es el del movimiento de salida del almacén (la *Entregarla el* de la cabecera es cuándo se necesita en la obra). Se puede indicar al crear o modificar la línea mientras no se sirve: ha de ser posterior al último cierre contable y no posterior a hoy. Al servir (todo, la línea o una entrega parcial) se usa ésta y, si está en blanco, la del día. Una línea está servida si tiene su movimiento de salida; servida ya no se cambia: si hay un error, anule la salida (si su preasiento está pendiente de contabilizar), devuelva el sobrante, haga una devolución de obra o cancele la salida. Al anular la salida se queda como la indicada.
 - **Devuelto el** de cada línea: la fecha de su último sobrante.
 
@@ -74,13 +75,17 @@ Al servir una línea (icono **Servir**, toda la cantidad pedida) o parte de ella
 - La entrega parcial muestra el almacén y el expediente, el material, la fecha de servida (no posterior a hoy; al cambiarla se recalcula el stock), el stock disponible a esa fecha y propone como cantidad lo que se puede servir: lo pedido o, si no hay bastante, el stock.
 - Si se sirve menos de lo pedido, la línea se queda con lo servido y **lo que falta pasa a una línea nueva** pendiente de servir, con la misma fecha de entrega: así cada entrega tiene su fecha de salida.
 
-### Al crear una línea: checks Dar por solicitado y Dar por servido  (sistema)
+### Al crear una línea: checks Dar por solicitado, Dar por servido y Cerrar documento  (sistema)
 En la modal de crear una línea, tras grabarla y en la misma operación:
 - **Dar por solicitado**: si la salida está en cumplimentación pasa a *DSO: Solicitado* (`DSO_Etapa_Cumplimentacion` → `DSO_Etapa_Solicitado`, con *DSO: Solicitar (Auto)*).
-- **Dar por servido** (marca también *Dar por solicitado*; en cumplimentación no se admite sin él): si está solicitada pasa a *DSO: Sirviendo* (`DSO_Etapa_Solicitado` → `DSO_Etapa_Sirviendo`, con *DSO: Servir (Auto)*) y se sirve todo lo pendiente como en *Servir todo*, con lo que queda cerrada. Antes de grabar nada el servidor exige que el usuario sea almacenero; si no, o si falta stock, da el error y la línea no se crea.
+- **Dar por servido** (marca también *Dar por solicitado*; en cumplimentación no se admite sin él): si está solicitada pasa a *DSO: Sirviendo* (`DSO_Etapa_Solicitado` → `DSO_Etapa_Sirviendo`, con *DSO: Servir (Auto)*) y se sirve todo lo pendiente como en *Servir todo*, pero sin cerrarla: sigue sirviéndose. Antes de grabar nada el servidor exige que el usuario sea almacenero; si no, o si falta stock, da el error y la línea no se crea.
+- **Cerrar documento** (marca también los dos anteriores; al desmarcar cualquiera de ellos se desmarca; sin *Dar por servido* el servidor lo rechaza): tras servir todo lo pendiente, la salida se cierra (*DSO: Cerrar (Auto)*).
 
 ### DSO: Sirviendo ---> DSO: Cerrar --> DSO: Cerrado  (manual)
 Se da por terminada la salida. Ha de tener algo servido; las líneas pendientes se quedan sin servir.
+
+### DSO: Cerrado ---> DSO: Reabrir --> DSO: Sirviendo  (manual)
+El gestor reabre una salida cerrada para seguir sirviendo, anular salidas o devolver y anular sobrantes. Sale de un estado terminado, así que no se deduce del flujo: el inicializador (*Maestros de salidas de obra*) la da expresamente al rol de gestor de cada tipo (`InzRolesDelTipo.AnadirTransicionesAlGestor`).
 
 ## Mientras se sirve (sólo el almacenero)
 
@@ -93,7 +98,7 @@ Se da por terminada la salida. Ha de tener algo servido; las líneas pendientes 
 ## Seguridad
 
 Además de la característica de almacenero, como en cualquier negocio con flujo (ver *Modelo de seguridad*):
-- Quien cumplimenta: el tipo y el CG en modo gestor, el estado *DSO: En cumplimentación* y las transiciones *DSO: Solicitar* y *DSO: Cancelar*.
+- Quien cumplimenta: el tipo y el CG en modo gestor, el estado *DSO: En cumplimentación* y las transiciones *DSO: Solicitar*, *DSO: Cancelar* y *DSO: Reabrir* (rol de gestor del tipo).
 - El almacenero: además, los estados *DSO: Solicitado* y *DSO: Sirviendo* (para añadir líneas y servir), las transiciones *DSO: Rechazar* y *DSO: Cerrar*, y el permiso `CARACTERISTICA: Almacenero`.
 
 ## Contabilidad

@@ -73,6 +73,22 @@ namespace Inicializador
                 CrearRoles(contexto, negocio, nombre);
         }
 
+        /// <summary>
+        /// Añade al rol de gestor de cada tipo activo del negocio las transiciones del usuario indicadas (sus nombres, los del Inz) que no se
+        /// deducen del flujo: las que salen de un estado terminado o cancelado (p.ej. reabrir), ver TransicionesDelGestor. Crea los roles si
+        /// no existen; es idempotente
+        /// </summary>
+        public static void AnadirTransicionesAlGestor(ContextoSe contexto, enumNegocio negocio, params string[] transicionesDelUsuario)
+        {
+            ServicioDeCaches.EliminarElemento(CacheDe.Negocio_Transiciones, negocio.ToString());
+            var transiciones = negocio.Transiciones(contexto);
+            var permisos = transicionesDelUsuario.Select(nombre => Transicion(transiciones, nombre, negocio).IdPermiso).ToList();
+            ServicioDeCaches.EliminarElemento(CacheDe.Tipos, negocio.ToString());
+            foreach (var tipo in negocio.Tipos(contexto).Where(t => t.Activo).Select(t => t.Nombre).ToList())
+                CrearRol(contexto, NombreDelRol(negocio, enumModoDeAccesoDeDatos.Gestor, tipo),
+                    $"Gestiona {negocio.Plural(true)} del tipo '{tipo}': el tipo, los estados en los que se trabajan y las transiciones del usuario", permisos);
+        }
+
         private static void CrearRol(ContextoSe contexto, string nombre, string descripcion, IEnumerable<int> permisos)
         {
             var rol = new RolDtm { Nombre = nombre, Descripcion = descripcion }.PersistirPorNombre(contexto, errorSiYaExiste: false);

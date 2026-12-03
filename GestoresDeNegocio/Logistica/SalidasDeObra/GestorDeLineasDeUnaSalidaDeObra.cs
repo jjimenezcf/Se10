@@ -34,7 +34,8 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.EnObra, x => x.Ignore())
                 .ForMember(dto => dto.ImporteEnObra, x => x.Ignore())
                 .ForMember(dto => dto.DarPorSolicitado, x => x.Ignore())
-                .ForMember(dto => dto.DarPorServido, x => x.Ignore());
+                .ForMember(dto => dto.DarPorServido, x => x.Ignore())
+                .ForMember(dto => dto.CerrarDocumento, x => x.Ignore());
                 CreateMap<LineaDeUnaSalidaDeObraDto, LineaDeUnaSalidaDeObraDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Precio, dto => dto.Ignore());
@@ -64,7 +65,7 @@ namespace GestoresDeNegocio.Logistica
             return consulta;
         }
 
-        // Checks "Dar por solicitado" y "Dar por servido" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la
+        // Checks "Dar por solicitado", "Dar por servido" y "Cerrar documento" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar la
         // línea y aplicarlos después
         protected override void DespuesDeMapearElRegistro(LineaDeUnaSalidaDeObraDto elemento, LineaDeUnaSalidaDeObraDtm registro, ParametrosDeNegocio opciones)
         {
@@ -73,12 +74,13 @@ namespace GestoresDeNegocio.Logistica
                 return;
             opciones.Parametros[ltrDeUnaSalidaDeObra.SolicitarAlCrear] = elemento.DarPorSolicitado;
             opciones.Parametros[ltrDeUnaSalidaDeObra.ServirAlCrear] = elemento.DarPorServido;
+            opciones.Parametros[ltrDeUnaSalidaDeObra.CerrarAlCrear] = elemento.CerrarDocumento;
         }
 
         // Tras crear la línea con los checks marcados, en la misma transacción que la línea: con "Dar por solicitado", si la salida está en
         // cumplimentación pasa a solicitado (DSO_Etapa_Cumplimentacion --> DSO_Etapa_Solicitado); con "Dar por servido", si está solicitada
-        // pasa a sirviendo (DSO_Etapa_Solicitado --> DSO_Etapa_Sirviendo) y se sirve todo lo pendiente (ver ExtensorDeSalidasDeObra.ServirTodo,
-        // que la cierra). Se transita por etapas, con las transiciones del sistema que las cambian
+        // pasa a sirviendo (DSO_Etapa_Solicitado --> DSO_Etapa_Sirviendo) y se sirve todo lo pendiente (ver ExtensorDeSalidasDeObra.ServirTodo),
+        // y con "Cerrar documento" se cierra. Se transita por etapas, con las transiciones del sistema que las cambian
         protected override void DespuesDePersistir(LineaDeUnaSalidaDeObraDtm linea, ParametrosDeNegocio parametros)
         {
             base.DespuesDePersistir(linea, parametros);
@@ -94,7 +96,8 @@ namespace GestoresDeNegocio.Logistica
             salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false);
             if (salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado))
                 salida.TransitarALaEtapa(Contexto, enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo.EstadosDeLaEtapa());
-            ExtensorDeSalidasDeObra.ServirTodo(Contexto, Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false));
+            ExtensorDeSalidasDeObra.ServirTodo(Contexto, Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false),
+                cerrar: parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.CerrarAlCrear, false));
         }
 
         // Las líneas pendientes se añaden, modifican o borran en cumplimentación y, una vez solicitada la salida o mientras se sirve, sólo el
@@ -113,6 +116,10 @@ namespace GestoresDeNegocio.Logistica
             var salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false);
             var operacion = parametros.Eliminando ? "borrar" : parametros.Insertando ? "añadir" : "modificar";
             salida.ValidarQueSePuedenCambiarLasLineas(Contexto, operacion);
+            // con "Cerrar documento" marcado, antes de grabar nada: no se cierra sin servirla
+            if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.CerrarAlCrear, false)
+                && !parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.ServirAlCrear, false))
+                GestorDeErrores.Emitir($"No se puede cerrar la {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}' sin servirla: marque también 'Dar por servido'");
             // con "Dar por servido" marcado, antes de grabar nada: en cumplimentación no se sirve sin solicitarla y sólo sirve el almacenero
             if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaSalidaDeObra.ServirAlCrear, false))
             {
