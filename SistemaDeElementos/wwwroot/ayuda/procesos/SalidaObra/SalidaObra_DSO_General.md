@@ -37,9 +37,8 @@ Sólo **materiales**: unitarios cuya naturaleza es de la clase *Material*. Los s
 
 - **Solicitado el**: cuándo se pide; si no se indica al crearla, hoy.
 - **Entregarla el**: para cuándo se necesita; si no se indica al crearla, hoy. No puede ser anterior a hoy.
-- **Entregar el** de cada línea: se propone la *Entregarla el* de la cabecera y se puede cambiar (una línea se puede pedir para otro día). No puede ser anterior a hoy.
-- **Stock** de cada línea pendiente: el del material en el almacén a su fecha de entrega. Si es menor que lo pedido, no se podrá servir sin una compra previa.
-- **Salida el** de cada línea: cuándo salió del almacén. Al servir sin indicar fecha es su *Entregar el* si no es posterior a hoy; si no, hoy.
+- **Stock** de cada línea: el del material en el almacén a la fecha en que sale: su *Servida el* (la del movimiento si se ha servido, la indicada si no) o, si no la tiene, hoy, ya que no se sabe lo que habrá en el futuro. Es la fecha a la que se valida el stock al servir. En una pendiente, si es menor que lo pedido no se podrá servir sin una compra previa.
+- **Servida el** de cada línea: el día en que se sirve, que es el del movimiento de salida del almacén (la *Entregarla el* de la cabecera es cuándo se necesita en la obra). Se puede indicar al crear o modificar la línea mientras no se sirve: ha de ser posterior al último cierre contable y no posterior a hoy. Al servir (todo, la línea o una entrega parcial) se usa ésta y, si está en blanco, la del día. Una línea está servida si tiene su movimiento de salida; servida ya no se cambia: si hay un error, anule la salida (si su preasiento está pendiente de contabilizar), devuelva el sobrante, haga una devolución de obra o cancele la salida. Al anular la salida se queda como la indicada.
 - **Devuelto el** de cada línea: la fecha de su último sobrante.
 
 ## Transiciones

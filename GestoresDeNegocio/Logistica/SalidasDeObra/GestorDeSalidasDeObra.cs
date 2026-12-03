@@ -135,7 +135,7 @@ namespace GestoresDeNegocio.Logistica
             // se indicó se solicita hoy
             if (transicion.DestinoEstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Solicitado.Estados()))
             {
-                if (!salida.Detalles<LineaDeUnaSalidaDeObraDtm>(Contexto, usarLaCache: false).Any(l => !l.Servida))
+                if (!salida.Detalles<LineaDeUnaSalidaDeObraDtm>(Contexto, usarLaCache: false).Any(l => !l.Servida(Contexto)))
                     GestorDeErrores.Emitir($"La {enumNegocio.SalidaObra.Singular(true)} '{salida.Referencia}' no tiene líneas que pedir, no se puede solicitar");
                 salida.AsignarLaFechaDeSolicitud(Contexto, validar: true);
             }
@@ -156,10 +156,8 @@ namespace GestoresDeNegocio.Logistica
             if (!parametros.LeerPorId)
                 return;
 
-            elemento.Solicitado = salida.Solicitado(Contexto);
-            elemento.Servido = salida.Servido(Contexto);
-            elemento.Devuelto = salida.Devuelto(Contexto);
-            elemento.Pendiente = salida.Pendiente(Contexto);
+            // en porcentaje del valor de lo solicitado (ver ExtensorDeSalidasDeObra.PorcentajesEnValor)
+            (elemento.Solicitado, elemento.Servido, elemento.Devuelto, elemento.Pendiente) = salida.PorcentajesEnValor(Contexto);
             elemento.ValorEnObra = salida.ValorEnObra(Contexto);
             elemento.EsAlmacenero = Contexto.EsAlmacenero();
 

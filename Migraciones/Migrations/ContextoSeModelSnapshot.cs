@@ -14499,10 +14499,6 @@ namespace Migraciones.Migrations
                         .HasColumnType("DECIMAL(18,6)")
                         .HasColumnName("CANTIDAD");
 
-                    b.Property<DateTime?>("EntregarEl")
-                        .HasColumnType("DATETIME2(7)")
-                        .HasColumnName("ENTREGAR_EL");
-
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("DATETIME2(7)")
                         .HasColumnName("FECCRE");

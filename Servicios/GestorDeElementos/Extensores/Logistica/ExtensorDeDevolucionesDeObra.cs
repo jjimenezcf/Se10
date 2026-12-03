@@ -139,7 +139,7 @@ namespace GestorDeElementos.Extensores
             var hasta = fecha.Date.AddDays(1).AddTicks(-1);
 
             var servidas = contexto.Set<LineaDeUnaSalidaDeObraDtm>()
-                .Where(l => l.IdUnitario == idUnitario && l.ServidaEl != null && l.ServidaEl <= hasta
+                .Where(l => l.IdUnitario == idUnitario && contexto.Set<MovimientoDeAlmacenDtm>().Any(m => m.IdLineaDeSalidaDeObra == l.Id) && l.ServidaEl <= hasta
                          && contexto.Set<SalidaDeObraDtm>().Any(s => s.Id == l.IdElemento && s.IdExpediente == idExpediente))
                 .Select(l => new { l.Cantidad, l.Precio })
                 .ToList();

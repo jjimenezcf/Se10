@@ -210,6 +210,10 @@ namespace GestoresDeNegocio.Logistica
         {
             base.DespuesDePersistir(movimiento, parametros);
 
+            // al servir una línea de una salida de obra o al anular su salida cambia si está servida
+            if (movimiento.IdLineaDeSalidaDeObra is not null && (parametros.Insertando || parametros.Eliminando))
+                ExtensorDeSalidasDeObra.OlvidarSiEstaServida(Contexto, (int)movimiento.IdLineaDeSalidaDeObra);
+
             if (parametros.Parametros.LeerValor(ltrDeUnMovimientoDeAlmacen.EstoyBarriendo, false))
                 return;
 

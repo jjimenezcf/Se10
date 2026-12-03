@@ -6,8 +6,8 @@ using ServicioDeDatos.MaestrosTecnico;
 
 namespace ModeloDeDto.Logistica
 {
-    // Línea de una salida de obra. El precio de salida (el del almacén al servirla) y las fechas de salida y de devolución no se editan:
-    // los pone el sistema al servir la línea y al devolver sobrante (ver ExtensorDeSalidasDeObra)
+    // Línea de una salida de obra. El precio de salida (el del almacén al servirla) y la fecha de devolución no se editan: los pone el
+    // sistema al servir la línea y al devolver sobrante (ver ExtensorDeSalidasDeObra). La fecha de salida se indica mientras no se sirve
     [IUDto(AnchoEtiqueta = 20, AnchoSeparador = 5, OpcionDeBorrar = false)]
     public class LineaDeUnaSalidaDeObraDto : EsUnDetalleDto
     {
@@ -29,7 +29,7 @@ namespace ModeloDeDto.Logistica
         public int IdUnitario { get; set; }
 
         [IUPropiedad(
-            Etiqueta = "Unitario",
+            Etiqueta = "Material",
             Ayuda = "Indique el material: sólo unitarios de naturaleza de clase material, no servicios",
             TipoDeControl = enumTipoControl.ListaDinamica,
             SeleccionarDe = typeof(UnitarioDto),
@@ -67,23 +67,10 @@ namespace ModeloDeDto.Logistica
         public decimal Cantidad { get; set; }
 
         //--------------------------------------------
-        // se propone la fecha "Entregarla el" de la cabecera; no puede ser anterior a hoy (ver GestorDeLineasDeUnaSalidaDeObra.AntesDePersistir)
-        [IUPropiedad(
-           Etiqueta = "Entregar el",
-           Ayuda = "fecha para la que se pide la línea; no puede ser anterior a hoy",
-           TipoDeControl = enumTipoControl.SelectorDeFecha,
-           Obligatorio = false,
-           Formato = enumFormato.Fecha,
-           Fila = 2,
-           Columna = 1)
-        ]
-        public DateTime? EntregarEl { get; set; }
-
-        //--------------------------------------------
         [IUPropiedad(
            Etiqueta = "Stock",
            Tipo = typeof(decimal),
-           Ayuda = "stock del material en el almacén a la fecha de entrega: si es menor que lo pedido no se podrá servir sin una compra previa",
+           Ayuda = "stock del material en el almacén a la fecha de servida (si no la hay, hoy): si es menor que lo pedido no se podrá servir sin una compra previa",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            EditableAlCrear = false,
@@ -92,7 +79,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Numero_6,
            Fila = 2,
-           Columna = 2)
+           Columna = 1)
         ]
         public decimal? Stock { get; set; }
 
@@ -109,7 +96,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Numero_6,
            Fila = 3,
-           Columna = 0)
+           Columna = 1)
         ]
         public decimal Precio { get; set; }
 
@@ -126,21 +113,20 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Moneda,
            Fila = 3,
-           Columna = 1)
+           Columna = 2)
         ]
         public decimal Importe { get; set; }
 
         //--------------------------------------------
+        // fecha en la que se sirve (la del movimiento de salida del almacén): se puede indicar mientras la línea no se sirve (no posterior a hoy y
+        // posterior al último cierre contable); al servirla se usa ésta y, si no hay, hoy. Servida ya no se cambia (ver GestorDeLineasDeUnaSalidaDeObra.AntesDePersistir)
         [IUPropiedad(
-           Etiqueta = "Salida el",
-           Ayuda = "fecha en la que la línea salió del almacén a la obra",
+           Etiqueta = "Servida el",
+           Ayuda = "fecha en la que se sirve la línea (sale del almacén a la obra): posterior al último cierre contable y no posterior a hoy; si no se indica, la del día en que se sirve. Una vez servida no se cambia",
            TipoDeControl = enumTipoControl.SelectorDeFecha,
-           EditableAlCrear = false,
-           EditableAlEditar = false,
-           VisibleAlCrear = false,
            Obligatorio = false,
            Formato = enumFormato.Fecha,
-           Fila = 4,
+           Fila = 3,
            Columna = 0)
         ]
         public DateTime? ServidaEl { get; set; }

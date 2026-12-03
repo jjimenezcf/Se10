@@ -104,9 +104,8 @@ namespace MVCSistemaDeElementos.Descriptores
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Orden), alineacion: enumAliniacion.derecha, tamano: 80);
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Unitario));
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Cantidad), tamano: 120, formato: enumFormato.Numero_6);
-            columnas.Add(titulo: "Entregar el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.EntregarEl), formato: enumFormato.Fecha, tamano: 110);
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Stock), formato: enumFormato.Numero_6, tamano: 110);
-            columnas.Add(titulo: "Salida el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), formato: enumFormato.Fecha, tamano: 110);
+            columnas.Add(titulo: "Servida el", propiedad: nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), formato: enumFormato.Fecha, tamano: 110);
             columnas.Add(titulo: "Precio salida", propiedad: nameof(LineaDeUnaSalidaDeObraDto.Precio), formato: enumFormato.Moneda, tamano: 120);
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Importe), formato: enumFormato.Moneda, tamano: 120);
             columnas.Add(titulo: nameof(LineaDeUnaSalidaDeObraDto.Devuelto), formato: enumFormato.Numero_6, tamano: 110);

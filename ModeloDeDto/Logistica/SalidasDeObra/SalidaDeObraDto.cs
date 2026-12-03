@@ -127,18 +127,18 @@ namespace ModeloDeDto.Logistica
         public DateTime? EntregarlaEl { get; set; }
 
         //--------------------------------------------
-        // cantidades de la cabecera (ver GestorDeSalidasDeObra.DespuesDeMapearElElemento): lo que se pide, lo servido, lo devuelto (sobrantes)
-        // y lo que queda por servir
+        // cifras de la cabecera, en una fila (ver GestorDeSalidasDeObra.DespuesDeMapearElElemento): en porcentaje del valor de lo solicitado,
+        // lo servido, lo devuelto (sobrantes) y lo que queda por servir, y el valor de lo que está en la obra
         [IUPropiedad(
            Etiqueta = "Solicitado",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad total pedida en las líneas",
+           Ayuda = "valor de todo lo pedido (lo servido a su precio de salida y lo pendiente al precio medio del almacén hoy): es el 100 %",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
-           Formato = enumFormato.Numero_4,
+           Formato = enumFormato.Porcentaje,
            Fila = 12,
            Columna = 0,
            VisibleEnGrid = false
@@ -149,13 +149,13 @@ namespace ModeloDeDto.Logistica
         [IUPropiedad(
            Etiqueta = "Servido",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad que ha salido del almacén a la obra",
+           Ayuda = "porcentaje del valor solicitado que ha salido del almacén a la obra, a su precio de salida",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
-           Formato = enumFormato.Numero_4,
+           Formato = enumFormato.Porcentaje,
            Fila = 12,
            Columna = 1,
            VisibleEnGrid = false
@@ -166,13 +166,13 @@ namespace ModeloDeDto.Logistica
         [IUPropiedad(
            Etiqueta = "Devuelto",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad que ha vuelto de la obra al almacén como sobrante",
+           Ayuda = "porcentaje del valor solicitado que ha vuelto de la obra al almacén como sobrante",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
-           Formato = enumFormato.Numero_4,
+           Formato = enumFormato.Porcentaje,
            Fila = 12,
            Columna = 2,
            VisibleEnGrid = false
@@ -183,15 +183,15 @@ namespace ModeloDeDto.Logistica
         [IUPropiedad(
            Etiqueta = "Pendiente",
            Tipo = typeof(decimal),
-           Ayuda = "cantidad pedida que aún no se ha servido",
+           Ayuda = "porcentaje del valor solicitado que aún no se ha servido, al precio medio del almacén hoy",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            VisibleAlCrear = false,
            EditableAlEditar = false,
            Obligatorio = false,
-           Formato = enumFormato.Numero_4,
-           Fila = 13,
-           Columna = 0,
+           Formato = enumFormato.Porcentaje,
+           Fila = 12,
+           Columna = 3,
            VisibleEnGrid = false
             )
         ]
@@ -207,8 +207,8 @@ namespace ModeloDeDto.Logistica
            EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Moneda,
-           Fila = 13,
-           Columna = 1,
+           Fila = 12,
+           Columna = 4,
            VisibleEnGrid = false
             )
         ]

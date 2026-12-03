@@ -108,6 +108,7 @@ namespace ServicioDeDatos
                     contexto.Transaccion.Commit();
                 contexto.Transaccion.Dispose();
                 contexto.Transaccion = null;
+                contexto.EjecutarAlTerminarLaTransaccion();
             }
         }
         public static void Rollback(this ContextoSe contexto, bool transaccion, Exception exc = null)
@@ -117,6 +118,7 @@ namespace ServicioDeDatos
                 contexto.Transaccion.Rollback();
                 contexto.Transaccion.Dispose();
                 contexto.Transaccion = null;
+                contexto.EjecutarAlTerminarLaTransaccion();
             }
 
             if (contexto.Traza is not null && exc != null) contexto.Traza.AnotarExcepcion(exc);
@@ -164,6 +166,26 @@ namespace ServicioDeDatos
         internal IDbContextTransaction Transaccion { get; set; }
 
         public bool HayTransaccion => Transaccion != null;
+
+        // Lo que se ha de hacer cuando termine la transacción en curso, se confirme o se deshaga (p.e. olvidar en una caché un valor que la
+        // transacción ha cambiado, ver ExtensorDeSalidasDeObra.OlvidarSiEstaServida); sin transacción se hace ya
+        private readonly List<Action> _alTerminarLaTransaccion = new();
+
+        public void AlTerminarLaTransaccion(Action accion)
+        {
+            if (HayTransaccion)
+                _alTerminarLaTransaccion.Add(accion);
+            else
+                accion();
+        }
+
+        internal void EjecutarAlTerminarLaTransaccion()
+        {
+            var acciones = _alTerminarLaTransaccion.ToList();
+            _alTerminarLaTransaccion.Clear();
+            foreach (var accion in acciones)
+                accion();
+        }
 
         private Guid? _IdOperacion = null;
         public Guid? IdOperacion { get { return _IdOperacion is null ? (_IdOperacion = Guid.NewGuid()) : _IdOperacion; } }

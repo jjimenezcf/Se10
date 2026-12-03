@@ -10,10 +10,12 @@ using Utilidades;
 namespace ServicioDeDatos.Logistica
 {
 
-    // Línea de una salida de obra: el material y la cantidad que se pide. Mientras no se sirve, ServidaEl es null y Precio 0. Al servirla
-    // se crea su salida del almacén (MovimientoDeAlmacenDtm.IdLineaDeSalidaDeObra) a la fecha ServidaEl y valorada al precio medio vigente,
-    // que se guarda en Precio (el de salida, que es también el de devolución de lo que sobre). Si se sirve sólo una parte (entrega parcial),
-    // la línea se queda con lo servido y lo que falta pasa a una línea nueva pendiente de servir
+    // Línea de una salida de obra: el material y la cantidad que se pide. Mientras no se sirve, Precio es 0 y ServidaEl, si se indica, es la
+    // fecha en la que se sirve (posterior al último cierre y no posterior a hoy). Al servirla se crea su salida del almacén
+    // (MovimientoDeAlmacenDtm.IdLineaDeSalidaDeObra) a la fecha ServidaEl (si no hay, hoy, que se le pone) y valorada al precio medio vigente,
+    // que se guarda en Precio (el de salida, que es también el de devolución de lo que sobre). Está servida si tiene ese movimiento (ver
+    // ExtensorDeSalidasDeObra.Servida). Si se sirve sólo una parte (entrega parcial), la línea se queda con lo servido y lo que falta pasa a
+    // una línea nueva pendiente de servir
     [Table(Tablas.SALIDAOBRA + "_" + nameof(Sufijo.LINEA), Schema = Esquemas.LOGISTICA)]
     public class LineaDeUnaSalidaDeObraDtm : RegistroDtm, IDetalle, IAuditoria
     {
@@ -27,11 +29,8 @@ namespace ServicioDeDatos.Logistica
 
         public decimal Cantidad { get; set; }
         public decimal Precio { get; set; }
-        // para cuándo se pide la línea (se propone la "Entregarla el" de la cabecera)
-        public DateTime? EntregarEl { get; set; }
+        // fecha en la que se sirve: la indicada mientras no se sirve, la del movimiento una vez servida
         public DateTime? ServidaEl { get; set; }
-
-        public bool Servida => ServidaEl is not null;
         public decimal Importe => Precio * Cantidad;
 
         public enumNegocio Negocio => enumNegocio.SalidaObra;
@@ -86,7 +85,6 @@ namespace ServicioDeDatos.Logistica
         {
             modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Ignore(x => x.Negocio);
             modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Ignore(x => x.Elemento);
-            modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Ignore(x => x.Servida);
             modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Ignore(x => x.Importe);
 
             ApiDeRegistroDtm.DefinirCampoFk<LineaDeUnaSalidaDeObraDtm>(modelBuilder, nameof(LineaDeUnaSalidaDeObraDtm.Elemento), nameof(LineaDeUnaSalidaDeObraDtm.IdElemento), ICampos.ID_ELEMENTO, requerida: true, unico: false);
@@ -98,7 +96,6 @@ namespace ServicioDeDatos.Logistica
             modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Property(nameof(LineaDeUnaSalidaDeObraDtm.Cantidad)).HasColumnName(ICampos.CANTIDAD).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Property(nameof(LineaDeUnaSalidaDeObraDtm.Precio)).HasColumnName(ICampos.PRECIO).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Property(nameof(LineaDeUnaSalidaDeObraDtm.ServidaEl)).HasColumnName(ICampos.SERVIDA_EL).HasColumnType(IDominio.DATETIME_2).IsRequired(false);
-            modelBuilder.Entity<LineaDeUnaSalidaDeObraDtm>().Property(nameof(LineaDeUnaSalidaDeObraDtm.EntregarEl)).HasColumnName(ICampos.ENTREGAR_EL).HasColumnType(IDominio.DATETIME_2).IsRequired(false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<LineaDeUnaSalidaDeObraDtm>(modelBuilder);
         }

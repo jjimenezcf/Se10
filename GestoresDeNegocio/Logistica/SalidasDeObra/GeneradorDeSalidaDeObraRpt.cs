@@ -37,7 +37,7 @@ namespace GestoresDeNegocio.Logistica
             rpt.Lineas = lineas.Select(linea => linea.MapearDto<LineaDeUnaSalidaDeObraDto>(Contexto)).ToList();
             rpt.Sobrantes = Salida.Detalles<SobranteDeObraDtm>(Contexto, aplicarJoin: true).OrderBy(s => s.DevueltoEl).ThenBy(s => s.Id)
                 .Select(s => s.MapearDto<SobranteDeObraDto>(Contexto)).ToList();
-            rpt.TotalServido = System.Math.Round(lineas.Where(l => l.Servida).Sum(l => l.Importe), 2);
+            rpt.TotalServido = System.Math.Round(lineas.Where(l => l.Servida(Contexto)).Sum(l => l.Importe), 2);
             rpt.TotalDevuelto = System.Math.Round(rpt.Sobrantes.Sum(s => s.Importe), 2);
 
             var almacen = Salida.Almacen(Contexto);

@@ -142,7 +142,7 @@ namespace ServicioDeReportes.Logistica
                     header.Cell().Element(EstilosRpt.Negrita).Text("#").Style(headerStyle);
                     header.Cell().Element(EstilosRpt.Negrita).Text("Material").Style(headerStyle);
                     header.Cell().Element(EstilosRpt.Negrita).AlignRight().Text("Cantidad").Style(headerStyle);
-                    header.Cell().Element(EstilosRpt.Negrita).AlignCenter().Text("Salida el").Style(headerStyle);
+                    header.Cell().Element(EstilosRpt.Negrita).AlignCenter().Text("Servida el").Style(headerStyle);
                     header.Cell().Element(EstilosRpt.Negrita).AlignRight().Text("Precio salida").Style(headerStyle);
                     header.Cell().Element(EstilosRpt.Negrita).AlignRight().Text("Importe").Style(headerStyle);
                 });
@@ -152,7 +152,7 @@ namespace ServicioDeReportes.Logistica
                     table.Cell().Element(EstilosRpt.Celda).Text($"{linea.Orden}");
                     table.Cell().Element(EstilosRpt.Celda).PaddingRight(5).Text(linea.Unitario ?? string.Empty);
                     table.Cell().Element(EstilosRpt.Celda).AlignRight().Text(linea.Cantidad.Formatear(decimales: Decimales(linea.Cantidad), alineacion: false));
-                    table.Cell().Element(EstilosRpt.Celda).AlignCenter().Text(linea.ServidaEl is null ? "pendiente" : ((System.DateTime)linea.ServidaEl).ToString("dd-MM-yyyy"));
+                    table.Cell().Element(EstilosRpt.Celda).AlignCenter().Text(!linea.Servida ? "pendiente" : ((System.DateTime)linea.ServidaEl).ToString("dd-MM-yyyy"));
                     table.Cell().Element(EstilosRpt.Celda).AlignRight().Text(linea.Servida ? linea.Precio.Moneda(decimales: Decimales(linea.Precio), alineacion: false) : string.Empty);
                     table.Cell().Element(EstilosRpt.Celda).AlignRight().Text(linea.Servida ? linea.Importe.Moneda(alineacion: false) : string.Empty);
                 }

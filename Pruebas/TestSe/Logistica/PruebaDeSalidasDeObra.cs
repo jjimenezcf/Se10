@@ -137,7 +137,7 @@ namespace TestLogistica
             var linea1 = AnadirLinea(_material1, stock1 + 2);
             var linea2 = AnadirLinea(_material2, Math.Min(2, stock2));
             ComprobarElStockDeLasLineas(linea1, stock1, linea2, stock2);
-            NoSeAdmitenServiciosNiFechasPasadas();
+            NoSeAdmitenServiciosNiSalidasFuturas();
 
             _informe.Paso("El usuario web, que no es almacenero, no puede servir");
             ComoUsuarioWeb(() =>
@@ -161,7 +161,7 @@ namespace TestLogistica
             _salida = Releer();
             _informe.Comprobar(_salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Sirviendo), "pasa de solicitada a sirviendo", $"está en '{_salida.Estado(_contexto).Nombre}'");
             ComprobarLaSalidaDeLaLinea(linea1.Id, stock1);
-            var pendiente = Lineas().FirstOrDefault(l => !l.Servida && l.IdUnitario == _material1.Id);
+            var pendiente = Lineas().FirstOrDefault(l => !l.Servida(_contexto) && l.IdUnitario == _material1.Id);
             _informe.Comprobar(pendiente is not null && pendiente.Cantidad == 2, "lo que falta (2) queda en una línea nueva pendiente",
                 pendiente is null ? "no hay línea pendiente" : $"queda {pendiente.Cantidad:0.####}");
             _informe.Comprobar(Stock(_material1) == 0, "el stock del primer material queda a 0", $"queda {Stock(_material1):0.####}");
@@ -170,6 +170,8 @@ namespace TestLogistica
             ExtensorDeSalidasDeObra.ServirLinea(_contexto, linea2.Id, null, null);
             ComprobarLaSalidaDeLaLinea(linea2.Id, linea2.Cantidad);
             _informe.Comprobar(Stock(_material2) == stock2 - linea2.Cantidad, $"el stock del segundo material baja a {stock2 - linea2.Cantidad:0.####}", $"es {Stock(_material2):0.####}");
+            var stockDeLaServida = Lineas().First(l => l.Id == linea2.Id).StockALaEntrega(_contexto, Releer());
+            _informe.Comprobar(stockDeLaServida == stock2 - linea2.Cantidad, "la línea servida muestra el stock a su fecha de servida", $"muestra {stockDeLaServida:0.####}");
 
             _informe.Paso("El usuario web no puede devolver sobrante");
             ComoUsuarioWeb(() => EsperarError("no puede devolver", () => ExtensorDeSalidasDeObra.DevolverSobrante(_contexto, linea2.Id, null, 1), "almacenero"));
@@ -225,7 +227,7 @@ namespace TestLogistica
             _salida = ExtensorDeSalidasDeObra.ServirTodo(_contexto, Releer());
             _informe.Comprobar(_salida.EstaEnLaEtapa(enumEtapasDeSalidaDeObra.DSO_Etapa_Cerrado), "la salida queda cerrada", $"está en '{_salida.Estado(_contexto).Nombre}'");
             ComprobarLaSalidaDeLaLinea(linea2.Id, linea2.Cantidad);
-            _informe.Comprobar(Lineas().All(l => l.Servida), "todas las líneas están servidas");
+            _informe.Comprobar(Lineas().All(l => l.Servida(_contexto)), "todas las líneas están servidas");
 
             ComprobarLasCifras(solicitado: linea1.Cantidad + linea2.Cantidad, servido: linea1.Cantidad + linea2.Cantidad, devuelto: 1, pendienteEsperado: 0);
         }
@@ -265,14 +267,14 @@ namespace TestLogistica
                 Cantidad = cantidad
             }.Insertar(_contexto);
             linea = _contexto.SeleccionarPorId<LineaDeUnaSalidaDeObraDtm>(linea.Id, usarLaCache: false);
-            _informe.Comprobar(linea.EntregarEl?.Date == (_salida.EntregarlaEl ?? DateTime.Today).Date, "se pide para la fecha de entrega de la cabecera (hoy si no la tiene)", $"entregar el {linea.EntregarEl:dd/MM/yyyy}");
-            _informe.Comprobar(!linea.Servida && linea.Precio == 0, "la línea está pendiente y sin precio de salida");
+            _informe.Comprobar(linea.ServidaEl is null, "sin fecha de servida: se servirá el día en que se sirva", $"servida el {linea.ServidaEl:dd/MM/yyyy}");
+            _informe.Comprobar(!linea.Servida(_contexto) && linea.Precio == 0, "la línea está pendiente y sin precio de salida");
             return linea;
         }
 
         private void ComprobarElStockDeLasLineas(LineaDeUnaSalidaDeObraDtm linea1, decimal stock1, LineaDeUnaSalidaDeObraDtm linea2, decimal stock2)
         {
-            _informe.Paso("Cada línea muestra el stock del material a su fecha de entrega");
+            _informe.Paso("Cada línea muestra el stock del material a la fecha en que sale (hoy si no tiene fecha de servida)");
             var salida = Releer();
             _informe.Comprobar(linea1.StockALaEntrega(_contexto, salida) == stock1, $"línea {linea1.Orden}: stock {stock1:0.####}", $"muestra {linea1.StockALaEntrega(_contexto, salida):0.####}");
             _informe.Comprobar(linea2.StockALaEntrega(_contexto, salida) == stock2, $"línea {linea2.Orden}: stock {stock2:0.####}", $"muestra {linea2.StockALaEntrega(_contexto, salida):0.####}");
@@ -280,17 +282,17 @@ namespace TestLogistica
                 _informe.Dato($"en la línea {linea1.Orden} se pide más de lo que hay: no se podrá servir entera sin una compra previa");
         }
 
-        private void NoSeAdmitenServiciosNiFechasPasadas()
+        private void NoSeAdmitenServiciosNiSalidasFuturas()
         {
-            _informe.Paso("No se pueden pedir servicios ni para una fecha pasada");
-            EsperarError("una línea para ayer", () => new LineaDeUnaSalidaDeObraDtm
+            _informe.Paso("No se pueden pedir servicios ni fijar una salida posterior a hoy");
+            EsperarError("una línea que sale mañana", () => new LineaDeUnaSalidaDeObraDtm
             {
                 IdElemento = _salida.Id,
                 Orden = 900,
                 IdUnitario = _material1.Id,
                 Cantidad = 1,
-                EntregarEl = DateTime.Today.AddDays(-1)
-            }.Insertar(_contexto), "anterior a hoy");
+                ServidaEl = DateTime.Today.AddDays(1)
+            }.Insertar(_contexto), "posterior a hoy");
 
             var servicio = _contexto.Set<UnitarioDtm>()
                 .FirstOrDefault(u => _contexto.Set<NaturalezaDtm>().Any(n => n.Id == u.IdNaturaleza && n.Clase != enumClaseUnitario.Material));
@@ -319,7 +321,7 @@ namespace TestLogistica
             var movimiento = salidas[0];
             _informe.Comprobar(movimiento.TipoDeMovimiento(_contexto).Nombre == enumTiposDeMovimiento.Consumo.Descripcion(), "la salida es de tipo consumo", $"es '{movimiento.TipoDeMovimiento(_contexto).Nombre}'");
             _informe.Comprobar(movimiento.Cantidad == cantidad, $"salen {cantidad:0.####}", $"salen {movimiento.Cantidad:0.####}");
-            _informe.Comprobar(linea.Servida && linea.ServidaEl?.Date == movimiento.RealizadoEl.Date, "la línea guarda la fecha de salida");
+            _informe.Comprobar(linea.Servida(_contexto) && linea.ServidaEl?.Date == movimiento.RealizadoEl.Date, "la línea guarda la fecha de salida");
             _informe.Comprobar(linea.Precio == movimiento.Precio, "la línea guarda el precio de salida (el precio medio)", $"línea {linea.Precio:N4}, movimiento {movimiento.Precio:N4}");
             _informe.Dato(movimiento.IdPreasiento is null ? "sin preasiento (la sociedad no los usa o el almacén usa la variación)" : $"preasiento {movimiento.IdPreasiento}");
         }

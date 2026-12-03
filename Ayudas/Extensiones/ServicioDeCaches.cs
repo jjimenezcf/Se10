@@ -217,6 +217,9 @@ namespace Utilidades
         public static readonly string Alm_TiposDeMovimiento = nameof(Alm_TiposDeMovimiento);
         public static readonly string Alm_Movimiento_Recepcion = nameof(Alm_Movimiento_Recepcion);
 
+        // por id de línea de una salida de obra: si tiene su movimiento de salida del almacén (ver ExtensorDeSalidasDeObra.Servida)
+        public static readonly string Dso_Servida = nameof(Dso_Servida);
+
 
 
         public static readonly string Exp_TienePresupuestos = nameof(Exp_TienePresupuestos);

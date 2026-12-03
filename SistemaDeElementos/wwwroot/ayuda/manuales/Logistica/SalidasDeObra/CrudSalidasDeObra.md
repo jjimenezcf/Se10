@@ -36,26 +36,29 @@ puesto). Sin él, los iconos de servir, parcial, anular y devolver se ven desact
   misma sociedad que el almacén.
 - **Solicitado el**: cuándo se pide. Puede quedar vacía mientras se cumplimenta; al solicitarla (*DSO: Solicitar*) o al empezar a servirla, si no tiene, se pone la de hoy. No puede ser anterior o igual al último cierre contable de la sociedad del almacén ni posterior a *Entregarla el*.
 - **Entregarla el**: para cuándo se necesita (puede quedar vacía: las líneas se piden entonces para hoy).
-- **Solicitado**, **Servido**, **Devuelto**, **Pendiente** y **Valor en obra**: cifras calculadas de las líneas y los sobrantes.
+- **Solicitado**, **Servido**, **Devuelto** y **Pendiente**: en **porcentaje del valor de lo solicitado**, que es el 100 %. Lo servido va a su precio de salida, lo pendiente al precio medio del almacén hoy (al que saldría) y lo devuelto a su precio de devolución; servido y pendiente suman el 100 %.
+- **Valor en obra**: lo servido menos lo devuelto, en euros, al precio de salida de cada línea.
 
 ## ¿Cómo hago...?
 
 ### ...para pedir material para una obra (por ejemplo, 3 sacos de cemento y 3 cajas de ladrillos)?
 
 1. **Crear**: almacén, expediente y nombre. *Solicitado el* y *Entregarla el* pueden quedar vacías.
-2. En el **Detalle** añada una línea por material: unitario (sólo **materiales**, es decir, unitarios cuya naturaleza es de la clase *Material*; los servicios no se pueden pedir), cantidad y **Entregar el** (se propone la de la cabecera; no puede ser
-   anterior a hoy). Al guardarla se muestra el **Stock** del material en el almacén a esa fecha: si es menor que lo pedido, el almacén
-   no podrá servirlo sin una compra previa.
+2. En el **Detalle** añada una línea por material: unitario (sólo **materiales**, es decir, unitarios cuya naturaleza es de la clase *Material*; los servicios no se pueden pedir), cantidad y, si ya se sabe, **Servida el**: el día en que se sirve, que será el
+   de su salida del almacén (posterior al último cierre contable y no posterior a hoy; si la deja en blanco, al servirla se pone la del día).
+   Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al guardarla se muestra el
+   **Stock** del material en el almacén a la fecha en que saldrá: su *Servida el* o, si no la tiene, hoy (no se sabe lo que habrá en el futuro): si es menor que lo pedido, el almacén no
+   podrá servirlo sin una compra previa. En una línea servida, el stock es el que quedó a su fecha de servida.
 3. Cuando termine, transite con **DSO: Solicitar**: la salida pasa a *Solicitado* y queda en manos del almacenero.
 
 ### ...para servirla entera? (almacenero)
 
-Opción **Servir** del menú de la edición: sale todo lo pendiente (cada línea a su fecha de entrega, u hoy si es posterior) y la salida
+Opción **Servir** del menú de la edición: sale todo lo pendiente (cada línea a su *Servida el* o, si no la tiene, hoy) y la salida
 queda **cerrada**. Si no hay stock suficiente de algún material no se sirve nada: use la entrega parcial de esa línea.
 
 ### ...para servir una línea o parte de ella? (almacenero)
 
-- Icono **Servir** de la línea: sale toda la cantidad pedida.
+- Icono **Servir** de la línea: sale toda la cantidad pedida a su *Servida el* o, si no la tiene, hoy.
 - Icono **Parcial**: abre la *Entrega parcial* con el almacén, el expediente, la fecha, el **stock disponible** a esa fecha y la
   cantidad que se puede servir. Si sirve menos de lo pedido, lo que falta queda en una línea nueva pendiente.
 
@@ -63,7 +66,7 @@ La primera vez que se sirve algo la salida pasa a **Sirviendo** (desde *En cumpl
 
 ### ...para deshacer una salida? (almacenero)
 
-Icono **Anular** de la línea servida: borra su salida del almacén y la línea vuelve a estar pendiente. No se puede si tiene sobrantes,
+Icono **Anular** de la línea servida: borra su salida del almacén y la línea vuelve a estar pendiente (su *Servida el* se queda como la indicada). No se puede si tiene sobrantes,
 si hay un cierre contable en la fecha de salida o después, o si su preasiento está contabilizado.
 
 ### ...para devolver lo que sobra en la obra? (almacenero)
