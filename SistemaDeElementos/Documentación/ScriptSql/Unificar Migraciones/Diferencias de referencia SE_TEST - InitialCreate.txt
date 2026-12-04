@@ -1,0 +1,370 @@
+Solo en SE_TEST: Clave ajena ENTORNO.FUN_ELEMENTO.FK_FUN_ELEMENTO_FUN_ACCION_IDACCION
+Solo en SE_TEST: Columna ENTORNO.FUN_ACCION.ACCION
+Solo en SE_TEST: Columna ENTORNO.FUN_ACCION.CONTROLADOR
+Solo en SE_TEST: Columna ENTORNO.FUN_ACCION.ID
+Solo en SE_TEST: Columna ENTORNO.FUN_ACCION.PARAMETROS
+Solo en SE_TEST: Columna ENTORNO.FUN_ELEMENTO.ACTIVO
+Solo en SE_TEST: Columna ENTORNO.FUN_ELEMENTO.DESCRIPCION
+Solo en SE_TEST: Columna ENTORNO.FUN_ELEMENTO.ID
+Solo en SE_TEST: Columna ENTORNO.FUN_ELEMENTO.IDACCION
+Solo en SE_TEST: Columna ENTORNO.FUN_ELEMENTO.IDPADRE
+Solo en SE_TEST: Columna ENTORNO.FUN_ELEMENTO.NOMBRE
+Solo en SE_TEST: Columna ENTORNO.VAR_ELEMENTO.DESCRIPCION
+Solo en SE_TEST: Columna ENTORNO.VAR_ELEMENTO.ID
+Solo en SE_TEST: Columna ENTORNO.VAR_ELEMENTO.NOMBRE
+Solo en SE_TEST: Columna ENTORNO.VAR_ELEMENTO.VALOR
+Solo en SE_TEST: Columna PERMISO.PERMISO.CLASE
+Solo en SE_TEST: Columna PERMISO.PERMISO.ID
+Solo en SE_TEST: Columna PERMISO.PERMISO.NOMBRE
+Solo en SE_TEST: Columna PERMISO.PERMISO.TIENE
+Solo en SE_TEST: Función dbo.fn_diagramobjects
+Solo en SE_TEST: Función ENTORNO.CapitalizarFrase
+Solo en SE_TEST: Procedimiento CALLEJERO.BorrarMunicipio
+Solo en SE_TEST: Procedimiento CALLEJERO.BorrarReferenciasDelEsquema
+Solo en SE_TEST: Procedimiento CALLEJERO.DepurarMunicipiosAntiguos
+Solo en SE_TEST: Procedimiento CALLEJERO.FusionarCalle
+Solo en SE_TEST: Procedimiento CALLEJERO.PA_TIPO_VIA_SIGLAS_UNICAS
+Solo en SE_TEST: Procedimiento CALLEJERO.RedirigirReferencias
+Solo en SE_TEST: Procedimiento CALLEJERO.TieneReferenciaExterna
+Solo en SE_TEST: Procedimiento CALLEJERO.UnificarCallesDuplicadas
+Solo en SE_TEST: Procedimiento CALLEJERO.UnificarCarrilEnCarretera
+Solo en SE_TEST: Procedimiento CALLEJERO.UnificarTiposDeVia
+Solo en SE_TEST: Procedimiento dbo.AsignarCodigoContableConsecutivo
+Solo en SE_TEST: Procedimiento dbo.AsignarCodigoContableProveerdor
+Solo en SE_TEST: Procedimiento dbo.Bloquear_Cola
+Solo en SE_TEST: Procedimiento dbo.CompareDatabases
+Solo en SE_TEST: Procedimiento dbo.CopiarCallesDeCallejero
+Solo en SE_TEST: Procedimiento dbo.CopiarMaestrosBancarios
+Solo en SE_TEST: Procedimiento dbo.CopiarMaestrosDeCallejero
+Solo en SE_TEST: Procedimiento dbo.CorregirTiemposNegativos
+Solo en SE_TEST: Procedimiento dbo.Desbloquear_Cola
+Solo en SE_TEST: Procedimiento dbo.sp_alterdiagram
+Solo en SE_TEST: Procedimiento dbo.sp_creatediagram
+Solo en SE_TEST: Procedimiento dbo.sp_dropdiagram
+Solo en SE_TEST: Procedimiento dbo.sp_helpdiagramdefinition
+Solo en SE_TEST: Procedimiento dbo.sp_helpdiagrams
+Solo en SE_TEST: Procedimiento dbo.sp_renamediagram
+Solo en SE_TEST: Procedimiento dbo.sp_upgraddiagrams
+Solo en SE_TEST: Procedimiento ENTORNO.MoverMenu
+Solo en SE_TEST: Procedimiento JURIDICO.Plt_Por_Tipo_con_convenio
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_campos_del_expediente
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_Contrato_interno
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_contrato_localhost
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_docx_de_google
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_factura_de_gon
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_factura_y_detalle
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_Ficha_de_abogado
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_ficha_de_cliente
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_gon_en_localhost
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_localhost_con_tabla
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_Minuta_2
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_plantilla_de_pepe
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_plantilla_localhost
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_prueba_de_escrito
+Solo en SE_TEST: Procedimiento NEGOCIO.Plt_De_Negocio_prueba_paa_elvira
+Solo en SE_TEST: Procedimiento VENTA.Plt_EmisionDeFactura
+Solo en SE_TEST: Procedimiento VENTA.Plt_Por_Tipo_Anexo_de_factura_de_desarrollo
+Solo en SE_TEST: Procedimiento VENTA.Plt_Por_Tipo_prueba2
+Solo en SE_TEST: Procedimiento VENTA.Plt_Por_Tipo_rrr
+Solo en SE_TEST: Tabla ENTORNO.FUN_ACCION
+Solo en SE_TEST: Tabla ENTORNO.FUN_ELEMENTO
+Solo en SE_TEST: Tabla ENTORNO.VAR_ELEMENTO
+Solo en SE_TEST: Tabla PERMISO.PERMISO
+Solo en SE_TEST: Índice ENTORNO.FUN_ACCION.PK_FUN_ACCION
+Solo en SE_TEST: Índice ENTORNO.FUN_ELEMENTO.IX_FUN_ELEMENTO_IDACCION
+Solo en SE_TEST: Índice ENTORNO.FUN_ELEMENTO.PK_FUN_ELEMENTO
+Solo en SE_TEST: Índice ENTORNO.VAR_ELEMENTO.PK_VAR_ELEMENTO
+Solo en SE_TEST: Índice PERMISO.PERMISO.PK_PERMISO
+Solo en SE_TEST: Índice SEGURIDAD.ROL.AK_ROL_NOMBRE
+Solo en SE_TEST: Índice SEGURIDAD.USU_PUESTO.AK_USU_PUESTO
+Solo en SE_TEST: Índice SEGURIDAD.USU_PUESTO.IX_USU_PUESTO_IDPUESTO
+Solo en SE_TEST: Índice SEGURIDAD.USU_PUESTO.IX_USU_PUESTO_IDUSUA
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.ADMINISTRADOR
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.CONSULTOR
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.GESTOR
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.ID
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.IDPERMISO
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.IDUSUA
+Solo en ZZ_UNIFICACION_NUEVA: Columna NEGOCIO.MODO_ACCESO_NEGOCIO.Origen
+Solo en ZZ_UNIFICACION_NUEVA: Tabla NEGOCIO.MODO_ACCESO_NEGOCIO
+Solo en ZZ_UNIFICACION_NUEVA: Índice ENTORNO.__Migraciones.PK___Migraciones
+Solo en ZZ_UNIFICACION_NUEVA: Índice NEGOCIO.MODO_ACCESO_NEGOCIO.PK_MODO_ACCESO_NEGOCIO
+Distinto: Clave ajena SEGURIDAD.USU_PUESTO.FK_USU_PUESTO_IDPUESTO
+      SE_TEST: (IDPUESTO) -> SEGURIDAD.PUESTO (ID) al borrar CASCADE
+      ZZ_UNIFICACION_NUEVA: (IDPUESTO) -> SEGURIDAD.PUESTO (ID) al borrar NO_ACTION
+Distinto: Columna CALLEJERO.PAIS.ES_UE
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna CALLEJERO.PAIS.ISO2
+      SE_TEST: varchar (2,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (2,0,0) not null
+Distinto: Columna CALLEJERO.PAIS.NOMBRE_INGLES
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna CALLEJERO.PAIS.PREFIJO
+      SE_TEST: varchar (10,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (10,0,0) not null
+Distinto: Columna CONTABILIDAD.IVA_REPERCUTIDO.EXENTO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna CONTABILIDAD.IVA_REPERCUTIDO.PORCENTAJE
+      SE_TEST: decimal (5,4,2) not null default ((0.0))
+      ZZ_UNIFICACION_NUEVA: decimal (5,4,2) not null
+Distinto: Columna CONTABILIDAD.IVA_SOPORTADO.EXENTO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna CONTABILIDAD.IVA_SOPORTADO.PORCENTAJE
+      SE_TEST: decimal (5,4,2) not null default ((0.0))
+      ZZ_UNIFICACION_NUEVA: decimal (5,4,2) not null
+Distinto: Columna CONTABILIDAD.PREASIENTO.CODIGO_CONTABLE
+      SE_TEST: varchar (4,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (4,0,0) not null
+Distinto: Columna CONTABILIDAD.PREASIENTO.CODIGO_DIARIO
+      SE_TEST: varchar (4,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (4,0,0) not null
+Distinto: Columna CONTABILIDAD.PREASIENTO.EJERCICIO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna CONTABILIDAD.PREASIENTO.FECHA_CONTABLE
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna CONTABILIDAD.PREASIENTO_OBSERVACION.ELEMENTO
+      SE_TEST: varchar (255,0,0) null calculada ([CONTABILIDAD].[CC_PREASIENTO_NOMBRE]([ID_ELEMENTO]))
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) null calculada ([CONTABILIDAD].[CC_PREASIENTO_NOMBRE]([ID_ELEMENTO]))
+Distinto: Columna ENTORNO.AGENDA.ID_INTERVENTOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna ENTORNO.AGENDA_EVENTO.ID_ELEMENTO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna ENTORNO.AGENDA_EVENTO.ID_NEGOCIO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna ENTORNO.MICORREO.ACCION
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna ENTORNO.MICORREO.ADJUNTOS
+      SE_TEST: varchar (2000,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (2000,0,0) not null
+Distinto: Columna ENTORNO.MICORREO.ASUNTO
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna ENTORNO.MICORREO.CUERPO
+      SE_TEST: varchar (2000,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (2000,0,0) not null
+Distinto: Columna ENTORNO.USUARIO.ID_AGENDA
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna EXPEDIENTE.EXPEDIENTE_PLANTILLA_TIPO.ID_ARCHIVO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna GASTO.FACTURA_REC.BI
+      SE_TEST: decimal (9,18,6) not null default ((0.0))
+      ZZ_UNIFICACION_NUEVA: decimal (9,18,6) not null
+Distinto: Columna GASTO.FACTURA_REC.RECIBIDA_EL
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna GASTO.FACTURA_REC.TOTAL
+      SE_TEST: decimal (9,18,6) not null default ((0.0))
+      ZZ_UNIFICACION_NUEVA: decimal (9,18,6) not null
+Distinto: Columna GUARDERIA.CURSO.ID_CONSULTOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna GUARDERIA.CURSO.ID_GESTOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna GUARDERIA.INFANTE.ID_AGENDA
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna JURIDICO.CONTRATO.ID_AGENDA
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna JURIDICO.CONTRATO_TIPO.ID_TIPO_ARCHIVADOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna JURIDICO.PLEITO_PLANTILLA_TIPO.ID_ARCHIVO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna LOGISTICA.PEDIDO_LINEA_RECEPCION.FECCRE
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna LOGISTICA.PEDIDO_LINEA_RECEPCION.ID_CREADOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna LOGISTICA.PEDIDO_LINEA_RECEPCION.RECEPCIONADA_EL
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna LOGISTICA.PEDIDO_OBSERVACION.ELEMENTO
+      SE_TEST: varchar (255,0,0) null calculada ([LOGISTICA].[CC_PEDIDO_NOMBRE]([ID_ELEMENTO]))
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) null calculada ([LOGISTICA].[CC_PEDIDO_NOMBRE]([ID_ELEMENTO]))
+Distinto: Columna LOGISTICA.REGULARIZACION_LINEA.FECHA
+      SE_TEST: date (3,10,0) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: date (3,10,0) not null
+Distinto: Columna MT.MT_NATURALEZA.SIGLA
+      SE_TEST: varchar (5,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (5,0,0) not null
+Distinto: Columna MT.MT_UNIDAD.SIGLA
+      SE_TEST: varchar (5,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (5,0,0) not null
+Distinto: Columna NEGOCIO.CLASE.REFERENCIA
+      SE_TEST: varchar (15,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (15,0,0) not null
+Distinto: Columna NEGOCIO.NEGOCIO.ENUMERADO
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna NEGOCIO.PLANTILLA_CREACION.VISTA
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna NEGOCIO.PLANTILLA_EXPORTACION.CLASE
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna NEGOCIO.PLANTILLA_EXPORTACION.DLL
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna NEGOCIO.PLANTILLA_EXPORTACION.METODO
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna NEGOCIO.PLANTILLA_FILTRADO.VISTA
+      SE_TEST: varchar (250,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (250,0,0) not null
+Distinto: Columna NEGOCIO.SEMAFORO_PROCESO.ID_PROCESO
+      SE_TEST: uniqueidentifier (16,0,0) not null default ('00000000-0000-0000-0000-000000000000')
+      ZZ_UNIFICACION_NUEVA: uniqueidentifier (16,0,0) not null
+Distinto: Columna REGISTRO.REGISTRO_ACCION.ACTIVO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna REGISTRO.REGISTRO_ACCION.ORDEN
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna REGISTRO.REGISTRO_ESTADO.ORDEN
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna REGISTRO.REGISTRO_TIPO.SIGLA
+      SE_TEST: varchar (5,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (5,0,0) not null
+Distinto: Columna REGISTRO.REGISTRO_TRANSICION.ACTIVO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna SEGURIDAD.PERMISO.IDCLASE
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna SEGURIDAD.PERMISO.IDTIPO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna SEGURIDAD.PERMISO_POR_NEGOCIO.CALCULADO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna SEGURIDAD.PERMISO_POR_NEGOCIOS_CG.CALCULADO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna SEGURIDAD.PERMISO_POR_TIPO.CALCULADO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna SEGURIDAD.PUESTO.ID_CG
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna SISDOC.ARCHIVADOR_TIPO.DEL_SISTEMA
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna SISDOC.ARCHIVADOR_TIPO.SIGLA
+      SE_TEST: varchar (5,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (5,0,0) not null
+Distinto: Columna TERCEROS.CENTRO_GESTOR.ID_CONSULTOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna TERCEROS.CENTRO_GESTOR.ID_GESTOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna TERCEROS.CLIENTE_CUENTA.ID_CUENTA
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna TERCEROS.INTERLOCUTOR.EMAIL
+      SE_TEST: varchar (50,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (50,0,0) not null
+Distinto: Columna TERCEROS.INTERLOCUTOR.TELEFONO
+      SE_TEST: varchar (15,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (15,0,0) not null
+Distinto: Columna TERCEROS.SOCIEDAD_DIRECCION.CREADO_EL
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna TERCEROS.SOCIEDAD_DIRECCION.ID_CREADOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna TERCEROS.SOCIEDAD_PARAMETRO.PIE_DE_PPT
+      SE_TEST: varchar (2000,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (2000,0,0) not null
+Distinto: Columna TERCEROS.SOCIEDAD_TARJETA.NUMERO
+      SE_TEST: varchar (20,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (20,0,0) not null
+Distinto: Columna VENTA.FACTURA_EMT_LINEA.FECCRE
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna VENTA.FACTURA_EMT_LINEA.ID_CREADOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna VENTA.FACTURA_EMT_TIPO.CON_PERIODO
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna VENTA.FACTURA_EMT_TIPO.ES_EXPORTACION
+      SE_TEST: bit (1,1,0) not null default (CONVERT([bit],(0)))
+      ZZ_UNIFICACION_NUEVA: bit (1,1,0) not null
+Distinto: Columna VENTA.FACTURA_EMT_TIPO.VENCIMIENTO
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna VENTA.PARTE_TR_LINEA.FECCRE
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna VENTA.PARTE_TR_LINEA.ID_CREADOR
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna VENTA.PLANIFICACION_VENTA.EJECUTAR_EL
+      SE_TEST: datetime2 (8,27,7) not null default ('0001-01-01T00:00:00.0000000')
+      ZZ_UNIFICACION_NUEVA: datetime2 (8,27,7) not null
+Distinto: Columna VENTA.REMESA_FAE.ACREEDOR
+      SE_TEST: varchar (255,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (255,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.ENTIDAD
+      SE_TEST: varchar (4,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (4,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.ID_CUENTA
+      SE_TEST: int (4,10,0) not null default ((0))
+      ZZ_UNIFICACION_NUEVA: int (4,10,0) not null
+Distinto: Columna VENTA.REMESA_FAE.NIF_ACREEDOR
+      SE_TEST: varchar (15,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (15,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.NIF_PRESENTADOR
+      SE_TEST: varchar (15,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (15,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.OFICINA
+      SE_TEST: varchar (4,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (4,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.PRESENTADOR
+      SE_TEST: varchar (255,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (255,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.SUF_ACREEDOR
+      SE_TEST: varchar (3,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (3,0,0) not null
+Distinto: Columna VENTA.REMESA_FAE.SUF_PRESENTADOR
+      SE_TEST: varchar (3,0,0) not null default ('')
+      ZZ_UNIFICACION_NUEVA: varchar (3,0,0) not null
+Distinto: Función CONTABILIDAD.CC_PREASIENTO_NOMBRE
+      SE_TEST: CREATE FUNCTION[CONTABILIDAD].[CC_PREASIENTO_NOMBRE] (@ID_ELEMENTO int) RETURNS VarChar(255) AS begin declare @resultado VARCHAR (255) select @resultado = SUBSTRING('(' + REFERENCIA + ') ' + NOMBRE, 1...
+      ZZ_UNIFICACION_NUEVA: CREATE FUNCTION [CONTABILIDAD].[CC_PREASIENTO_NOMBRE] (@id_elemento int) RETURNS VarChar(250) AS begin declare @resultado VARCHAR(250) select @resultado = NOMBRE from CONTABILIDAD.PREASIENTO where id ...
+Distinto: Función ENTORNO.CC_ACCION_NOMBRE
+      SE_TEST: CREATE FUNCTION ENTORNO.CC_ACCION_NOMBRE(@ID_ACCION INT) RETURNS VarChar(250) AS begin declare @resultado VARCHAR(250) SELECT @resultado = NOMBRE FROM ENTORNO.ACCION WHERE ID = @ID_ACCION return @resu...
+      ZZ_UNIFICACION_NUEVA: CREATE FUNCTION [ENTORNO].[CC_ACCION_NOMBRE](@ID_ACCION INT) RETURNS VarChar(250) AS begin declare @resultado VARCHAR(250) SELECT @resultado = NOMBRE FROM ENTORNO.ACCION WHERE ID = @ID_ACCION return @...
+Distinto: Función LOGISTICA.CC_PEDIDO_NOMBRE
+      SE_TEST: CREATE FUNCTION[LOGISTICA].[CC_PEDIDO_NOMBRE] (@ID_ELEMENTO int) RETURNS VarChar(255) AS begin declare @resultado VARCHAR (255) select @resultado = SUBSTRING('(' + REFERENCIA + ') ' + NOMBRE, 1, 255) ...
+      ZZ_UNIFICACION_NUEVA: CREATE FUNCTION [LOGISTICA].[CC_PEDIDO_NOMBRE] (@id_elemento int) RETURNS VarChar(250) AS begin declare @resultado VARCHAR(250) select @resultado = NOMBRE from LOGISTICA.PEDIDO where id = @id_elemento...
+Distinto: Función TERCEROS.CC_PERSONA_NOMBRE
+      SE_TEST: create FUNCTION [TERCEROS].[CC_PERSONA_NOMBRE] (@ID int) RETURNS VarChar(600) AS begin declare @resultado VARCHAR(600) select @resultado = '('+ NIF +') ' + APELLIDO +', ' + NOMBRE from TERCEROS.PERSON...
+      ZZ_UNIFICACION_NUEVA: CREATE FUNCTION [TERCEROS].[CC_PERSONA_NOMBRE] (@ID int) RETURNS VarChar(600) AS begin declare @resultado VARCHAR(600) select @resultado = '('+ NIF +') ' + APELLIDOS +', ' + NOMBRE from TERCEROS.PERSO...
+Distinto: Vista ENTORNO.USUARIO_PERMISO
+      SE_TEST: CREATE VIEW[ENTORNO].[USUARIO_PERMISO] AS select CAST(ROW_NUMBER() OVER(ORDER BY IDUSUA ASC) as int) AS ID, IDUSUA, IDPERMISO, SEGURIDAD.OBTENER_ORIGEN (IDUSUA, IDPERMISO) as ORIGEN from ( select t2.I...
+      ZZ_UNIFICACION_NUEVA: CREATE VIEW[ENTORNO].[USUARIO_PERMISO] AS select CAST(ROW_NUMBER() OVER(ORDER BY IDUSUA ASC) as int) AS ID, IDUSUA, IDPERMISO, SEGURIDAD.OBTENER_ORIGEN (IDUSUA, IDPERMISO) as ORIGEN from ( select t2.I...
+Distinto: Vista SEGURIDAD.PERMISOS_HEREDADOS
+      SE_TEST: CREATE VIEW[SEGURIDAD].[PUESTO_PERMISO] AS select CAST(ROW_NUMBER() OVER(ORDER BY t1.IDPUESTO ASC) as int) AS ID , t1.IDPUESTO as IDPUESTO , t2.IDPERMISO as IDPERMISO , SEGURIDAD.OBTENER_ORIGEN_PUESTO...
+      ZZ_UNIFICACION_NUEVA: CREATE VIEW[SEGURIDAD].[PERMISOS_HEREDADOS] AS select CAST(ROW_NUMBER() OVER(ORDER BY t1.IDPUESTO ASC) as int) AS ID , t1.IDPUESTO as IDPUESTO , t2.IDPERMISO as IDPERMISO , SEGURIDAD.OBTENER_ORIGEN_PU...
+Distinto: Índice TERCEROS.INTERLOCUTOR.AK_INTERLOCUTOR
+      SE_TEST: único NONCLUSTERED (ID_PERSONA,ID_SOCIEDAD,ID_CONTACTO)
+      ZZ_UNIFICACION_NUEVA: único NONCLUSTERED (ID_PERSONA,ID_SOCIEDAD,ID_CONTACTO) donde ([ID_PERSONA] IS NOT NULL AND [ID_SOCIEDAD] IS NOT NULL AND [ID_CONTACTO] IS NOT NULL)

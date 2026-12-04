@@ -1,4 +1,6 @@
-﻿Estos pasos los automatiza SistemaDeElementos\Publicacion\unificarMigraciones.exe (proyecto Z_UnificarMigraciones):
+﻿MANUAL: 'Manual - Unificar migraciones.md' (qué lanzar, qué debe ir saliendo en cada paso y qué hacer si falla).
+
+Estos pasos los automatiza SistemaDeElementos\Publicacion\unificarMigraciones.exe (proyecto Z_UnificarMigraciones):
   --comprobar        revisa los requisitos sin modificar nada
   sin opciones       ejecuta o continúa la unificación, pidiendo confirmación antes de cada acción delicada
   --hasta <paso>     se detiene en ese paso (p. ej. --hasta ProbarEnLocalhost, antes de tocar producción)
