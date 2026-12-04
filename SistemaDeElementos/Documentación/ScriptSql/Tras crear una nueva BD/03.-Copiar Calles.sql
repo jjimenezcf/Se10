@@ -82,7 +82,7 @@ BEGIN
         -- CALLE (el índice único real es ID_MUNICIPIO + ID_TIPO_DE_VIA + NOMBRE, ver migración EF Core
         -- 20260818160748_InitialCreate; el ModeloDeDatos/BD/.../CALLE.sql está desactualizado y solo
         -- documentaba ID_MUNICIPIO + NOMBRE. El municipio se resuelve por provincia+nombre y el tipo
-        -- de vía por su SIGLA. Se dedupe por la misma razón que BARRIO/ZONA)
+        -- de vía por su NOMBRE, porque la sigla puede no coincidir entre BD. Se dedupe por la misma razón que BARRIO/ZONA)
         SET @sql = N'
             ;WITH OrigenBase AS (
                 SELECT dmun.ID AS ID_MUNICIPIO, dtv.ID AS ID_TIPO_DE_VIA, ENTORNO.CapitalizarFrase(o.NOMBRE) AS NOMBRE
@@ -92,7 +92,7 @@ BEGIN
                 INNER JOIN ' + @origen + N'.CALLEJERO.TIPO_VIA otv ON otv.ID = o.ID_TIPO_DE_VIA
                 INNER JOIN CALLEJERO.PROVINCIA dprov ON dprov.NOMBRE = op.NOMBRE
                 INNER JOIN CALLEJERO.MUNICIPIO dmun ON dmun.NOMBRE = om.NOMBRE AND dmun.ID_PROVINCIA = dprov.ID
-                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.SIGLA = otv.SIGLA
+                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.ID = (SELECT MIN(x.ID) FROM CALLEJERO.TIPO_VIA x WHERE x.NOMBRE = ENTORNO.CapitalizarFrase(otv.NOMBRE))
             ),
             Origen AS (
                 SELECT ID_MUNICIPIO, ID_TIPO_DE_VIA, NOMBRE,
@@ -125,7 +125,7 @@ BEGIN
                 INNER JOIN ' + @origen + N'.CALLEJERO.CODIGO_POSTAL ocp ON ocp.ID = o.ID_CP
                 INNER JOIN CALLEJERO.PROVINCIA dprov ON dprov.NOMBRE = op.NOMBRE
                 INNER JOIN CALLEJERO.MUNICIPIO dmun ON dmun.NOMBRE = om.NOMBRE AND dmun.ID_PROVINCIA = dprov.ID
-                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.SIGLA = otv.SIGLA
+                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.ID = (SELECT MIN(x.ID) FROM CALLEJERO.TIPO_VIA x WHERE x.NOMBRE = ENTORNO.CapitalizarFrase(otv.NOMBRE))
                 INNER JOIN CALLEJERO.CALLE dcalle ON dcalle.NOMBRE = oc.NOMBRE AND dcalle.ID_MUNICIPIO = dmun.ID AND dcalle.ID_TIPO_DE_VIA = dtv.ID
                 INNER JOIN CALLEJERO.CODIGO_POSTAL dcp ON dcp.CP = ocp.CP
             )
@@ -153,7 +153,7 @@ BEGIN
                 INNER JOIN ' + @origen + N'.CALLEJERO.TIPO_VIA otv ON otv.ID = oc.ID_TIPO_DE_VIA
                 INNER JOIN CALLEJERO.PROVINCIA dprov ON dprov.NOMBRE = op.NOMBRE
                 INNER JOIN CALLEJERO.MUNICIPIO dmun ON dmun.NOMBRE = om.NOMBRE AND dmun.ID_PROVINCIA = dprov.ID
-                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.SIGLA = otv.SIGLA
+                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.ID = (SELECT MIN(x.ID) FROM CALLEJERO.TIPO_VIA x WHERE x.NOMBRE = ENTORNO.CapitalizarFrase(otv.NOMBRE))
                 INNER JOIN CALLEJERO.CALLE dcalle ON dcalle.NOMBRE = oc.NOMBRE AND dcalle.ID_MUNICIPIO = dmun.ID AND dcalle.ID_TIPO_DE_VIA = dtv.ID
                 INNER JOIN CALLEJERO.BARRIO dbarrio ON dbarrio.NOMBRE = ob.NOMBRE AND dbarrio.ID_MUNICIPIO = dmun.ID
             )
@@ -181,7 +181,7 @@ BEGIN
                 INNER JOIN ' + @origen + N'.CALLEJERO.TIPO_VIA otv ON otv.ID = oc.ID_TIPO_DE_VIA
                 INNER JOIN CALLEJERO.PROVINCIA dprov ON dprov.NOMBRE = op.NOMBRE
                 INNER JOIN CALLEJERO.MUNICIPIO dmun ON dmun.NOMBRE = om.NOMBRE AND dmun.ID_PROVINCIA = dprov.ID
-                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.SIGLA = otv.SIGLA
+                INNER JOIN CALLEJERO.TIPO_VIA dtv ON dtv.ID = (SELECT MIN(x.ID) FROM CALLEJERO.TIPO_VIA x WHERE x.NOMBRE = ENTORNO.CapitalizarFrase(otv.NOMBRE))
                 INNER JOIN CALLEJERO.CALLE dcalle ON dcalle.NOMBRE = oc.NOMBRE AND dcalle.ID_MUNICIPIO = dmun.ID AND dcalle.ID_TIPO_DE_VIA = dtv.ID
                 INNER JOIN CALLEJERO.ZONA dzona ON dzona.NOMBRE = oz.NOMBRE AND dzona.ID_MUNICIPIO = dmun.ID
             )
