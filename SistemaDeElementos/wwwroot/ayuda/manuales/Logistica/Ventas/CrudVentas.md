@@ -38,7 +38,10 @@ stateDiagram-v2
 1. **Crear**: cliente, almacén (ha de estar activo) y nombre.
 2. En el apartado de **líneas** añada el **material**, la cantidad, el precio y el descuento. Al editarla se muestran, a la derecha bajo
    el descuento y el importe, el *Precio almacén* (valor medio del stock a la fecha de solicitud) y el *Margen*. En el apartado de
-   líneas la columna del material se titula *Material*.
+   líneas la columna del material se titula *Material*. Al añadirla, al elegir el material se muestra delante de la cantidad su
+   **Stock** (sólo lectura) en el almacén a la fecha en que saldrá: la *Servir el* de la cabecera o, si no la tiene, hoy.
+   En la cabecera, la fecha de servicio se titula **Servir el** mientras el documento no se ha servido y **Servido el** cuando está
+   sirviéndose o facturado.
 3. Aplique **Servir** y, cuando toque, **Facturar**.
 
 Atajo: al crear una línea, a la derecha están los checks **Dar por servido** y **Dar por prefacturado**. Con el documento solicitado,

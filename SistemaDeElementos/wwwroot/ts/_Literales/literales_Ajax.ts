@@ -231,7 +231,8 @@ const Ajax = {
             Ventas: {
                 CrearVenta: 'epCrearVenta',
                 ModificarLineaServida: 'epModificarLineaServida',
-                CambiarDatos: 'epCambiarDatos'
+                CambiarDatos: 'epCambiarDatos',
+                StockAFecha: 'epStockAFecha'
             },
             DevolucionesDeVenta: {
                 DevolverLineaDeVenta: 'epDevolverLineaDeVenta',

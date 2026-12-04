@@ -50,6 +50,26 @@ namespace ModeloDeDto.Logistica
         public string Unitario { get; set; }
 
         //--------------------------------------------
+        // sólo al crear: stock del material en el almacén a la fecha en que saldrá (la "Servido el" del documento o, si no la tiene, hoy); lo
+        // pide la modal al elegir el material (ver VentasController.epStockAFecha y Logistica.Dsa_LeerStock)
+        [IUPropiedad(
+           Etiqueta = "Stock",
+           Tipo = typeof(decimal),
+           Ayuda = "stock del material en el almacén a la fecha en que sale (la de \"Servido el\" del documento de venta o, si no la tiene, hoy)",
+           TipoDeControl = enumTipoControl.Editor,
+           Alineada = enumAliniacion.derecha,
+           EditableAlCrear = false,
+           EditableAlEditar = false,
+           VisibleAlEditar = false,
+           VisibleEnGrid = false,
+           Obligatorio = false,
+           Formato = enumFormato.Numero_6,
+           Fila = 2,
+           Columna = 0)
+        ]
+        public decimal? Stock { get; set; }
+
+        //--------------------------------------------
         [IUPropiedad(
            Etiqueta = "Cantidad",
            Tipo = typeof(decimal),
@@ -60,7 +80,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = true,
            Formato = enumFormato.Numero_6,
            Fila = 2,
-           Columna = 0)
+           Columna = 1)
         ]
         public decimal Cantidad { get; set; }
 
@@ -75,7 +95,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = true,
            Formato = enumFormato.Numero_6,
            Fila = 2,
-           Columna = 1)
+           Columna = 2)
         ]
         public decimal Precio { get; set; }
 
@@ -90,7 +110,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Porcentaje,
            Fila = 2,
-           Columna = 2)
+           Columna = 3)
         ]
         public decimal? Descuento { get; set; }
 
@@ -106,7 +126,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Moneda,
            Fila = 2,
-           Columna = 3)
+           Columna = 4)
         ]
         public decimal Importe { get; set; }
 
@@ -123,7 +143,7 @@ namespace ModeloDeDto.Logistica
            Formato = enumFormato.Moneda,
            MantenerHuecoDeLaIzquierda = true,
            Fila = 3,
-           Columna = 2)
+           Columna = 3)
         ]
         public decimal? PrecioAlmacen { get; set; }
 
@@ -140,7 +160,7 @@ namespace ModeloDeDto.Logistica
            Formato = enumFormato.Porcentaje,
            MantenerHuecoDeLaIzquierda = true,
            Fila = 3,
-           Columna = 3)
+           Columna = 4)
         ]
         public decimal? Margen { get; set; }
 
@@ -159,7 +179,7 @@ namespace ModeloDeDto.Logistica
             OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_AlCambiarLineaServida) + "(this)",
             MantenerHuecoDeLaIzquierda = true,
             Fila = 4,
-            Columna = 3
+            Columna = 4
             )
         ]
         public bool DarPorServido { get; set; }
@@ -175,7 +195,7 @@ namespace ModeloDeDto.Logistica
             OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_AlCambiarLineaPrefacturada) + "(this)",
             MantenerHuecoDeLaIzquierda = true,
             Fila = 5,
-            Columna = 3
+            Columna = 4
             )
         ]
         public bool DarPorPrefacturado { get; set; }

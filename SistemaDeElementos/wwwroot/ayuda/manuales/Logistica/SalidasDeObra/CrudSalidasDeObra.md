@@ -36,7 +36,7 @@ puesto). Sin él, los iconos de servir, parcial, anular y devolver se ven desact
 - **Expediente**: a qué obra va. Ha de estar en una etapa en la que se le puedan asociar presupuestos o en ejecución, y ser de la
   misma sociedad que el almacén.
 - **Solicitado el**: cuándo se pide. Puede quedar vacía mientras se cumplimenta; al solicitarla (*DSO: Solicitar*) o al empezar a servirla, si no tiene, se pone la de hoy. No puede ser anterior o igual al último cierre contable de la sociedad del almacén ni posterior a *Entregarla el*.
-- **Entregarla el**: para cuándo se necesita (puede quedar vacía: las líneas se piden entonces para hoy).
+- **Entregarla el**: para cuándo se necesita (puede quedar vacía: las líneas se piden entonces para hoy). Cuando la salida está *Sirviendo* o *Cerrada* se titula **Entregada el**.
 - **Solicitado**, **Servido**, **Devuelto** y **Pendiente**: en **euros**. Lo servido va a su precio de salida, lo pendiente al precio medio del almacén hoy (al que saldría) y lo devuelto a su precio de devolución; lo solicitado es lo servido más lo pendiente.
 - **Valor en obra**: lo servido menos lo devuelto, en euros, al precio de salida de cada línea.
 
@@ -47,7 +47,7 @@ puesto). Sin él, los iconos de servir, parcial, anular y devolver se ven desact
 1. **Crear**: almacén, expediente y nombre. *Solicitado el* y *Entregarla el* pueden quedar vacías.
 2. En el **Detalle** añada una línea por material: unitario (sólo **materiales**, es decir, unitarios cuya naturaleza es de la clase *Material*; los servicios no se pueden pedir), cantidad y, si ya se sabe, **Servida el**: el día en que se sirve, que será el
    de su salida del almacén (posterior al último cierre contable y no posterior a hoy; si la deja en blanco, al servirla se pone la del día).
-   Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al salir de la cantidad (o de *Servida el*, si ya hay cantidad) se muestran el
+   En la modal se titula **Servir el** al añadir la línea y al editar una pendiente, y **Servida el** al editar una ya servida. Se puede cambiar mientras la línea no se sirve; una vez servida ya no: si hay un error, anule la salida o devuelva el material. Al salir de la cantidad (o de *Servida el*, si ya hay cantidad) se muestran el
    **Stock a fecha** y el **Precio de salida** del material en el almacén (con el importe) a la fecha en que saldrá: su *Servida el* o, si no la tiene, hoy (no se sabe lo que habrá en el futuro): si es menor que lo pedido, el almacén no
    podrá servirlo sin una compra previa. En una línea servida, el stock es el que quedó a su fecha de servida y el precio, el de su salida.
    A la derecha, sólo al crear la línea, **Dar por solicitado**, **Dar por servido** y **Cerrar documento**: con *Dar por solicitado*,

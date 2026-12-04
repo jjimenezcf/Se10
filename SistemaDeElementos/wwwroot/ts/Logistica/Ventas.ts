@@ -445,6 +445,8 @@ namespace Logistica {
         protected DespuesDeMapearElementoDevuelto(panel: HTMLDivElement, peticion: ApiDeAjax.DescriptorAjax): void {
             super.DespuesDeMapearElementoDevuelto(panel, peticion);
             this.AjustarCambiarDatos();
+            // hasta que se sirve, la fecha es la prevista: "Servir el"; servido o facturado, "Servido el"
+            Log_CambiarEtiqueta(panel, ltrPropiedades.Logistica.Venta.ServidoEl, this.EstaServido || this.EstaFacturado ? 'Servido el' : 'Servir el');
         }
 
         // "Cambiar datos" sólo en la etapa de solicitud, o en la de servicio si no tiene devoluciones (el servidor valida además la

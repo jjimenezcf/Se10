@@ -165,6 +165,7 @@ namespace ltrPropiedades {
                 cantidad: 'cantidad',
                 precio: 'precio',
                 descuento: 'descuento',
+                stock: 'stock',
                 importe: 'importe',
                 cantidadDevuelta: 'cantidaddevuelta',
                 // checks de la modal de crear (ver Logistica.Dsa_AlCambiarLineaServida)
@@ -197,6 +198,13 @@ namespace ltrPropiedades {
                 Precio: 'Precio',
                 Importe: 'Importe'
             },
+            // parámetros de epStockAFecha (ver VentasController y Logistica.Dsa_LeerStock)
+            StockAFecha: {
+                IdElemento: 'IdElemento',
+                IdUnitario: 'IdUnitario',
+                ServidoEl: 'ServidoEl'
+            },
+            ServidoEl: 'servidoel',
             // modal de "Cambiar datos" del menú de edición (ver CambiarDatosDeVentaDto) y lo que se lee del documento de venta editado
             CambiarDatos: {
                 IdElemento: 'IdElemento',

@@ -27,6 +27,7 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.PrecioAlmacen, x => x.Ignore())
                 .ForMember(dto => dto.Margen, x => x.Ignore())
                 .ForMember(dto => dto.CantidadDevuelta, x => x.Ignore())
+                .ForMember(dto => dto.Stock, x => x.Ignore())
                 .ForMember(dto => dto.DarPorServido, x => x.Ignore())
                 .ForMember(dto => dto.DarPorPrefacturado, x => x.Ignore());
                 CreateMap<LineaDeUnaVentaDto, LineaDeUnaVentaDtm>()

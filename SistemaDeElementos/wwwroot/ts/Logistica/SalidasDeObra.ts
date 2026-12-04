@@ -331,6 +331,9 @@ namespace Logistica {
         orden.value = (valor + incremento).toString();
         editor.UltimoOrdenPropuesto = valor + incremento;
 
+        // la línea nueva aún no se ha servido: su fecha es la prevista
+        Log_CambiarEtiqueta(modal, ltrPropiedades.Logistica.SalidaDeObra.linea.servidaEl, 'Servir el');
+
         const unitario = ApiControl.BuscarControl(modal, ltrPropiedades.Logistica.SalidaDeObra.linea.unitario, true) as HTMLInputElement;
         unitario.focus();
     }
@@ -533,6 +536,20 @@ namespace Logistica {
             return document.getElementById('grid-de-detalle-lineasdeunasalidadeobra-tabla') as HTMLDivElement;
         }
 
+        public get ModalDeEdicionDeLineas(): HTMLDivElement {
+            return this.ModalParaEditarRelacion(ltrEspanes.Logistica.SalidasDeObra.Lineas);
+        }
+
+        // Al editar una línea: servida (tiene su salida del almacén), "Servida el"; pendiente, "Servir el"
+        public Expansor_DespuesDeMapearLosDatosEditados(peticion: ApiDeAjax.DescriptorAjax, modalDeEdicion: HTMLDivElement, modoDeAcceso: ModoAcceso.enumModoDeAccesoDeDatos) {
+            super.Expansor_DespuesDeMapearLosDatosEditados(peticion, modalDeEdicion, modoDeAcceso);
+            const modalDeLineas = this.ModalDeEdicionDeLineas;
+            if (Definido(modalDeLineas) && modalDeEdicion.id === modalDeLineas.id) {
+                const servida = EsTrue(ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.Logistica.SalidaDeObra.linea.servida, false));
+                Log_CambiarEtiqueta(modalDeEdicion, ltrPropiedades.Logistica.SalidaDeObra.linea.servidaEl, servida ? 'Servida el' : 'Servir el');
+            }
+        }
+
         public get IdReferenciaCrearLinea(): string {
             return this._idPanelEdicion + `-lineasdeunasalidadeobra-mcr-${enumPostfijoControl.Referencia}`;
         }
@@ -610,6 +627,8 @@ namespace Logistica {
             super.DespuesDeMapearElementoDevuelto(panel, peticion);
             ApiDeMenuFlotante.DesbloquearOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.Logistica.SalidasDeObra.Servir, ltrMenus.enumOrigen.edicion, this.SePuedeServir);
             this.AjustarLineasSegunEtapa();
+            // sirviéndose o cerrada ya se ha entregado: "Entregada el"; antes, "Entregarla el"
+            Log_CambiarEtiqueta(panel, ltrPropiedades.Logistica.SalidaDeObra.EntregarlaEl, this.EstaSirviendo || this.EstaCerrada ? 'Entregada el' : 'Entregarla el');
 
             // tras una acción (p.e. servir en cumplimentación pasa a sirviendo con una transición del sistema) si el estado ha cambiado se
             // recargan los hitos

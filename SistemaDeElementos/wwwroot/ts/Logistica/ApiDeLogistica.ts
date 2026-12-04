@@ -173,8 +173,50 @@ namespace Logistica {
         orden.value = (valor + incremento).toString();
         editor.UltimoOrdenPropuesto = valor + incremento;
 
+        // el stock se calcula al elegir el material (ver Dsa_LeerStock); hasta entonces, en blanco
+        const stock = ApiControl.BuscarEditor(modal, ltrPropiedades.Logistica.Venta.linea.stock) as HTMLInputElement;
+        if (Definido(stock)) stock.value = '';
+
         let unitario = ApiControl.BuscarControl(modal, ltrPropiedades.Logistica.Venta.linea.unitario, true) as HTMLInputElement;
         unitario.focus();
+    }
+
+    // Stock del material elegido en la modal de añadir línea, en el almacén del documento de venta a la fecha en que saldrá: la "Servido el"
+    // de la cabecera o, si no la tiene, hoy (VentasController.epStockAFecha). Sin material, en blanco
+    export function Dsa_LeerStock(modal: HTMLDivElement): void {
+        const editor = Crud.crudMnt.crudDeEdicion as CrudEdicionVenta;
+        const propiedades = ltrPropiedades.Logistica.Venta;
+        const stock = Definido(modal) ? ApiControl.BuscarEditor(modal, propiedades.linea.stock) as HTMLInputElement : null;
+        if (!Definido(editor) || !Definido(stock))
+            return;
+        stock.value = '';
+        const lista = ApiControl.BuscarListaDinamicaPorPropiedad(modal, propiedades.linea.unitario) as HTMLInputElement;
+        const idUnitario = Definido(lista) ? Numero(lista.getAttribute(atListasDinamicas.idSeleccionado)) : 0;
+        const idVenta = Numero(ObtenerPropiedad(editor.Registro, literal.id, 0, false));
+        if (!(idUnitario > 0) || !(idVenta > 0))
+            return;
+
+        let parametros: Array<Parametro> = new Array<Parametro>();
+        parametros.push(new Parametro(propiedades.StockAFecha.IdElemento, idVenta));
+        parametros.push(new Parametro(propiedades.StockAFecha.IdUnitario, idUnitario));
+        const servidoEl = ObtenerPropiedad(editor.Registro, propiedades.StockAFecha.ServidoEl, '', false);
+        if (!IsNullOrEmpty(servidoEl))
+            parametros.push(new Parametro(propiedades.StockAFecha.ServidoEl, servidoEl));
+
+        ApiDePeticiones.EjecutarPeticion(editor, ltrControladores.Logistica.Ventas, Ajax.EndPoint.Logistica.Ventas.StockAFecha, parametros, new Array<Parametro>())
+            .then((peticion) => AsignarValor(stock, Numero(ObtenerPropiedadJson(peticion.resultado.datos, 'stock'))))
+            .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
+    }
+
+    // Cambia el texto de la etiqueta del control de una propiedad (p. ej. "Servido el" / "Servir el" según la etapa); si no está, no hace nada
+    export function Log_CambiarEtiqueta(panel: HTMLDivElement, propiedad: string, texto: string): void {
+        if (!Definido(panel))
+            return;
+        const control = ApiControl.BuscarControl(panel, propiedad, false);
+        const contenedor = Definido(control) && Definido(control.parentElement) ? control.parentElement.parentElement : null;
+        const etiqueta = Definido(contenedor) ? contenedor.querySelector('label') as HTMLLabelElement : null;
+        if (Definido(etiqueta) && etiqueta.textContent !== texto)
+            etiqueta.textContent = texto;
     }
 
     // "Dar por prefacturado" exige "Dar por servido": al marcarlo se marca servido
@@ -234,6 +276,8 @@ namespace Logistica {
             AsignarValor(precio, ObtenerPropiedad(unitario, ltrPropiedades.Maestros.unitario.venta, 0));
         }
         Dsa_CalcularImportesDeLinea();
+        if (editor.EstaCreandoUnaLinea)
+            Dsa_LeerStock(modal);
     }
 
     export function Ped_InicializarModalParaCrearLineas(incremento: number) {
