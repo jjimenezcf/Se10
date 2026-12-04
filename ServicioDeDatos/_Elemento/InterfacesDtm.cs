@@ -525,6 +525,27 @@ namespace ServicioDeDatos.Elemento
 
     }
 
+    // Línea de un documento de logística que mueve el almacén (línea de venta, de salida de obra o de devolución de obra): apunta a su
+    // movimiento de almacén, que a su vez apunta a ella (MovimientoDeAlmacenDtm.IdLineaDeVenta, IdLineaDeSalidaDeObra, IdLineaDeDevolucionDeObra).
+    // Mientras está pendiente es null. La fecha en que se sirvió o se recibió es la RealizadoEl del movimiento: no se guarda en la línea.
+    // Lo asignan los extensores tras crear (y barrer) el movimiento y lo quitan antes de borrarlo (ver ExtensorDeAlmacenes.EngancharMovimiento)
+    public interface IMovimientoDeAlmacen
+    {
+        int? IdMovimientoDeAlmacen { get; set; }
+        ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
+    }
+
+    // Registro que puede generar dos movimientos de almacén, cada uno con un papel fijo según su negocio:
+    //   - línea de una regularización: el primero es el de cantidad (stock inicial, incremento o decremento) y el segundo el ajuste de precio
+    //   - (cesión entre almacenes: el primero la salida del almacén de origen y el segundo la entrada en el de destino)
+    // Siempre se rellena antes el primero: si sólo hay uno (p.e. un ajuste de precio sin cambio de cantidad) va en IdMovimientoDeAlmacen,
+    // así "ha movido el almacén" es IdMovimientoDeAlmacen != null para todos (ver ExtensorDeAlmacenes.EngancharSegundoMovimiento)
+    public interface IDosMovimientosDeAlmacen : IMovimientoDeAlmacen
+    {
+        int? IdSegundoMovimiento { get; set; }
+        ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm SegundoMovimiento { get; set; }
+    }
+
     public class CrearDtm<T> where T : new()
     {
         private T t;

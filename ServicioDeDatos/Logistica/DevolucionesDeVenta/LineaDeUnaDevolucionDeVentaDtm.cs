@@ -11,8 +11,12 @@ namespace ServicioDeDatos.Logistica
     // Línea de una devolución de venta: lo que se devuelve de una línea de un documento de venta, al precio y descuento al que se vendió
     // (se copian de la línea vendida y no se modifican); el importe, sin iva, es lo que se abona
     [Table(Tablas.DEVOLUCIONVENTA + "_" + nameof(Sufijo.LINEA), Schema = Esquemas.LOGISTICA)]
-    public class LineaDeUnaDevolucionDeVentaDtm : RegistroDtm, IDetalle, IAuditoria
+    public class LineaDeUnaDevolucionDeVentaDtm : RegistroDtm, IDetalle, IAuditoria, IMovimientoDeAlmacen
     {
+        // la entrada en el almacén de lo devuelto, al aceptar la devolución (ver IMovimientoDeAlmacen)
+        public int? IdMovimientoDeAlmacen { get; set; }
+        public MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
+
         public int IdElemento { get; set; }
         public DevolucionDeVentaDtm Elemento { get; set; }
         IElementoDtm IDetalle.Elemento => Elemento;
@@ -63,6 +67,8 @@ namespace ServicioDeDatos.Logistica
             modelBuilder.Entity<LineaDeUnaDevolucionDeVentaDtm>().Property(nameof(LineaDeUnaDevolucionDeVentaDtm.Cantidad)).HasColumnName(ICampos.CANTIDAD).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaDevolucionDeVentaDtm>().Property(nameof(LineaDeUnaDevolucionDeVentaDtm.Precio)).HasColumnName(ICampos.PRECIO).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaDevolucionDeVentaDtm>().Property(nameof(LineaDeUnaDevolucionDeVentaDtm.Descuento)).HasColumnName(ICampos.DESCUENTO).HasColumnType(IDominio.PORCENTAJE_MENOR_100).IsRequired(false);
+
+            ApiDeRegistroDtm.DefinirCampoFk<LineaDeUnaDevolucionDeVentaDtm>(modelBuilder, nameof(LineaDeUnaDevolucionDeVentaDtm.MovimientoDeAlmacen), nameof(LineaDeUnaDevolucionDeVentaDtm.IdMovimientoDeAlmacen), ICampos.ID_MOVIMIENTO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<LineaDeUnaDevolucionDeVentaDtm>(modelBuilder);
         }

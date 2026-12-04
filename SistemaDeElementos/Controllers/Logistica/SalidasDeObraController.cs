@@ -169,7 +169,7 @@ namespace MVCSistemaDeElementos.Controllers
             if (ApiDePermisos.LeerModoDeAcceso(Contexto, enumNegocio.SalidaObra, salida.Id) == enumModoDeAccesoDeDatos.SinPermiso)
                 GestorDeErrores.Emitir($"El usuario {Contexto.DatosDeConexion.Login} no tiene acceso a la {enumNegocio.SalidaObra.Singular(true)}");
 
-            var fecha = (parametros.LeerValor<DateTime?>(nameof(ServicioParcialDto.Fecha), null) ?? linea.FechaDeServicio(salida)).Date;
+            var fecha = (parametros.LeerValor<DateTime?>(nameof(ServicioParcialDto.Fecha), null) ?? linea.FechaDeServicio(Contexto, salida)).Date;
             var stock = salida.StockA(Contexto, linea.IdUnitario, fecha);
             var datos = new ServicioParcialDto
             {
@@ -198,7 +198,7 @@ namespace MVCSistemaDeElementos.Controllers
             var salida = Contexto.SeleccionarPorId<SalidaDeObraDtm>(idSalida);
             if (ApiDePermisos.LeerModoDeAcceso(Contexto, enumNegocio.SalidaObra, salida.Id) == enumModoDeAccesoDeDatos.SinPermiso)
                 GestorDeErrores.Emitir($"El usuario {Contexto.DatosDeConexion.Login} no tiene acceso a la {enumNegocio.SalidaObra.Singular(true)}");
-            var fecha = (servidaEl ?? DateTime.Today).Date;
+            var fecha = (servidaEl ?? salida.FechaDeServicioPrevista()).Date;
             var (stock, precio) = salida.StockYPrecioDeSalida(Contexto, idUnitario, fecha);
             return (new { Stock = stock, Precio = precio, Fecha = fecha }, null);
         });

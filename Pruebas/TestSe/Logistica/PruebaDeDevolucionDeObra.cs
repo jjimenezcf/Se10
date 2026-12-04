@@ -300,9 +300,11 @@ namespace TestLogistica
 
             var linea = _devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(_contexto, usarLaCache: false).Single();
             _informe.Comprobar(linea.Recibida && linea.Precio > 0, $"la línea está recibida a {linea.Precio:N4}, el precio medio del material en la obra",
-                $"recibida el {linea.RecibidaEl:dd/MM/yyyy} a {linea.Precio:N4}");
+                $"recibida el {linea.FechaDelMovimiento(_contexto):dd/MM/yyyy} a {linea.Precio:N4}");
 
             var entrada = _contexto.Set<MovimientoDeAlmacenDtm>().FirstOrDefault(m => m.IdLineaDeDevolucionDeObra == linea.Id);
+            _informe.Comprobar(entrada is not null && linea.IdMovimientoDeAlmacen == entrada.Id, "la línea apunta a su entrada en el almacén",
+                $"apunta a {linea.IdMovimientoDeAlmacen}");
             _informe.Comprobar(entrada is not null && entrada.Cantidad == linea.Cantidad && entrada.Precio == linea.Precio,
                 "su entrada en el almacén tiene su cantidad y su precio", entrada is null ? "no hay entrada" : $"entrada de {entrada.Cantidad:0.####} a {entrada.Precio:N4}");
             _informe.Comprobar(entrada?.IdUsuaCrea == _usuario.Id, $"la entrada la ha hecho el usuario '{_usuario.Login}'", $"la ha hecho el usuario {entrada?.IdUsuaCrea}");

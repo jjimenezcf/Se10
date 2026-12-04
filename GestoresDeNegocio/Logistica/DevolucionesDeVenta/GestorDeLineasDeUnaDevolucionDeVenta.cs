@@ -31,7 +31,9 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.Aceptada, x => x.Ignore())
                 .ForMember(dto => dto.Cancelada, x => x.Ignore());
                 CreateMap<LineaDeUnaDevolucionDeVentaDto, LineaDeUnaDevolucionDeVentaDtm>()
-                .ForMember(dtm => dtm.LineaDeVenta, dto => dto.Ignore());
+                .ForMember(dtm => dtm.LineaDeVenta, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore());
             }
         }
 
@@ -77,6 +79,8 @@ namespace GestoresDeNegocio.Logistica
                 if (parametros.Insertando && linea.Orden <= 0)
                     linea.Orden = devolucion.SiguienteOrden(Contexto);
                 linea.ValidarLinea(Contexto, devolucion);
+                // la entrada en el almacén la engancha el sistema al aceptar (ver IMovimientoDeAlmacen): al editarla se conserva
+                linea.IdMovimientoDeAlmacen = parametros.Insertando ? null : ((LineaDeUnaDevolucionDeVentaDtm)parametros.registroEnBd).IdMovimientoDeAlmacen;
             }
         }
 

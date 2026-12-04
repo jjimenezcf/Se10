@@ -75,6 +75,9 @@ namespace ServicioDeDatos.Logistica
         public static string Accion_AnularSobranteDeObra => nameof(Accion_AnularSobranteDeObra);
         // al anular la recepción de una línea de una devolución de obra (ver ExtensorDeDevolucionesDeObra)
         public static string Accion_AnularDevolucionDeObra => nameof(Accion_AnularDevolucionDeObra);
+        // al enganchar (o desenganchar) un registro a su movimiento (ver IMovimientoDeAlmacen y ExtensorDeAlmacenes.EngancharMovimiento): los
+        // gestores que no admiten modificaciones (entregas y devoluciones de pedidos) la dejan pasar
+        public static string Accion_EngancharMovimiento => nameof(Accion_EngancharMovimiento);
 
     }
 
@@ -112,7 +115,9 @@ namespace ServicioDeDatos.Logistica
         // devolución de compra: la salida de lo devuelto de una entrega (también lleva IdLineaDeRecepcion, la de la entrega devuelta)
         public int? IdLineaDevolucion { get; set; }
         public DevolucionDeEntregaDtm LineaDeDevolucion { get; set; }
+        // regularización: la línea del recuento que lo genera (hasta dos movimientos por línea, ver IDosMovimientosDeAlmacen)
         public int? IdLineaInventario { get; set; }
+        public LineasDeUnaRegularizacionDtm LineaDeInventario { get; set; }
 
         // venta de material: la salida de lo vendido en la línea de un documento de venta
         public int? IdLineaDeVenta { get; set; }
@@ -184,7 +189,7 @@ namespace ServicioDeDatos.Logistica
             ApiDeRegistroDtm.DefinirCampoFk<MovimientoDeAlmacenDtm>(modelBuilder, nameof(MovimientoDeAlmacenDtm.LineaDeSalidaDeObra), nameof(MovimientoDeAlmacenDtm.IdLineaDeSalidaDeObra), ICampos.ID_LINEA_SALIDA_OBRA, requerida: false, unico: false);
             ApiDeRegistroDtm.DefinirCampoFk<MovimientoDeAlmacenDtm>(modelBuilder, nameof(MovimientoDeAlmacenDtm.SobranteDeObra), nameof(MovimientoDeAlmacenDtm.IdSobranteDeObra), ICampos.ID_SOBRANTE_OBRA, requerida: false, unico: false);
             ApiDeRegistroDtm.DefinirCampoFk<MovimientoDeAlmacenDtm>(modelBuilder, nameof(MovimientoDeAlmacenDtm.LineaDeDevolucionDeObra), nameof(MovimientoDeAlmacenDtm.IdLineaDeDevolucionDeObra), ICampos.ID_LINEA_DEVOLUCION_OBRA, requerida: false, unico: false);
-            modelBuilder.Entity<MovimientoDeAlmacenDtm>().Property(p => p.IdLineaInventario).HasColumnName(ICampos.ID_LINEA_INVENTARIO).HasColumnType(IDominio.INT).IsRequired(false);
+            ApiDeRegistroDtm.DefinirCampoFk<MovimientoDeAlmacenDtm>(modelBuilder, nameof(MovimientoDeAlmacenDtm.LineaDeInventario), nameof(MovimientoDeAlmacenDtm.IdLineaInventario), ICampos.ID_LINEA_INVENTARIO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<MovimientoDeAlmacenDtm>(modelBuilder);
         }

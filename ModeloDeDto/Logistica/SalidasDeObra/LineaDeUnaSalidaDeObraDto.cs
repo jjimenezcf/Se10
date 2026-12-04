@@ -57,16 +57,17 @@ namespace ModeloDeDto.Logistica
         public string Unitario { get; set; }
 
         //--------------------------------------------
-        // fecha en la que se sirve (la del movimiento de salida del almacén): se puede indicar mientras la línea no se sirve (no posterior a hoy y
-        // posterior al último cierre contable); al servirla se usa ésta y, si no hay, hoy. Servida ya no se cambia (ver GestorDeLineasDeUnaSalidaDeObra.AntesDePersistir)
+        // fecha en la que se sirvió: la RealizadoEl de su salida del almacén (ver IMovimientoDeAlmacen y
+        // GestorDeLineasDeUnaSalidaDeObra.DespuesDeMapearElElemento); pendiente, en blanco: se sirve a la "Entregarla el" de la cabecera o
+        // hoy (ver ExtensorDeSalidasDeObra.FechaDeServicio)
         [IUPropiedad(
            Etiqueta = "Servida el",
-           Ayuda = "fecha en la que se sirve la línea (sale del almacén a la obra): posterior al último cierre contable y no posterior a hoy; si no se indica, la del día en que se sirve. Una vez servida no se cambia",
+           Ayuda = "fecha en la que salió la línea del almacén a la obra (la de su movimiento de almacén); pendiente, en blanco: se sirve a la \"Entregarla el\" de la cabecera o, si no la tiene o es posterior, hoy",
            TipoDeControl = enumTipoControl.SelectorDeFecha,
+           EditableAlCrear = false,
+           EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Fecha,
-           // al salir, si ya hay cantidad, se vuelven a leer el stock y el precio a esa fecha (ver Logistica.Dso_AlSalirDeServidaEl)
-           OnBlur = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dso_AlSalirDeServidaEl) + "(this)",
            Fila = 1,
            Columna = 2)
         ]

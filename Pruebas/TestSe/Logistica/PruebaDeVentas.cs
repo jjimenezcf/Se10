@@ -122,6 +122,8 @@ namespace TestLogistica
             _salida = salidas[0];
             _informe.Comprobar(_salida.Cantidad == _config.CantidadAVender, $"salen {_config.CantidadAVender}", $"salen {_salida.Cantidad}");
             _informe.Comprobar(_salida.RealizadoEl.Date == DateTime.Today, "con fecha de hoy");
+            var lineaServida = _contexto.SeleccionarPorId<LineaDeUnaVentaDtm>((int)_salida.IdLineaDeVenta, usarLaCache: false);
+            _informe.Comprobar(lineaServida.IdMovimientoDeAlmacen == _salida.Id, "la línea apunta a su salida del almacén", $"apunta a {lineaServida.IdMovimientoDeAlmacen}");
             _informe.Comprobar(Stock() == _stockAntesDeVender - _config.CantidadAVender, $"el stock baja a {_stockAntesDeVender - _config.CantidadAVender:0.####}", $"es {Stock():0.####}");
 
             if (_conVariacion)
@@ -216,6 +218,7 @@ namespace TestLogistica
             _informe.Comprobar(_venta.EstaEnLaEtapa(enumEtapasDeVenta.DSA_Etapa_Solicitud), "el documento de venta está solicitado", $"está en '{_venta.Estado(_contexto).Nombre}'");
             _informe.Comprobar(_venta.ServidoEl is null, "ya no está servido");
             _informe.Comprobar(_venta.SalidasDelAlmacen(_contexto).Count == 0, "no tiene salidas del almacén");
+            _informe.Comprobar(_venta.Detalles<LineaDeUnaVentaDtm>(_contexto, usarLaCache: false).All(l => l.IdMovimientoDeAlmacen is null), "sus líneas ya no apuntan a ningún movimiento");
             _informe.Comprobar(Stock() == _stockAntesDeVender, $"el stock vuelve a {_stockAntesDeVender:0.####}", $"es {Stock():0.####}");
 
             if (_salida?.IdPreasiento is int idPreasiento)

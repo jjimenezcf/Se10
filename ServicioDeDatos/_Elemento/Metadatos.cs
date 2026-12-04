@@ -672,6 +672,7 @@ namespace ServicioDeDatos.Elemento
         internal const string STOCK = nameof(STOCK);
         internal const string REALIZADO_EL = nameof(REALIZADO_EL);
         internal const string ID_MOVIMIENTO = nameof(ID_MOVIMIENTO);
+        internal const string ID_SEGUNDO_MOVIMIENTO = nameof(ID_SEGUNDO_MOVIMIENTO);
         internal const string ID_LINEA = nameof(ID_LINEA);
         internal const string ID_LINEA_RECEPCION = nameof(ID_LINEA_RECEPCION);
         internal const string ID_LINEA_DEVOLUCION = nameof(ID_LINEA_DEVOLUCION);

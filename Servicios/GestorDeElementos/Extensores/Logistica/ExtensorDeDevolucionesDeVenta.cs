@@ -190,6 +190,8 @@ namespace GestorDeElementos.Extensores
                     RealizadoEl = fecha,
                     IdLineaDeDevolucionDeVenta = linea.Id
                 }.InsertarComoAdministrador(contexto);
+                // la línea queda enganchada a su entrada (ver IMovimientoDeAlmacen)
+                linea.EngancharMovimiento(contexto, movimiento);
                 entradas.Add($"Línea {linea.Orden}: {movimiento.Referencia(contexto)} en el almacén '{venta.Almacen(contexto).Expresion}', cantidad {linea.Cantidad:0.####}, valorada a {movimiento.Precio:N4}");
             }
 

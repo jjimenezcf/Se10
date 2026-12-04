@@ -294,8 +294,8 @@ namespace TestLogistica
                 $"está en '{_salida.Estado(_contexto).Nombre}'");
 
             var linea = _salida.Detalles<LineaDeUnaSalidaDeObraDtm>(_contexto, usarLaCache: false).Single();
-            _informe.Comprobar(linea.Servida(_contexto) && linea.ServidaEl?.Date == DateTime.Today && linea.Precio > 0,
-                $"la línea está servida hoy a {linea.Precio:N4}, el precio medio del material en el almacén", $"servida el {linea.ServidaEl:dd/MM/yyyy} a {linea.Precio:N4}");
+            _informe.Comprobar(linea.Servida(_contexto) && linea.FechaDelMovimiento(_contexto) == DateTime.Today && linea.Precio > 0,
+                $"la línea está servida hoy a {linea.Precio:N4}, el precio medio del material en el almacén", $"servida el {linea.FechaDelMovimiento(_contexto):dd/MM/yyyy} a {linea.Precio:N4}");
 
             var salida = _contexto.Set<MovimientoDeAlmacenDtm>().FirstOrDefault(m => m.IdLineaDeSalidaDeObra == linea.Id);
             _informe.Comprobar(salida is not null && salida.Cantidad == linea.Cantidad && salida.Precio == linea.Precio,

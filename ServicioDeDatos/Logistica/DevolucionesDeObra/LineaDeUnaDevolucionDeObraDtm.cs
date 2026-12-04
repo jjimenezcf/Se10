@@ -10,11 +10,12 @@ using Utilidades;
 namespace ServicioDeDatos.Logistica
 {
 
-    // Línea de una devolución de obra: el material y la cantidad que vuelve de la obra al almacén. Mientras no se recibe, RecibidaEl es null y
-    // Precio 0. Al recibirla se crea su entrada en el almacén (MovimientoDeAlmacenDtm.IdLineaDeDevolucionDeObra, tipo Devolución de consumo) a
-    // la fecha RecibidaEl, valorada al precio medio ponderado del material en la obra a esa fecha, que se guarda en Precio
+    // Línea de una devolución de obra: el material y la cantidad que vuelve de la obra al almacén. Mientras no se recibe, IdMovimientoDeAlmacen
+    // es null y Precio 0. Al recibirla se crea su entrada en el almacén (MovimientoDeAlmacenDtm.IdLineaDeDevolucionDeObra, tipo Devolución de
+    // consumo), valorada al precio medio ponderado del material en la obra a esa fecha, que se guarda en Precio, y la línea apunta a ella
+    // (IdMovimientoDeAlmacen, cuya RealizadoEl es la fecha de recepción)
     [Table(Tablas.DEVOLUCIONOBRA + "_" + nameof(Sufijo.LINEA), Schema = Esquemas.LOGISTICA)]
-    public class LineaDeUnaDevolucionDeObraDtm : RegistroDtm, IDetalle, IAuditoria
+    public class LineaDeUnaDevolucionDeObraDtm : RegistroDtm, IDetalle, IAuditoria, IMovimientoDeAlmacen
     {
         public int IdElemento { get; set; }
         public DevolucionDeObraDtm Elemento { get; set; }
@@ -26,9 +27,11 @@ namespace ServicioDeDatos.Logistica
 
         public decimal Cantidad { get; set; }
         public decimal Precio { get; set; }
-        public DateTime? RecibidaEl { get; set; }
+        // entrada en el almacén de la línea (ver IMovimientoDeAlmacen): null mientras no se recibe; su RealizadoEl es la fecha de recepción
+        public int? IdMovimientoDeAlmacen { get; set; }
+        public MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
 
-        public bool Recibida => RecibidaEl is not null;
+        public bool Recibida => IdMovimientoDeAlmacen is not null;
         public decimal Importe => Precio * Cantidad;
 
         public enumNegocio Negocio => enumNegocio.DevolucionObra;
@@ -62,7 +65,7 @@ namespace ServicioDeDatos.Logistica
 
             modelBuilder.Entity<LineaDeUnaDevolucionDeObraDtm>().Property(nameof(LineaDeUnaDevolucionDeObraDtm.Cantidad)).HasColumnName(ICampos.CANTIDAD).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaDevolucionDeObraDtm>().Property(nameof(LineaDeUnaDevolucionDeObraDtm.Precio)).HasColumnName(ICampos.PRECIO).HasColumnType(IDominio.DECIMAL).IsRequired(true);
-            modelBuilder.Entity<LineaDeUnaDevolucionDeObraDtm>().Property(nameof(LineaDeUnaDevolucionDeObraDtm.RecibidaEl)).HasColumnName(ICampos.RECIBIDA_EL).HasColumnType(IDominio.DATETIME_2).IsRequired(false);
+            ApiDeRegistroDtm.DefinirCampoFk<LineaDeUnaDevolucionDeObraDtm>(modelBuilder, nameof(LineaDeUnaDevolucionDeObraDtm.MovimientoDeAlmacen), nameof(LineaDeUnaDevolucionDeObraDtm.IdMovimientoDeAlmacen), ICampos.ID_MOVIMIENTO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<LineaDeUnaDevolucionDeObraDtm>(modelBuilder);
         }

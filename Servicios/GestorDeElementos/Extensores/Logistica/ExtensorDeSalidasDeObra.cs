@@ -140,17 +140,17 @@ namespace GestorDeElementos.Extensores
 
         // valor de lo que está en la obra: lo servido menos lo devuelto, al precio de salida
         public static decimal ValorEnObra(this SalidaDeObraDtm salida, ContextoSe contexto)
-            => Math.Round(salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto).Where(l => l.Servida(contexto)).Sum(l => l.Importe)
-                        - salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe), 2);
+            => salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto).Where(l => l.Servida(contexto)).Sum(l => l.Importe)
+                        - salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe);
 
         // Cifras de la cabecera en euros: lo servido a su precio de salida, lo pendiente al precio medio del almacén hoy (al que saldría),
         // lo solicitado (servido + pendiente) y lo devuelto (sobrantes) a su precio de devolución
         public static (decimal solicitado, decimal servido, decimal devuelto, decimal pendiente) ValoresDeLaCabecera(this SalidaDeObraDtm salida, ContextoSe contexto)
         {
             var lineas = salida.Detalles<LineaDeUnaSalidaDeObraDtm>(contexto);
-            var servido = Math.Round(lineas.Where(l => l.Servida(contexto)).Sum(l => l.Importe), 2);
-            var pendiente = Math.Round(lineas.Where(l => !l.Servida(contexto)).Sum(l => l.Cantidad * CosteEnElAlmacen(contexto, salida.IdAlmacen, l.IdUnitario, DateTime.Today)), 2);
-            var devuelto = Math.Round(salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe), 2);
+            var servido = lineas.Where(l => l.Servida(contexto)).Sum(l => l.Importe);
+            var pendiente = lineas.Where(l => !l.Servida(contexto)).Sum(l => l.Cantidad * CosteEnElAlmacen(contexto, salida.IdAlmacen, l.IdUnitario, DateTime.Today));
+            var devuelto = salida.Detalles<SobranteDeObraDtm>(contexto).Sum(s => s.Importe);
             return (servido + pendiente, servido, devuelto, pendiente);
         }
 
@@ -193,10 +193,14 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"El almacén '{salida.Almacen(contexto).Expresion}' es de la sociedad '{sociedadDelAlmacen.Expresion}' y el expediente '{salida.Expediente(contexto).Referencia}' de '{sociedadDelExpediente.Expresion}': han de ser de la misma sociedad");
         }
 
-        // Fecha en la que sale una línea que se sirve sin indicar fecha (opción Servir, check de servir la línea y fecha propuesta en la
-        // entrega parcial): su "Servida el" si la tiene (validada al grabarla: no posterior a hoy y posterior al último cierre), si no hoy
-        public static DateTime FechaDeServicio(this LineaDeUnaSalidaDeObraDtm linea, SalidaDeObraDtm salida)
-            => (linea.ServidaEl ?? DateTime.Today).Date;
+        // Fecha en la que sale una línea: la de su salida del almacén si está servida; si no (opción Servir, check de servir la línea y fecha
+        // propuesta en la entrega parcial) la "Entregarla el" de la cabecera o, si no la tiene o es posterior, hoy
+        public static DateTime FechaDeServicio(this LineaDeUnaSalidaDeObraDtm linea, ContextoSe contexto, SalidaDeObraDtm salida)
+            => linea.FechaDelMovimiento(contexto) ?? salida.FechaDeServicioPrevista();
+
+        // Fecha a la que se sirve lo pendiente: la "Entregarla el" de la cabecera o, si no la tiene o es posterior, hoy
+        public static DateTime FechaDeServicioPrevista(this SalidaDeObraDtm salida)
+            => salida.EntregarlaEl is DateTime entregarla && entregarla.Date <= DateTime.Today ? entregarla.Date : DateTime.Today;
 
         // Un movimiento de la salida de obra (una salida o un sobrante) sólo se crea, se modifica o se borra si es posterior al último cierre
         // contable de la sociedad del almacén y su preasiento no está contabilizado; si no, hay que hacer una nueva salida de obra o una
@@ -266,10 +270,10 @@ namespace GestorDeElementos.Extensores
         }
 
         // Stock del material en el almacén a la fecha en la que la línea sale (ver FechaDeServicio): la de servida (la del movimiento si se ha
-        // servido, la indicada si no, nunca posterior a hoy) o, si no la tiene, hoy: no se sabe lo que habrá en el futuro. Es la fecha a la que
+        // servido; si no, la "Entregarla el" de la cabecera, nunca posterior a hoy): no se sabe lo que habrá en el futuro. Es la fecha a la que
         // se valida el stock al servir: en una pendiente, quien la pide sabe si se le podrá servir sin una compra previa
         public static decimal? StockALaEntrega(this LineaDeUnaSalidaDeObraDtm linea, ContextoSe contexto, SalidaDeObraDtm salida)
-            => salida.StockA(contexto, linea.IdUnitario, linea.FechaDeServicio(salida));
+            => salida.StockA(contexto, linea.IdUnitario, linea.FechaDeServicio(contexto, salida));
 
         // Las líneas pendientes se añaden, modifican o borran en cumplimentación (quien la cumplimenta) y, una vez solicitada y mientras se
         // sirve, sólo el almacenero
@@ -327,7 +331,7 @@ namespace GestorDeElementos.Extensores
             salida.ValidarExpediente(contexto, "servir");
             salida.ValidarSociedad(contexto);
 
-            foreach (var fechaDeLinea in pendientes.Select(l => l.FechaDeServicio(salida)).Distinct())
+            foreach (var fechaDeLinea in pendientes.Select(l => l.FechaDeServicio(contexto, salida)).Distinct())
             {
                 ValidarFecha(fechaDeLinea, "salida");
                 ValidarPeriodoAbierto(salida, contexto, fechaDeLinea, null, $"servir el {fechaDeLinea:dd/MM/yyyy}");
@@ -337,7 +341,7 @@ namespace GestorDeElementos.Extensores
             foreach (var grupo in pendientes.GroupBy(l => l.IdUnitario))
             {
                 decimal acumulado = 0;
-                foreach (var porFecha in grupo.GroupBy(l => l.FechaDeServicio(salida)).OrderBy(g => g.Key))
+                foreach (var porFecha in grupo.GroupBy(l => l.FechaDeServicio(contexto, salida)).OrderBy(g => g.Key))
                 {
                     acumulado += porFecha.Sum(l => l.Cantidad);
                     var stock = salida.StockA(contexto, grupo.Key, porFecha.Key);
@@ -355,7 +359,7 @@ namespace GestorDeElementos.Extensores
             var salidas = new List<string>();
             foreach (var linea in pendientes)
             {
-                var fecha = linea.FechaDeServicio(salida);
+                var fecha = linea.FechaDeServicio(contexto, salida);
                 salidas.Add($"{fecha:dd/MM/yyyy} {ServirLaLinea(contexto, salida, linea, fecha, linea.Cantidad)}");
             }
 
@@ -381,11 +385,11 @@ namespace GestorDeElementos.Extensores
             var salida = contexto.SeleccionarPorId<SalidaDeObraDtm>(linea.IdElemento, usarLaCache: false);
             ValidarQueSePuedeServir(salida, contexto, "servir la línea");
             if (linea.Servida(contexto))
-                GestorDeErrores.Emitir($"La línea {linea.Orden} ya se sirvió el {linea.ServidaEl:dd/MM/yyyy}");
+                GestorDeErrores.Emitir($"La línea {linea.Orden} ya se sirvió el {linea.FechaDelMovimiento(contexto):dd/MM/yyyy}");
             salida.ValidarExpediente(contexto, "servir la línea");
             salida.ValidarSociedad(contexto);
 
-            var fechaDeSalida = (fecha ?? linea.FechaDeServicio(salida)).Date;
+            var fechaDeSalida = (fecha ?? linea.FechaDeServicio(contexto, salida)).Date;
             ValidarFecha(fechaDeSalida, "salida");
             ValidarPeriodoAbierto(salida, contexto, fechaDeSalida, null, $"servir el {fechaDeSalida:dd/MM/yyyy}");
 
@@ -446,7 +450,9 @@ namespace GestorDeElementos.Extensores
             }.InsertarComoAdministrador(contexto);
 
             linea.Cantidad = cantidad;
-            linea.ServidaEl = fecha.Date;
+            // creada y barrida la salida, la línea queda enganchada a ella (ver IMovimientoDeAlmacen)
+            linea.IdMovimientoDeAlmacen = movimiento.Id;
+            linea.MovimientoDeAlmacen = null;
             linea.Precio = movimiento.Precio;
             linea.Unitario = null;
             linea.Modificar(contexto, esUnaAccion: true);
@@ -471,17 +477,18 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"La línea {linea.Orden} tiene sobrantes devueltos: anúlelos antes de anular su salida");
 
             var movimiento = linea.SalidaDelAlmacen(contexto);
-            ValidarPeriodoAbierto(salida, contexto, (DateTime)linea.ServidaEl, movimiento, $"anular la salida de la línea {linea.Orden}");
+            var fecha = movimiento.RealizadoEl.Date;
+            ValidarPeriodoAbierto(salida, contexto, fecha, movimiento, $"anular la salida de la línea {linea.Orden}");
 
-            var referencia = movimiento?.Referencia(contexto);
-            movimiento?.EliminarComoAdministrador(contexto, accionEjecutada: ltrDeUnMovimientoDeAlmacen.Accion_AnularSalidaDeObra);
+            var referencia = movimiento.Referencia(contexto);
+            // el gestor de movimientos desengancha la línea antes de borrar su salida: se relee
+            movimiento.EliminarComoAdministrador(contexto, accionEjecutada: ltrDeUnMovimientoDeAlmacen.Accion_AnularSalidaDeObra);
 
-            // la fecha de salida se queda como la prevista para cuando se vuelva a servir
-            var fecha = linea.ServidaEl;
+            linea = contexto.SeleccionarPorId<LineaDeUnaSalidaDeObraDtm>(idLinea, usarLaCache: false);
             linea.Precio = 0;
             linea.Modificar(contexto, esUnaAccion: true);
             salida.CrearTraza(contexto, "Salida anulada", $"{contexto.Usuario.Expresion} ha anulado la salida del {fecha:dd/MM/yyyy} de la línea {linea.Expresion(contexto)}" +
-                (referencia is null ? "" : $" (movimiento '{referencia}')") + ", que vuelve a estar pendiente de servir");
+                $" (movimiento '{referencia}'), que vuelve a estar pendiente de servir");
             salida.OlvidarGastosDelExpediente();
             return contexto.SeleccionarPorId<SalidaDeObraDtm>(salida.Id, usarLaCache: false);
         }
@@ -581,12 +588,13 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"Sólo se puede devolver sobrante de una {enumNegocio.SalidaObra.Singular(true)} que se está sirviendo; si está cerrada haga un documento de devolución de obra");
             if (!linea.Servida(contexto))
                 GestorDeErrores.Emitir($"La línea {linea.Orden} no se ha servido, no se puede devolver sobrante");
+            var servidaEl = linea.FechaDelMovimiento(contexto) ?? DateTime.Today;
             salida.ValidarExpediente(contexto, "devolver sobrante");
 
-            var devueltoEl = (fecha ?? (DateTime)linea.ServidaEl).Date;
+            var devueltoEl = (fecha ?? servidaEl).Date;
             ValidarFecha(devueltoEl, "devolución");
-            if (devueltoEl < ((DateTime)linea.ServidaEl).Date)
-                GestorDeErrores.Emitir($"La fecha de devolución ({devueltoEl:dd/MM/yyyy}) no puede ser anterior a la de salida de la línea ({linea.ServidaEl:dd/MM/yyyy})");
+            if (devueltoEl < servidaEl)
+                GestorDeErrores.Emitir($"La fecha de devolución ({devueltoEl:dd/MM/yyyy}) no puede ser anterior a la de salida de la línea ({servidaEl:dd/MM/yyyy})");
             ValidarPeriodoAbierto(salida, contexto, devueltoEl, null, $"devolver sobrante el {devueltoEl:dd/MM/yyyy}");
 
             if (cantidad <= 0)
@@ -614,6 +622,8 @@ namespace GestorDeElementos.Extensores
                 RealizadoEl = devueltoEl,
                 IdSobranteDeObra = sobrante.Id
             }.InsertarComoAdministrador(contexto);
+            // el sobrante queda enganchado a su entrada (ver IMovimientoDeAlmacen)
+            sobrante.EngancharMovimiento(contexto, movimiento);
 
             salida.CrearTraza(contexto, "Sobrante devuelto", $"{contexto.Usuario.Expresion} ha devuelto el {devueltoEl:dd/MM/yyyy} al almacén '{salida.Almacen(contexto).Expresion}' {cantidad:0.####} de la línea {linea.Expresion(contexto)} a {linea.Precio:N4} ({movimiento.Referencia(contexto)})");
             salida.OlvidarGastosDelExpediente();
@@ -638,6 +648,8 @@ namespace GestorDeElementos.Extensores
 
             var linea = contexto.SeleccionarPorId<LineaDeUnaSalidaDeObraDtm>(sobrante.IdLinea);
             var referencia = movimiento?.Referencia(contexto);
+            // el sobrante apunta a su entrada: se desengancha antes de borrarla, y así el sobrante queda con su nueva versión para borrarlo
+            sobrante.DesengancharMovimiento(contexto);
             movimiento?.EliminarComoAdministrador(contexto, accionEjecutada: ltrDeUnMovimientoDeAlmacen.Accion_AnularSobranteDeObra);
             sobrante.Eliminar(contexto, parametros: new Dictionary<string, object> { { ltrParametrosNeg.EstaEjecutandoUnaAccion, true } });
 

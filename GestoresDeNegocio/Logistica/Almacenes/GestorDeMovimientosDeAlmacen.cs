@@ -166,13 +166,15 @@ namespace GestoresDeNegocio.Logistica
                 Contexto.ValidarQueEsAlmacenero(operacionDeAlmacenero);
 
             // sólo se borran al cancelar la entrega de una recepción en un almacén, una devolución de compra o al devolver a solicitado un
-            // documento de venta; los posteriores se barren en DespuesDePersistir
+            // documento de venta; los posteriores se barren en DespuesDePersistir. Antes de borrarlo se desengancha el registro que apunta a él
+            // (línea de venta, de salida o de devolución de obra, sobrante, entrega o devolución de un pedido, ver IMovimientoDeAlmacen)
             if (parametros.Eliminando)
             {
                 if (parametros.AccionQueSeEjecuta == ltrDeUnMovimientoDeAlmacen.Accion_AnularSalidaDeVenta)
                 {
                     if (movimiento.IdLineaDeVenta is null)
                         GestorDeErrores.Emitir($"El movimiento de referencia '{movimiento.Referencia(Contexto)}' no es una salida por venta, no se puede anular");
+                    Contexto.SeleccionarPorId<LineaDeUnaVentaDtm>((int)movimiento.IdLineaDeVenta).DesengancharMovimiento(Contexto);
                     movimiento.QuitarPreasiento(Contexto);
                     return;
                 }
@@ -183,6 +185,10 @@ namespace GestoresDeNegocio.Logistica
                 {
                     if (movimiento.IdLineaDeSalidaDeObra is null && movimiento.IdSobranteDeObra is null)
                         GestorDeErrores.Emitir($"El movimiento de referencia '{movimiento.Referencia(Contexto)}' no es de una salida de obra, no se puede anular");
+                    if (movimiento.IdLineaDeSalidaDeObra is not null)
+                        Contexto.SeleccionarPorId<LineaDeUnaSalidaDeObraDtm>((int)movimiento.IdLineaDeSalidaDeObra).DesengancharMovimiento(Contexto);
+                    if (movimiento.IdSobranteDeObra is not null)
+                        Contexto.SeleccionarPorId<SobranteDeObraDtm>((int)movimiento.IdSobranteDeObra).DesengancharMovimiento(Contexto);
                     movimiento.QuitarPreasiento(Contexto);
                     return;
                 }
@@ -192,6 +198,7 @@ namespace GestoresDeNegocio.Logistica
                 {
                     if (movimiento.IdLineaDeDevolucionDeObra is null)
                         GestorDeErrores.Emitir($"El movimiento de referencia '{movimiento.Referencia(Contexto)}' no es de una devolución de obra, no se puede anular");
+                    Contexto.SeleccionarPorId<LineaDeUnaDevolucionDeObraDtm>((int)movimiento.IdLineaDeDevolucionDeObra).DesengancharMovimiento(Contexto);
                     movimiento.QuitarPreasiento(Contexto);
                     return;
                 }
@@ -199,6 +206,11 @@ namespace GestoresDeNegocio.Logistica
                 if (parametros.AccionQueSeEjecuta != ltrDeUnMovimientoDeAlmacen.Accion_AnularEntradaDeCompra
                     && parametros.AccionQueSeEjecuta != ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeCompra)
                     GestorDeErrores.Emitir("No se pueden eliminar movimientos de almacén");
+                // la devolución de compra lleva también la entrega devuelta, pero la que apunta a ella es la devolución
+                if (movimiento.IdLineaDevolucion is not null)
+                    Contexto.SeleccionarPorId<DevolucionDeEntregaDtm>((int)movimiento.IdLineaDevolucion).DesengancharMovimiento(Contexto);
+                else if (movimiento.IdLineaDeRecepcion is not null)
+                    Contexto.SeleccionarPorId<RecepcionDeLineaDtm>((int)movimiento.IdLineaDeRecepcion).DesengancharMovimiento(Contexto);
                 movimiento.CancelarPreasientoDeRecepcion(Contexto);
                 return;
             }

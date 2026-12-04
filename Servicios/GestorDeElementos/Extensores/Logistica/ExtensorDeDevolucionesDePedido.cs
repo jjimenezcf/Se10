@@ -174,7 +174,10 @@ namespace GestorDeElementos.Extensores
                 IdLineaDevolucion = devolucion.Id
             };
 
-            return movimiento.InsertarComoAdministrador(contexto);
+            // la devolución queda enganchada a su salida (ver IMovimientoDeAlmacen)
+            movimiento = movimiento.InsertarComoAdministrador(contexto);
+            devolucion.EngancharMovimiento(contexto, movimiento);
+            return movimiento;
         }
 
         // Se anota quién devuelve, porque la traza se guarda como administrador (ver ExtensorDeTrazasDtm.CrearTraza)

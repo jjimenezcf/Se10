@@ -31,6 +31,7 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.IdExpediente, x => x.Ignore())
                 .ForMember(dto => dto.Stock, x => x.Ignore())
                 .ForMember(dto => dto.Servida, x => x.Ignore())
+                .ForMember(dto => dto.ServidaEl, x => x.Ignore())
                 .ForMember(dto => dto.EnObra, x => x.Ignore())
                 .ForMember(dto => dto.ImporteEnObra, x => x.Ignore())
                 .ForMember(dto => dto.DarPorSolicitado, x => x.Ignore())
@@ -38,7 +39,9 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.CerrarDocumento, x => x.Ignore());
                 CreateMap<LineaDeUnaSalidaDeObraDto, LineaDeUnaSalidaDeObraDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
-                .ForMember(dtm => dtm.Precio, dto => dto.Ignore());
+                .ForMember(dtm => dtm.Precio, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore());
             }
         }
 
@@ -102,14 +105,10 @@ namespace GestoresDeNegocio.Logistica
 
         // Las líneas pendientes se añaden, modifican o borran en cumplimentación y, una vez solicitada la salida o mientras se sirve, sólo el
         // almacenero (ver ExtensorDeSalidasDeObra.ValidarQueSePuedenCambiarLasLineas); una línea servida no se toca (se anula su salida o se
-        // devuelve sobrante desde sus acciones). El precio lo pone el sistema al servir. La fecha de servida, si se indica, no puede ser
-        // posterior a hoy y ha de ser posterior al último cierre (al servir se usa ésta o, si no hay, hoy)
+        // devuelve sobrante desde sus acciones). El precio y la salida del almacén (IdMovimientoDeAlmacen) los pone el sistema al servir
         protected override void AntesDePersistir(LineaDeUnaSalidaDeObraDtm linea, ParametrosDeNegocio parametros)
         {
             base.AntesDePersistir(linea, parametros);
-            // también al servirla (entrega parcial o total, que es una acción): no se sirve en el futuro
-            if (!parametros.Eliminando && linea.ServidaEl?.Date > System.DateTime.Today)
-                GestorDeErrores.Emitir($"La fecha de servida de la línea {linea.Orden} ({linea.ServidaEl:dd/MM/yyyy}) no puede ser posterior a hoy");
             if (parametros.EsUnaTransicion || parametros.EstaEjecutandoUnaAccion)
                 return;
 
@@ -128,10 +127,10 @@ namespace GestoresDeNegocio.Logistica
                 salida.ValidarQueEsAlmacenero(Contexto, "dar por servida la salida");
             }
 
-            System.DateTime? salidaAnterior = null;
             if (parametros.Insertando)
             {
                 linea.Precio = 0;
+                linea.IdMovimientoDeAlmacen = null;
             }
             else
             {
@@ -139,7 +138,7 @@ namespace GestoresDeNegocio.Logistica
                 if (enBd.Servida(Contexto))
                     GestorDeErrores.Emitir($"La línea {enBd.Orden} ya se ha servido, no se puede {operacion}: anule su salida, devuelva el sobrante o haga una devolución de obra");
                 linea.Precio = enBd.Precio;
-                salidaAnterior = enBd.ServidaEl?.Date;
+                linea.IdMovimientoDeAlmacen = enBd.IdMovimientoDeAlmacen;
             }
 
             if (parametros.Eliminando)
@@ -148,10 +147,6 @@ namespace GestoresDeNegocio.Logistica
             if (linea.Cantidad <= 0)
                 GestorDeErrores.Emitir("La cantidad pedida ha de ser mayor que 0");
             linea.ValidarQueEsUnMaterial(Contexto);
-
-            linea.ServidaEl = linea.ServidaEl?.Date;
-            if (linea.ServidaEl is not null && (parametros.Insertando || salidaAnterior != linea.ServidaEl))
-                salida.ValidarFechaDeSalida(Contexto, (System.DateTime)linea.ServidaEl, $"de la línea {linea.Orden}");
         }
 
         protected override void DespuesDeMapearElElemento(LineaDeUnaSalidaDeObraDtm linea, LineaDeUnaSalidaDeObraDto elemento, ParametrosDeNegocio parametros)
@@ -159,12 +154,14 @@ namespace GestoresDeNegocio.Logistica
             base.DespuesDeMapearElElemento(linea, elemento, parametros);
             var servida = linea.Servida(Contexto);
             elemento.Servida = servida;
+            // servida, la fecha de su salida del almacén (ver IMovimientoDeAlmacen); pendiente, en blanco
+            elemento.ServidaEl = linea.FechaDelMovimiento(Contexto);
             var sobrantes = linea.Sobrantes(Contexto);
             elemento.Devuelto = sobrantes.Sum(s => s.Cantidad);
             elemento.DevueltoEl = sobrantes.Max(s => (System.DateTime?)s.DevueltoEl);
             // lo que queda en la obra (span "Entregas de almacén" del expediente): una pendiente no ha salido
             elemento.EnObra = servida ? linea.Cantidad - elemento.Devuelto : 0;
-            elemento.ImporteEnObra = servida ? System.Math.Round(linea.Cantidad * linea.Precio - sobrantes.Sum(s => s.Cantidad * s.Precio), 2) : 0;
+            elemento.ImporteEnObra = servida ? linea.Cantidad * linea.Precio - sobrantes.Sum(s => s.Cantidad * s.Precio) : 0;
 
             var salida = linea.SalidaDeObra(Contexto);
             // la salida de obra en la fila 0 de la modal (si no, al editar sale en blanco)
@@ -172,14 +169,14 @@ namespace GestoresDeNegocio.Logistica
             elemento.SalidaDeObra = salida.Referencia;
             elemento.Almacen = salida.Almacen(Contexto).Expresion;
             elemento.IdExpediente = salida.IdExpediente ?? 0;
-            // stock a la fecha en que sale: la de servida (la del movimiento o la indicada) o, si no la tiene, hoy (ver FechaDeServicio); una
+            // stock a la fecha en que sale: la de su salida del almacén o, pendiente, la "Entregarla el" de la cabecera o hoy (ver FechaDeServicio); una
             // pendiente muestra el precio al que saldría ese día (el del almacén) y su importe; una servida, el de su salida
-            var (stock, precio) = salida.StockYPrecioDeSalida(Contexto, linea.IdUnitario, linea.FechaDeServicio(salida));
+            var (stock, precio) = salida.StockYPrecioDeSalida(Contexto, linea.IdUnitario, linea.FechaDeServicio(Contexto, salida));
             elemento.Stock = stock;
             if (!servida)
             {
                 elemento.Precio = precio;
-                elemento.Importe = System.Math.Round(precio * linea.Cantidad, 2);
+                elemento.Importe = precio * linea.Cantidad;
             }
 
             // una línea servida se consulta; una pendiente sólo se edita en cumplimentación o, solicitada o sirviéndose, por el almacenero

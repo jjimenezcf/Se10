@@ -32,7 +32,7 @@ namespace GestoresDeNegocio.Logistica
             if (filtro != null)
             {
                 var idExpediente = filtro.Valor.Entero();
-                consulta = consulta.Where(l => l.RecibidaEl != null && contexto.Set<DevolucionDeObraDtm>().Any(d => d.Id == l.IdElemento && d.IdExpediente == idExpediente));
+                consulta = consulta.Where(l => l.IdMovimientoDeAlmacen != null && contexto.Set<DevolucionDeObraDtm>().Any(d => d.Id == l.IdElemento && d.IdExpediente == idExpediente));
                 filtro.Aplicado = true;
                 parametros.AplicarFiltroQueMostrar = false;
             }

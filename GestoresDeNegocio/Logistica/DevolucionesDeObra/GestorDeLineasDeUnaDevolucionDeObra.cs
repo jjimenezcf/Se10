@@ -24,7 +24,8 @@ namespace GestoresDeNegocio.Logistica
                 CreateMap<LineaDeUnaDevolucionDeObraDtm, LineaDeUnaDevolucionDeObraDto>()
                 .ForMember(dto => dto.Unitario, x => x.MapFrom(dtm => dtm.Unitario.Expresion))
                 .ForMember(dto => dto.Importe, x => x.MapFrom(dtm => dtm.Importe))
-                .ForMember(dto => dto.Recibida, x => x.MapFrom(dtm => dtm.RecibidaEl != null))
+                .ForMember(dto => dto.Recibida, x => x.MapFrom(dtm => dtm.IdMovimientoDeAlmacen != null))
+                .ForMember(dto => dto.RecibidaEl, x => x.Ignore())
                 .ForMember(dto => dto.EnObra, x => x.Ignore())
                 .ForMember(dto => dto.DevolucionDeObra, x => x.Ignore())
                 .ForMember(dto => dto.Almacen, x => x.Ignore())
@@ -36,7 +37,8 @@ namespace GestoresDeNegocio.Logistica
                 CreateMap<LineaDeUnaDevolucionDeObraDto, LineaDeUnaDevolucionDeObraDtm>()
                 .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Precio, dto => dto.Ignore())
-                .ForMember(dtm => dtm.RecibidaEl, dto => dto.Ignore());
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore());
             }
         }
 
@@ -127,7 +129,7 @@ namespace GestoresDeNegocio.Logistica
             if (parametros.Insertando)
             {
                 linea.Precio = 0;
-                linea.RecibidaEl = null;
+                linea.IdMovimientoDeAlmacen = null;
             }
             else
             {
@@ -135,7 +137,7 @@ namespace GestoresDeNegocio.Logistica
                 if (enBd.Recibida)
                     GestorDeErrores.Emitir($"La línea {enBd.Orden} ya se ha recibido, no se puede {operacion}: anule su recepción");
                 linea.Precio = enBd.Precio;
-                linea.RecibidaEl = enBd.RecibidaEl;
+                linea.IdMovimientoDeAlmacen = enBd.IdMovimientoDeAlmacen;
             }
 
             if (parametros.Eliminando)
@@ -159,6 +161,8 @@ namespace GestoresDeNegocio.Logistica
             elemento.IdExpediente = devolucion.IdExpediente ?? 0;
             // informativa: la fecha de devolución es la de la cabecera
             elemento.DevueltaEl = devolucion.DevueltoEl;
+            // la de recepción es la de su entrada en el almacén (ver IMovimientoDeAlmacen); pendiente, en blanco
+            elemento.RecibidaEl = linea.FechaDelMovimiento(Contexto);
             // de una pendiente, lo que hay en la obra y el precio al que entraría a la fecha de recepción
             elemento.EnObra = linea.EnObra(Contexto, devolucion);
             if (!linea.Recibida)

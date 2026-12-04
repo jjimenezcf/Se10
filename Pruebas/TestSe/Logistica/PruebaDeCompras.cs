@@ -199,6 +199,14 @@ namespace TestLogistica
                 new Dictionary<string, object> { { ltrDeUnaRegularizacion.AplicandoElRecuento, true } }, delSistema: true);
 
             _informe.Comprobar(movimientos == _config.Lineas.Count, "un movimiento de stock inicial por material", $"se han generado {movimientos}");
+            // cada línea queda enganchada a su stock inicial, en el primer movimiento, y sin segundo (ver IDosMovimientosDeAlmacen)
+            foreach (var linea in _contexto.Set<LineasDeUnaRegularizacionDtm>().Where(l => l.IdElemento == regularizacion.Id).ToList())
+            {
+                var inicial = _contexto.Set<MovimientoDeAlmacenDtm>().FirstOrDefault(m => m.IdLineaInventario == linea.Id);
+                _informe.Comprobar(inicial is not null && linea.IdMovimientoDeAlmacen == inicial.Id && linea.IdSegundoMovimiento is null,
+                    $"la línea {linea.Orden} del inventario inicial queda enganchada a su stock inicial",
+                    $"primero {linea.IdMovimientoDeAlmacen?.ToString() ?? "ninguno"}, segundo {linea.IdSegundoMovimiento?.ToString() ?? "ninguno"}");
+            }
             _almacen = _contexto.SeleccionarPorId<AlmacenDtm>(_almacen.Id, usarLaCache: false);
             _informe.Comprobar(_almacen.EstaEnLaEtapa(enumEtapasDeAlmacen.ALM_Etapa_Activo), "el almacén vuelve a estar activo");
         }
@@ -323,6 +331,8 @@ namespace TestLogistica
                 var entrada = EntradaDeCompra(recepcion);
                 if (!_informe.Comprobar(entrada is not null, $"la entrega de la línea {linea.Orden} tiene su entrada de compra en el almacén"))
                     continue;
+                _informe.Comprobar(recepcion.IdMovimientoDeAlmacen == entrada.Id, $"la entrega de la línea {linea.Orden} queda enganchada a su entrada de compra",
+                    $"apunta a {recepcion.IdMovimientoDeAlmacen?.ToString() ?? "ninguno"}");
                 if (!_informe.Comprobar(entrada.IdPreasiento is not null, $"la entrada de compra de la línea {linea.Orden} está preasentada"))
                     continue;
 
@@ -364,7 +374,11 @@ namespace TestLogistica
                 _config.CantidadADevolver, _fechaDeLaCompra, "Prueba de devolución"));
 
             var devolucion = _contexto.Set<DevolucionDeEntregaDtm>().Where(d => d.IdLineaDeRecepcion == recepcion.Id).OrderByDescending(d => d.Id).FirstOrDefault();
-            _informe.Comprobar(devolucion is not null, "la devolución está registrada");
+            if (!_informe.Comprobar(devolucion is not null, "la devolución está registrada"))
+                return;
+            var salida = _contexto.Set<MovimientoDeAlmacenDtm>().FirstOrDefault(m => m.IdLineaDevolucion == devolucion.Id);
+            _informe.Comprobar(salida is not null && devolucion.IdMovimientoDeAlmacen == salida.Id, "la devolución queda enganchada a su salida del almacén",
+                $"apunta a {devolucion.IdMovimientoDeAlmacen?.ToString() ?? "ninguno"}");
         }
 
         //------------------------------------------------------------------------------------------------------------ 9. preasientos

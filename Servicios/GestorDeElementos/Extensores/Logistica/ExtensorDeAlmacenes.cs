@@ -1,5 +1,6 @@
 using ServicioDeDatos;
 using ServicioDeDatos.Contabilidad;
+using ServicioDeDatos.Elemento;
 using ServicioDeDatos.Logistica;
 using ServicioDeDatos.MaestrosTecnico;
 using ServicioDeDatos.Seguridad;
@@ -290,6 +291,90 @@ namespace GestorDeElementos.Extensores
             }
             return movimiento.Referencia;
         }
+
+        // Una línea que mueve el almacén apunta a su movimiento (ver IMovimientoDeAlmacen): se engancha tras crearlo (InsertarComoAdministrador
+        // ya ha barrido los posteriores) y se desengancha (movimiento null) antes de borrarlo, porque la clave ajena de la línea lo impediría.
+        // La línea se relee y se guarda como una acción (Accion_EngancharMovimiento, sin las validaciones de edición de sus líneas). A la
+        // línea recibida se le pasa la nueva versión (RowVersion y fecha de modificación), para que quien la tiene en curso (p.e. al borrar una entrega, que antes
+        // borra su entrada de compra) pueda seguir con ella. Devuelve la línea guardada
+        // Se trabaja sobre la línea releída de la BD, no sobre la recibida, que puede estar desfasada (y se guardaría entera). La navegación se
+        // deja a null: con el contexto sin seguimiento, Modificar adjuntaría el movimiento y lo grabaría también
+        public static T EngancharMovimiento<T>(this T linea, ContextoSe contexto, MovimientoDeAlmacenDtm movimiento) where T : RegistroDtm, IMovimientoDeAlmacen
+        {
+            if (movimiento is null)
+                return linea.DesengancharMovimiento(contexto);
+
+            var actual = contexto.SeleccionarPorId<T>(linea.Id, usarLaCache: false);
+            if (actual.IdMovimientoDeAlmacen == movimiento.Id)
+                return actual;
+            if (actual.IdMovimientoDeAlmacen is not null)
+                Emitir($"No se puede enganchar un movimiento de almacén a un registro que ya tiene otro, '{ReferenciaDelMovimiento(contexto, (int)actual.IdMovimientoDeAlmacen)}'");
+
+            actual.IdMovimientoDeAlmacen = movimiento.Id;
+            actual.MovimientoDeAlmacen = null;
+            return linea.GuardarEnganche(contexto, actual);
+        }
+
+        public static T DesengancharMovimiento<T>(this T linea, ContextoSe contexto) where T : RegistroDtm, IMovimientoDeAlmacen
+        {
+            var actual = contexto.SeleccionarPorId<T>(linea.Id, usarLaCache: false);
+            if (actual.IdMovimientoDeAlmacen is null)
+                return actual;
+
+            actual.IdMovimientoDeAlmacen = null;
+            actual.MovimientoDeAlmacen = null;
+            return linea.GuardarEnganche(contexto, actual);
+        }
+
+        // El segundo movimiento de un registro que genera dos (ver IDosMovimientosDeAlmacen): el primero ha de estar ya enganchado
+        public static T EngancharSegundoMovimiento<T>(this T linea, ContextoSe contexto, MovimientoDeAlmacenDtm movimiento) where T : RegistroDtm, IDosMovimientosDeAlmacen
+        {
+            var actual = contexto.SeleccionarPorId<T>(linea.Id, usarLaCache: false);
+            if (actual.IdSegundoMovimiento == movimiento.Id)
+                return actual;
+            if (actual.IdMovimientoDeAlmacen is null)
+                Emitir("No se puede enganchar el segundo movimiento de almacén a un registro sin el primero");
+            if (actual.IdSegundoMovimiento is not null)
+                Emitir($"No se puede enganchar un segundo movimiento de almacén a un registro que ya tiene otro, '{ReferenciaDelMovimiento(contexto, (int)actual.IdSegundoMovimiento)}'");
+
+            actual.IdSegundoMovimiento = movimiento.Id;
+            actual.SegundoMovimiento = null;
+            return linea.GuardarEnganche(contexto, actual);
+        }
+
+        // Engancha el primer movimiento libre: el primero y, si ya lo tiene, el segundo
+        public static T EngancharMovimientoLibre<T>(this T linea, ContextoSe contexto, MovimientoDeAlmacenDtm movimiento) where T : RegistroDtm, IDosMovimientosDeAlmacen
+            => linea.IdMovimientoDeAlmacen is null ? linea.EngancharMovimiento(contexto, movimiento) : linea.EngancharSegundoMovimiento(contexto, movimiento);
+
+        // Guarda la línea releída como una acción y pasa a la recibida lo que queda en la BD: sus movimientos y su versión (la concurrencia se
+        // valida con la RowVersion y con la fecha de modificación, ver GestorDeElementos.AntesDePersistir)
+        private static T GuardarEnganche<T>(this T linea, ContextoSe contexto, T actual) where T : RegistroDtm, IMovimientoDeAlmacen
+        {
+            actual.Modificar(contexto, new Dictionary<string, object> { { ltrParametrosNeg.AccionQueSeEjecuta, ltrDeUnMovimientoDeAlmacen.Accion_EngancharMovimiento } }, esUnaAccion: true);
+            actual = contexto.SeleccionarPorId<T>(linea.Id, usarLaCache: false);
+
+            linea.IdMovimientoDeAlmacen = actual.IdMovimientoDeAlmacen;
+            linea.MovimientoDeAlmacen = null;
+            if (linea is IDosMovimientosDeAlmacen dos)
+            {
+                dos.IdSegundoMovimiento = ((IDosMovimientosDeAlmacen)actual).IdSegundoMovimiento;
+                dos.SegundoMovimiento = null;
+            }
+            if (linea is IAuditoria enCurso && actual is IAuditoria guardada)
+            {
+                enCurso.RowVersion = guardada.RowVersion;
+                enCurso.FechaModificacion = guardada.FechaModificacion;
+                enCurso.IdUsuaModi = guardada.IdUsuaModi;
+            }
+            return actual;
+        }
+
+        private static string ReferenciaDelMovimiento(ContextoSe contexto, int idMovimiento)
+            => contexto.SeleccionarPorId<MovimientoDeAlmacenDtm>(idMovimiento).Referencia(contexto);
+
+        // Fecha del movimiento de una línea que mueve el almacén (la de servida o recibida); null si está pendiente
+        public static DateTime? FechaDelMovimiento(this IMovimientoDeAlmacen linea, ContextoSe contexto)
+            => linea.IdMovimientoDeAlmacen is null ? null : contexto.SeleccionarPorId<MovimientoDeAlmacenDtm>((int)linea.IdMovimientoDeAlmacen).RealizadoEl.Date;
 
         // Recalcula y guarda, en orden, los movimientos posteriores del mismo almacén y unitario. Si alguno ya no se puede realizar (p.e. al
         // anular un sobrante, una salida posterior se queda sin stock) se dice qué operación lo impide y qué movimiento posterior falla

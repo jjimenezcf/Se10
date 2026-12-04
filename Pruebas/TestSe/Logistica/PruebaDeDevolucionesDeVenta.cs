@@ -74,6 +74,8 @@ namespace TestLogistica
             var entrada = _contexto.Set<MovimientoDeAlmacenDtm>().FirstOrDefault(m => m.IdLineaDeDevolucionDeVenta == lineas[0].Id);
             if (_informe.Comprobar(entrada is not null, "la línea devuelta tiene su entrada en el almacén"))
             {
+                _informe.Comprobar(_contexto.SeleccionarPorId<LineaDeUnaDevolucionDeVentaDtm>(lineas[0].Id, usarLaCache: false).IdMovimientoDeAlmacen == entrada.Id,
+                    "la línea devuelta queda enganchada a su entrada");
                 var salida = _contexto.Set<MovimientoDeAlmacenDtm>().First(m => m.IdLineaDeVenta == lineaDeVenta.Id);
                 _informe.Comprobar(entrada.Cantidad == cantidad && entrada.Precio == salida.Precio, $"entran {cantidad:0.####} a {salida.Precio:N4}",
                     $"entran {entrada.Cantidad:0.####} a {entrada.Precio:N4}");

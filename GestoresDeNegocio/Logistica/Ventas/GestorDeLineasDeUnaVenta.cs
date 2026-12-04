@@ -31,7 +31,9 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.DarPorServido, x => x.Ignore())
                 .ForMember(dto => dto.DarPorPrefacturado, x => x.Ignore());
                 CreateMap<LineaDeUnaVentaDto, LineaDeUnaVentaDtm>()
-                .ForMember(dtm => dtm.Unitario, dto => dto.Ignore());
+                .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore());
             }
         }
 
@@ -68,6 +70,10 @@ namespace GestoresDeNegocio.Logistica
             if (parametros.Insertando && parametros.Parametros.LeerValor(ltrDeUnaVenta.PrefacturarAlCrear, false)
                 && !parametros.Parametros.LeerValor(ltrDeUnaVenta.ServirAlCrear, false))
                 GestorDeErrores.Emitir($"No se puede dar por prefacturado el {enumNegocio.Venta.Singular(true)} '{venta.Referencia}' sin servirlo: marque también 'Dar por servido'");
+
+            // la salida del almacén la engancha el sistema al servir (ver IMovimientoDeAlmacen): al editarla en solicitud se conserva
+            if (!parametros.Eliminando)
+                linea.IdMovimientoDeAlmacen = parametros.Insertando ? null : ((LineaDeUnaVentaDtm)parametros.registroEnBd).IdMovimientoDeAlmacen;
         }
 
         // Checks "Dar por servido" y "Dar por prefacturado" de la modal de crear: se guardan en los parámetros para validarlos antes de grabar

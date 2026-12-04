@@ -8,6 +8,7 @@ using ModeloDeDto.Logistica;
 using System.Linq;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Gestor.Errores;
 
 namespace GestoresDeNegocio.Logistica
 {
@@ -22,7 +23,11 @@ namespace GestoresDeNegocio.Logistica
                 CreateMap<LineasDeUnaRegularizacionDtm, LineasDeUnaRegularizacionDto>()
                 .ForMember(dto => dto.Unitario, x => x.MapFrom(dtm => dtm.Unitario.Expresion));
                 CreateMap<LineasDeUnaRegularizacionDto, LineasDeUnaRegularizacionDtm>()
-                .ForMember(dtm => dtm.Unitario, dto => dto.Ignore());
+                .ForMember(dtm => dtm.Unitario, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdSegundoMovimiento, dto => dto.Ignore())
+                .ForMember(dtm => dtm.SegundoMovimiento, dto => dto.Ignore());
             }
         }
 
@@ -57,6 +62,22 @@ namespace GestoresDeNegocio.Logistica
             // las líneas del recuento (lo contado) las mete el almacenero
             if (!parametros.EstaEjecutandoUnaAccion)
                 Contexto.ValidarQueEsAlmacenero("cambiar las líneas de un recuento del almacén");
+
+            // los movimientos los engancha el sistema al aplicar el recuento (ver IDosMovimientosDeAlmacen): al editarla se conservan, y una
+            // línea aplicada no se borra (sus movimientos apuntan a ella)
+            if (!parametros.EstaEjecutandoUnaAccion && !parametros.Insertando)
+            {
+                var enBd = (LineasDeUnaRegularizacionDtm)parametros.registroEnBd;
+                if (parametros.Eliminando && enBd.IdMovimientoDeAlmacen is not null)
+                    GestorDeErrores.Emitir($"La línea {enBd.Orden} ya ha generado movimientos en el almacén, no se puede borrar");
+                linea.IdMovimientoDeAlmacen = enBd.IdMovimientoDeAlmacen;
+                linea.IdSegundoMovimiento = enBd.IdSegundoMovimiento;
+            }
+            else if (parametros.Insertando)
+            {
+                linea.IdMovimientoDeAlmacen = null;
+                linea.IdSegundoMovimiento = null;
+            }
 
             if (parametros.Eliminando)
                 return;

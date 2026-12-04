@@ -12902,6 +12902,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_LINEA_RECEPCION");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int?>("IdPreasiento")
                         .HasColumnType("INT")
                         .HasColumnName("ID_PREASIENTO");
@@ -12928,6 +12932,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdLineaDeRecepcion")
                         .HasDatabaseName("I_PEDIDO_LINEA_DEVOLUCION_ID_LINEA_RECEPCION");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_PEDIDO_LINEA_DEVOLUCION_ID_MOVIMIENTO");
 
                     b.HasIndex("IdPreasiento")
                         .HasDatabaseName("I_PEDIDO_LINEA_DEVOLUCION_ID_PREASIENTO");
@@ -14359,6 +14366,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_ELEMENTO");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int>("IdUnitario")
                         .HasColumnType("INT")
                         .HasColumnName("ID_UNITARIO");
@@ -14379,10 +14390,6 @@ namespace Migraciones.Migrations
                         .HasColumnType("DECIMAL(18,6)")
                         .HasColumnName("PRECIO");
 
-                    b.Property<DateTime?>("RecibidaEl")
-                        .HasColumnType("DATETIME2(7)")
-                        .HasColumnName("RECIBIDA_EL");
-
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -14392,6 +14399,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdElemento")
                         .HasDatabaseName("I_DEVOLUCIONOBRA_LINEA_ID_ELEMENTO");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_DEVOLUCIONOBRA_LINEA_ID_MOVIMIENTO");
 
                     b.HasIndex("IdUnitario")
                         .HasDatabaseName("I_DEVOLUCIONOBRA_LINEA_ID_UNITARIO");
@@ -14443,6 +14453,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_LINEA_VENTA");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int>("IdUsuaCrea")
                         .HasColumnType("INT")
                         .HasColumnName("ID_CREADOR");
@@ -14471,6 +14485,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdLineaDeVenta")
                         .HasDatabaseName("I_DEVOLUCIONVENTA_LINEA_ID_LINEA_VENTA");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_DEVOLUCIONVENTA_LINEA_ID_MOVIMIENTO");
 
                     b.HasIndex("IdUsuaCrea")
                         .HasDatabaseName("I_DEVOLUCIONVENTA_LINEA_ID_CREADOR");
@@ -14511,6 +14528,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_ELEMENTO");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int>("IdUnitario")
                         .HasColumnType("INT")
                         .HasColumnName("ID_UNITARIO");
@@ -14536,14 +14557,13 @@ namespace Migraciones.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
 
-                    b.Property<DateTime?>("ServidaEl")
-                        .HasColumnType("DATETIME2(7)")
-                        .HasColumnName("SERVIDA_EL");
-
                     b.HasKey("Id");
 
                     b.HasIndex("IdElemento")
                         .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_ELEMENTO");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_MOVIMIENTO");
 
                     b.HasIndex("IdUnitario")
                         .HasDatabaseName("I_SALIDAOBRA_LINEA_ID_UNITARIO");
@@ -14591,6 +14611,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_ELEMENTO");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int>("IdUnitario")
                         .HasColumnType("INT")
                         .HasColumnName("ID_UNITARIO");
@@ -14620,6 +14644,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdElemento")
                         .HasDatabaseName("I_VENTA_LINEA_ID_ELEMENTO");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_VENTA_LINEA_ID_MOVIMIENTO");
 
                     b.HasIndex("IdUnitario")
                         .HasDatabaseName("I_VENTA_LINEA_ID_UNITARIO");
@@ -14667,6 +14694,14 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_ELEMENTO");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
+                    b.Property<int?>("IdSegundoMovimiento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_SEGUNDO_MOVIMIENTO");
+
                     b.Property<int>("IdUnitario")
                         .HasColumnType("INT")
                         .HasColumnName("ID_UNITARIO");
@@ -14696,6 +14731,12 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdElemento")
                         .HasDatabaseName("I_REGULARIZACION_LINEA_ID_ELEMENTO");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_REGULARIZACION_LINEA_ID_MOVIMIENTO");
+
+                    b.HasIndex("IdSegundoMovimiento")
+                        .HasDatabaseName("I_REGULARIZACION_LINEA_ID_SEGUNDO_MOVIMIENTO");
 
                     b.HasIndex("IdUnitario")
                         .HasDatabaseName("I_REGULARIZACION_LINEA_ID_UNITARIO");
@@ -14842,6 +14883,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdLineaDevolucion")
                         .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_LINEA_DEVOLUCION");
+
+                    b.HasIndex("IdLineaInventario")
+                        .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_LINEA_INVENTARIO");
 
                     b.HasIndex("IdPreasiento")
                         .HasDatabaseName("I_ALMACEN_MOVIMIENTO_ID_PREASIENTO");
@@ -15832,6 +15876,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_LINEA");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int?>("IdPreasiento")
                         .HasColumnType("INT")
                         .HasColumnName("ID_PREASIENTO");
@@ -15867,6 +15915,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdLinea")
                         .HasDatabaseName("I_PEDIDO_LINEA_RECEPCION_ID_LINEA");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_PEDIDO_LINEA_RECEPCION_ID_MOVIMIENTO");
 
                     b.HasIndex("IdPreasiento")
                         .HasDatabaseName("I_PEDIDO_LINEA_RECEPCION_ID_PREASIENTO");
@@ -16129,6 +16180,10 @@ namespace Migraciones.Migrations
                         .HasColumnType("INT")
                         .HasColumnName("ID_LINEA");
 
+                    b.Property<int?>("IdMovimientoDeAlmacen")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MOVIMIENTO");
+
                     b.Property<int>("IdUsuaCrea")
                         .HasColumnType("INT")
                         .HasColumnName("ID_CREADOR");
@@ -16153,6 +16208,9 @@ namespace Migraciones.Migrations
 
                     b.HasIndex("IdLinea")
                         .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_LINEA");
+
+                    b.HasIndex("IdMovimientoDeAlmacen")
+                        .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_MOVIMIENTO");
 
                     b.HasIndex("IdUsuaCrea")
                         .HasDatabaseName("I_SALIDAOBRA_SOBRANTE_ID_CREADOR");
@@ -40143,6 +40201,12 @@ namespace Migraciones.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_PEDIDO_LINEA_DEVOLUCION_ID_LINEA_RECEPCION");
 
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PEDIDO_LINEA_DEVOLUCION_ID_MOVIMIENTO");
+
                     b.HasOne("ServicioDeDatos.Contabilidad.PreasientoDtm", "Preasiento")
                         .WithMany()
                         .HasForeignKey("IdPreasiento")
@@ -40163,6 +40227,8 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_PEDIDO_LINEA_DEVOLUCION_ID_MODIFICADOR");
 
                     b.Navigation("LineaDeRecepcion");
+
+                    b.Navigation("MovimientoDeAlmacen");
 
                     b.Navigation("Preasiento");
 
@@ -40802,6 +40868,12 @@ namespace Migraciones.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_DEVOLUCIONOBRA_LINEA_ID_ELEMENTO");
 
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_DEVOLUCIONOBRA_LINEA_ID_MOVIMIENTO");
+
                     b.HasOne("ServicioDeDatos.MaestrosTecnico.UnitarioDtm", "Unitario")
                         .WithMany()
                         .HasForeignKey("IdUnitario")
@@ -40823,6 +40895,8 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_DEVOLUCIONOBRA_LINEA_ID_MODIFICADOR");
 
                     b.Navigation("Elemento");
+
+                    b.Navigation("MovimientoDeAlmacen");
 
                     b.Navigation("Unitario");
 
@@ -40847,6 +40921,12 @@ namespace Migraciones.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_DEVOLUCIONVENTA_LINEA_ID_LINEA_VENTA");
 
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_DEVOLUCIONVENTA_LINEA_ID_MOVIMIENTO");
+
                     b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioCreador")
                         .WithMany()
                         .HasForeignKey("IdUsuaCrea")
@@ -40864,6 +40944,8 @@ namespace Migraciones.Migrations
 
                     b.Navigation("LineaDeVenta");
 
+                    b.Navigation("MovimientoDeAlmacen");
+
                     b.Navigation("UsuarioCreador");
 
                     b.Navigation("UsuarioModificador");
@@ -40877,6 +40959,12 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_SALIDAOBRA_LINEA_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_LINEA_ID_MOVIMIENTO");
 
                     b.HasOne("ServicioDeDatos.MaestrosTecnico.UnitarioDtm", "Unitario")
                         .WithMany()
@@ -40900,6 +40988,8 @@ namespace Migraciones.Migrations
 
                     b.Navigation("Elemento");
 
+                    b.Navigation("MovimientoDeAlmacen");
+
                     b.Navigation("Unitario");
 
                     b.Navigation("UsuarioCreador");
@@ -40915,6 +41005,12 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_VENTA_LINEA_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_VENTA_LINEA_ID_MOVIMIENTO");
 
                     b.HasOne("ServicioDeDatos.MaestrosTecnico.UnitarioDtm", "Unitario")
                         .WithMany()
@@ -40938,6 +41034,8 @@ namespace Migraciones.Migrations
 
                     b.Navigation("Elemento");
 
+                    b.Navigation("MovimientoDeAlmacen");
+
                     b.Navigation("Unitario");
 
                     b.Navigation("UsuarioCreador");
@@ -40953,6 +41051,18 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_REGULARIZACION_LINEA_ID_ELEMENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_REGULARIZACION_LINEA_ID_MOVIMIENTO");
+
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "SegundoMovimiento")
+                        .WithMany()
+                        .HasForeignKey("IdSegundoMovimiento")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_REGULARIZACION_LINEA_ID_SEGUNDO_MOVIMIENTO");
 
                     b.HasOne("ServicioDeDatos.MaestrosTecnico.UnitarioDtm", "Unitario")
                         .WithMany()
@@ -40975,6 +41085,10 @@ namespace Migraciones.Migrations
                         .HasConstraintName("FK_REGULARIZACION_LINEA_ID_MODIFICADOR");
 
                     b.Navigation("Elemento");
+
+                    b.Navigation("MovimientoDeAlmacen");
+
+                    b.Navigation("SegundoMovimiento");
 
                     b.Navigation("Unitario");
 
@@ -41028,6 +41142,12 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_ALMACEN_MOVIMIENTO_ID_LINEA_DEVOLUCION");
 
+                    b.HasOne("ServicioDeDatos.Logistica.LineasDeUnaRegularizacionDtm", "LineaDeInventario")
+                        .WithMany()
+                        .HasForeignKey("IdLineaInventario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_ALMACEN_MOVIMIENTO_ID_LINEA_INVENTARIO");
+
                     b.HasOne("ServicioDeDatos.Contabilidad.PreasientoDtm", "Preasiento")
                         .WithMany()
                         .HasForeignKey("IdPreasiento")
@@ -41074,6 +41194,8 @@ namespace Migraciones.Migrations
                     b.Navigation("LineaDeDevolucionDeObra");
 
                     b.Navigation("LineaDeDevolucionDeVenta");
+
+                    b.Navigation("LineaDeInventario");
 
                     b.Navigation("LineaDeRecepcion");
 
@@ -41539,6 +41661,12 @@ namespace Migraciones.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_PEDIDO_LINEA_RECEPCION_ID_LINEA");
 
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PEDIDO_LINEA_RECEPCION_ID_MOVIMIENTO");
+
                     b.HasOne("ServicioDeDatos.Contabilidad.PreasientoDtm", "Preasiento")
                         .WithMany()
                         .HasForeignKey("IdPreasiento")
@@ -41563,6 +41691,8 @@ namespace Migraciones.Migrations
                     b.Navigation("Expediente");
 
                     b.Navigation("Linea");
+
+                    b.Navigation("MovimientoDeAlmacen");
 
                     b.Navigation("Preasiento");
 
@@ -41708,6 +41838,12 @@ namespace Migraciones.Migrations
                         .IsRequired()
                         .HasConstraintName("FK_SALIDAOBRA_SOBRANTE_ID_LINEA");
 
+                    b.HasOne("ServicioDeDatos.Logistica.MovimientoDeAlmacenDtm", "MovimientoDeAlmacen")
+                        .WithMany()
+                        .HasForeignKey("IdMovimientoDeAlmacen")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_SALIDAOBRA_SOBRANTE_ID_MOVIMIENTO");
+
                     b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioCreador")
                         .WithMany()
                         .HasForeignKey("IdUsuaCrea")
@@ -41724,6 +41860,8 @@ namespace Migraciones.Migrations
                     b.Navigation("Elemento");
 
                     b.Navigation("Linea");
+
+                    b.Navigation("MovimientoDeAlmacen");
 
                     b.Navigation("UsuarioCreador");
 

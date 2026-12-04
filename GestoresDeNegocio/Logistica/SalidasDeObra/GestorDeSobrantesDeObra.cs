@@ -27,7 +27,9 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dto => dto.Linea, x => x.MapFrom(dtm => dtm.Linea.Orden + ": " + dtm.Linea.Unitario.Expresion))
                 .ForMember(dto => dto.Importe, x => x.MapFrom(dtm => dtm.Importe));
                 CreateMap<SobranteDeObraDto, SobranteDeObraDtm>()
-                .ForMember(dtm => dtm.Linea, dto => dto.Ignore());
+                .ForMember(dtm => dtm.Linea, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore());
             }
         }
 

@@ -126,7 +126,7 @@ namespace TestLogistica
             var linea1 = AnadirLinea(_material1, stock1 + 2);
             var linea2 = AnadirLinea(_material2, Math.Min(2, stock2));
             ComprobarElStockDeLasLineas(linea1, stock1, linea2, stock2);
-            NoSeAdmitenServiciosNiSalidasFuturas();
+            NoSeAdmitenServicios();
 
             _informe.Paso("El usuario web, que no es almacenero, no puede servir");
             ComoUsuarioWeb(() =>
@@ -168,6 +168,8 @@ namespace TestLogistica
             _informe.Paso("El almacenero devuelve 1 de sobrante, lo anula y lo vuelve a devolver");
             var sobrante = ExtensorDeSalidasDeObra.DevolverSobrante(_contexto, linea2.Id, null, 1);
             ComprobarElSobrante(sobrante, linea2.Id);
+            _informe.Comprobar(_contexto.SeleccionarPorId<SobranteDeObraDtm>(sobrante.Id, usarLaCache: false).IdMovimientoDeAlmacen
+                == _contexto.Set<MovimientoDeAlmacenDtm>().First(m => m.IdSobranteDeObra == sobrante.Id).Id, "el sobrante queda enganchado a su entrada");
             _informe.Comprobar(Stock(_material2) == stock2 - linea2.Cantidad + 1, "el sobrante vuelve al almacén", $"stock {Stock(_material2):0.####}");
             ExtensorDeSalidasDeObra.AnularSobrante(_contexto, sobrante.Id);
             _informe.Comprobar(!_contexto.Set<SobranteDeObraDtm>().Any(s => s.Id == sobrante.Id), "el sobrante anulado se borra");
@@ -256,7 +258,7 @@ namespace TestLogistica
                 Cantidad = cantidad
             }.Insertar(_contexto);
             linea = _contexto.SeleccionarPorId<LineaDeUnaSalidaDeObraDtm>(linea.Id, usarLaCache: false);
-            _informe.Comprobar(linea.ServidaEl is null, "sin fecha de servida: se servirá el día en que se sirva", $"servida el {linea.ServidaEl:dd/MM/yyyy}");
+            _informe.Comprobar(linea.IdMovimientoDeAlmacen is null, "sin movimiento de almacén: se servirá a la fecha de entrega o hoy", $"apunta al movimiento {linea.IdMovimientoDeAlmacen}");
             _informe.Comprobar(!linea.Servida(_contexto) && linea.Precio == 0, "la línea está pendiente y sin precio de salida");
             return linea;
         }
@@ -271,18 +273,10 @@ namespace TestLogistica
                 _informe.Dato($"en la línea {linea1.Orden} se pide más de lo que hay: no se podrá servir entera sin una compra previa");
         }
 
-        private void NoSeAdmitenServiciosNiSalidasFuturas()
+        // la fecha de salida ya no se indica en la línea: es la de su movimiento (ver IMovimientoDeAlmacen)
+        private void NoSeAdmitenServicios()
         {
-            _informe.Paso("No se pueden pedir servicios ni fijar una salida posterior a hoy");
-            EsperarError("una línea que sale mañana", () => new LineaDeUnaSalidaDeObraDtm
-            {
-                IdElemento = _salida.Id,
-                Orden = 900,
-                IdUnitario = _material1.Id,
-                Cantidad = 1,
-                ServidaEl = DateTime.Today.AddDays(1)
-            }.Insertar(_contexto), "posterior a hoy");
-
+            _informe.Paso("No se pueden pedir servicios");
             var servicio = _contexto.Set<UnitarioDtm>()
                 .FirstOrDefault(u => _contexto.Set<NaturalezaDtm>().Any(n => n.Id == u.IdNaturaleza && n.Clase != enumClaseUnitario.Material));
             if (servicio is null)
@@ -310,7 +304,8 @@ namespace TestLogistica
             var movimiento = salidas[0];
             _informe.Comprobar(movimiento.TipoDeMovimiento(_contexto).Nombre == enumTiposDeMovimiento.Consumo.Descripcion(), "la salida es de tipo consumo", $"es '{movimiento.TipoDeMovimiento(_contexto).Nombre}'");
             _informe.Comprobar(movimiento.Cantidad == cantidad, $"salen {cantidad:0.####}", $"salen {movimiento.Cantidad:0.####}");
-            _informe.Comprobar(linea.Servida(_contexto) && linea.ServidaEl?.Date == movimiento.RealizadoEl.Date, "la línea guarda la fecha de salida");
+            _informe.Comprobar(linea.Servida(_contexto) && linea.IdMovimientoDeAlmacen == movimiento.Id, "la línea apunta a su salida del almacén (su fecha es la del movimiento)",
+                $"apunta a {linea.IdMovimientoDeAlmacen}");
             _informe.Comprobar(linea.Precio == movimiento.Precio, "la línea guarda el precio de salida (el precio medio)", $"línea {linea.Precio:N4}, movimiento {movimiento.Precio:N4}");
             _informe.Dato(movimiento.IdPreasiento is null ? "sin preasiento (la sociedad no los usa o el almacén usa la variación)" : $"preasiento {movimiento.IdPreasiento}");
         }
@@ -318,7 +313,7 @@ namespace TestLogistica
         private void ComprobarElSobrante(SobranteDeObraDtm sobrante, int idLinea)
         {
             var linea = _contexto.SeleccionarPorId<LineaDeUnaSalidaDeObraDtm>(idLinea, usarLaCache: false);
-            _informe.Comprobar(sobrante.DevueltoEl.Date == linea.ServidaEl?.Date, "se devuelve por defecto en la fecha de salida");
+            _informe.Comprobar(sobrante.DevueltoEl.Date == linea.FechaDelMovimiento(_contexto), "se devuelve por defecto en la fecha de salida");
             _informe.Comprobar(sobrante.Precio == linea.Precio, "al precio de salida de la línea", $"sobrante {sobrante.Precio:N4}, línea {linea.Precio:N4}");
             var entradas = _contexto.Set<MovimientoDeAlmacenDtm>().Where(m => m.IdSobranteDeObra == sobrante.Id).ToList();
             _informe.Comprobar(entradas.Count == 1 && entradas[0].TipoDeMovimiento(_contexto).Nombre == enumTiposDeMovimiento.DevConsumo.Descripcion(),
@@ -335,7 +330,7 @@ namespace TestLogistica
             _informe.Comprobar(salida.Devuelto(_contexto) == devuelto, $"devuelto {devuelto:0.####}", $"es {salida.Devuelto(_contexto):0.####}");
             _informe.Comprobar(salida.Pendiente(_contexto) == pendienteEsperado, $"pendiente {pendienteEsperado:0.####}", $"es {salida.Pendiente(_contexto):0.####}");
 
-            var enObra = salida.ValorEnObra(_contexto);
+            var enObra = Math.Round(salida.ValorEnObra(_contexto), 2);
             var entregado = _expediente.EntregadoDesdeAlmacenes(_contexto);
             _informe.Comprobar(entregado >= enObra, $"el expediente suma en sus gastos lo que está en la obra ({enObra:N2})", $"entregado desde almacenes {entregado:N2}");
         }

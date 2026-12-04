@@ -111,10 +111,10 @@ namespace GestorDeElementos.Extensores
         public static (decimal aDevolver, decimal recibido, decimal pendiente) ValoresDeLaCabecera(this DevolucionDeObraDtm devolucion, ContextoSe contexto)
         {
             var lineas = devolucion.Detalles<LineaDeUnaDevolucionDeObraDtm>(contexto);
-            var recibido = Math.Round(lineas.Where(l => l.Recibida).Sum(l => l.Importe), 2);
+            var recibido = lineas.Where(l => l.Recibida).Sum(l => l.Importe);
             var idExpediente = devolucion.IdExpediente ?? 0;
-            var pendiente = Math.Round(lineas.Where(l => !l.Recibida)
-                .Sum(l => l.Cantidad * (idExpediente > 0 ? PrecioMedioEnObra(contexto, idExpediente, l.IdUnitario, DateTime.Today) ?? 0 : 0)), 2);
+            var pendiente = lineas.Where(l => !l.Recibida)
+                .Sum(l => l.Cantidad * (idExpediente > 0 ? PrecioMedioEnObra(contexto, idExpediente, l.IdUnitario, DateTime.Today) ?? 0 : 0));
             return (recibido + pendiente, recibido, pendiente);
         }
 
@@ -122,7 +122,7 @@ namespace GestorDeElementos.Extensores
         public static decimal DevueltoDesdeLaObra(this ExpedienteDtm expediente, ContextoSe contexto)
         {
             var devuelto = contexto.Set<LineaDeUnaDevolucionDeObraDtm>()
-                .Where(l => l.RecibidaEl != null && contexto.Set<DevolucionDeObraDtm>().Any(d => d.Id == l.IdElemento && d.IdExpediente == expediente.Id))
+                .Where(l => l.IdMovimientoDeAlmacen != null && contexto.Set<DevolucionDeObraDtm>().Any(d => d.Id == l.IdElemento && d.IdExpediente == expediente.Id))
                 .Sum(l => (decimal?)(l.Cantidad * l.Precio)) ?? 0;
             return Math.Round(devuelto, 2);
         }
@@ -151,7 +151,7 @@ namespace GestorDeElementos.Extensores
             var hasta = fecha.Date.AddDays(1).AddTicks(-1);
 
             var servidas = contexto.Set<LineaDeUnaSalidaDeObraDtm>()
-                .Where(l => l.IdUnitario == idUnitario && contexto.Set<MovimientoDeAlmacenDtm>().Any(m => m.IdLineaDeSalidaDeObra == l.Id) && l.ServidaEl <= hasta
+                .Where(l => l.IdUnitario == idUnitario && l.IdMovimientoDeAlmacen != null && l.MovimientoDeAlmacen.RealizadoEl <= hasta
                          && contexto.Set<SalidaDeObraDtm>().Any(s => s.Id == l.IdElemento && s.IdExpediente == idExpediente))
                 .Select(l => new { l.Cantidad, l.Precio })
                 .ToList();
@@ -196,7 +196,7 @@ namespace GestorDeElementos.Extensores
         {
             var hasta = fecha.Date.AddDays(1).AddTicks(-1);
             return contexto.Set<LineaDeUnaDevolucionDeObraDtm>()
-                .Where(l => l.Id != idLineaExcluida && l.IdUnitario == idUnitario && l.RecibidaEl != null && l.RecibidaEl <= hasta
+                .Where(l => l.Id != idLineaExcluida && l.IdUnitario == idUnitario && l.IdMovimientoDeAlmacen != null && l.MovimientoDeAlmacen.RealizadoEl <= hasta
                          && contexto.Set<DevolucionDeObraDtm>().Any(d => d.Id == l.IdElemento && d.IdExpediente == idExpediente))
                 .Sum(l => (decimal?)l.Cantidad) ?? 0;
         }
@@ -243,7 +243,7 @@ namespace GestorDeElementos.Extensores
         // De una línea: a su fecha de recepción si está recibida, si no a la fecha a la que se recibiría
         public static decimal? EnObra(this LineaDeUnaDevolucionDeObraDtm linea, ContextoSe contexto, DevolucionDeObraDtm devolucion)
             => devolucion.IdExpediente is null ? null
-             : CantidadEnObra(contexto, (int)devolucion.IdExpediente, linea.IdUnitario, linea.RecibidaEl ?? devolucion.FechaDeRecepcion(), linea.Id);
+             : CantidadEnObra(contexto, (int)devolucion.IdExpediente, linea.IdUnitario, linea.FechaDelMovimiento(contexto) ?? devolucion.FechaDeRecepcion(), linea.Id);
 
         public static decimal? PrecioPrevisto(this LineaDeUnaDevolucionDeObraDtm linea, ContextoSe contexto, DevolucionDeObraDtm devolucion)
             => linea.Recibida ? linea.Precio
@@ -410,7 +410,7 @@ namespace GestorDeElementos.Extensores
             var devolucion = contexto.SeleccionarPorId<DevolucionDeObraDtm>(linea.IdElemento, usarLaCache: false);
             ValidarQueSePuedeRecibir(devolucion, contexto, "recibir la línea");
             if (linea.Recibida)
-                GestorDeErrores.Emitir($"La línea {linea.Orden} ya se recibió el {linea.RecibidaEl:dd/MM/yyyy}");
+                GestorDeErrores.Emitir($"La línea {linea.Orden} ya se recibió el {linea.FechaDelMovimiento(contexto):dd/MM/yyyy}");
             devolucion.ValidarExpediente(contexto, "recibir la línea");
             devolucion.ValidarSociedad(contexto);
 
@@ -445,7 +445,9 @@ namespace GestorDeElementos.Extensores
                 IdLineaDeDevolucionDeObra = linea.Id
             }.InsertarComoAdministrador(contexto);
 
-            linea.RecibidaEl = fecha.Date;
+            // creada y barrida la entrada, la línea queda enganchada a ella (ver IMovimientoDeAlmacen)
+            linea.IdMovimientoDeAlmacen = movimiento.Id;
+            linea.MovimientoDeAlmacen = null;
             linea.Precio = (decimal)precio;
             linea.Unitario = null;
             linea.Modificar(contexto, esUnaAccion: true);
@@ -468,17 +470,18 @@ namespace GestorDeElementos.Extensores
                 GestorDeErrores.Emitir($"La línea {linea.Orden} no se ha recibido");
 
             var movimiento = linea.EntradaEnElAlmacen(contexto);
-            ValidarPeriodoAbierto(devolucion, contexto, (DateTime)linea.RecibidaEl, movimiento, $"anular la recepción de la línea {linea.Orden}");
+            var fecha = movimiento.RealizadoEl.Date;
+            ValidarPeriodoAbierto(devolucion, contexto, fecha, movimiento, $"anular la recepción de la línea {linea.Orden}");
 
-            var referencia = movimiento?.Referencia(contexto);
-            movimiento?.EliminarComoAdministrador(contexto, accionEjecutada: ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeObra);
+            var referencia = movimiento.Referencia(contexto);
+            // el gestor de movimientos desengancha la línea antes de borrar su entrada: se relee
+            movimiento.EliminarComoAdministrador(contexto, accionEjecutada: ltrDeUnMovimientoDeAlmacen.Accion_AnularDevolucionDeObra);
 
-            var fecha = linea.RecibidaEl;
-            linea.RecibidaEl = null;
+            linea = contexto.SeleccionarPorId<LineaDeUnaDevolucionDeObraDtm>(idLinea, usarLaCache: false);
             linea.Precio = 0;
             linea.Modificar(contexto, esUnaAccion: true);
             devolucion.CrearTraza(contexto, "Recepción anulada", $"{contexto.Usuario.Expresion} ha anulado la recepción del {fecha:dd/MM/yyyy} de la línea {linea.Expresion(contexto)}" +
-                (referencia is null ? "" : $" (movimiento '{referencia}')") + ", que vuelve a estar pendiente de recibir");
+                $" (movimiento '{referencia}'), que vuelve a estar pendiente de recibir");
             devolucion.OlvidarGastosDelExpediente();
             return contexto.SeleccionarPorId<DevolucionDeObraDtm>(devolucion.Id, usarLaCache: false);
         }
