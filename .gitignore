@@ -281,6 +281,7 @@ ModelManifest.xml
 /SistemaDeElementos/Publicacion/DespliegueTotal.exe
 /SistemaDeElementos/Publicacion/desplieguePreProductivo.exe
 /SistemaDeElementos/Publicacion/despliegueTrasProbar.exe
+/SistemaDeElementos/Publicacion/unificarMigraciones.exe
 
 # Refuerzo para .NET 10
 .vs/

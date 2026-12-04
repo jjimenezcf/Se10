@@ -1,4 +1,12 @@
-﻿- verificar que el appsetting apunta a se_test
+﻿Estos pasos los automatiza SistemaDeElementos\Publicacion\unificarMigraciones.exe (proyecto Z_UnificarMigraciones):
+  --comprobar        revisa los requisitos sin modificar nada
+  sin opciones       ejecuta o continúa la unificación, pidiendo confirmación antes de cada acción delicada
+  --hasta <paso>     se detiene en ese paso (p. ej. --hasta ProbarEnLocalhost, antes de tocar producción)
+  --deshacer         recupera las migraciones anteriores (si aún no se ha cambiado el historial de las BD)
+Orden del programa: prepara y prueba la InitialCreate con los sitios en marcha; después los para, aplica a las BD SE_ y AB_
+las migraciones que les falten (con copia de seguridad previa), unifica el historial y los arranca.
+
+- verificar que el appsetting apunta a se_test
 
 - copia de seguridad de SE_TEST
 
