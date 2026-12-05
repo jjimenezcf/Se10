@@ -80,14 +80,15 @@ namespace Inicializador.SistemaDocumental
             contexto.IniciarTraza("Transiciones de circuitos documentales");
             try
             {
-                //Abierto --> cerrado, cancelado
+                // Abierto --> cerrado: el usuario indica que ha traspasado los ficheros generados a la contabilidad
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.CircuitoDoc, n_tran_led_contabilizar, n_estado_led_pendiente, n_estado_led_contabilizado);
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.CircuitoDoc, n_tran_led_cancelar, n_estado_led_pendiente, n_estado_led_no_contabilizado, asunto: "Motivo de no contabilización");
+
+                // Abierto o cerrado --> cancelado: sólo el sistema, al anular la estimación o eliminar su cierre contable (trabajos
+                // AnularEstimacionDirecta y EliminarCierreContable), que desvincula sus facturas y pagos (ver ExtensoresDeCircuitosDoc.TrasCancelarCad).
+                // El usuario no puede cancelar a mano un lote apuntado por un cierre; 'Anular lote' era de usuario y se desactiva
+                GestorDeTransiciones.DesactivarTransicionSiExiste(contexto, enumNegocio.CircuitoDoc, n_tran_led_cancelar);
                 GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.CircuitoDoc, n_tran_led_tras_desvincular, n_estado_led_pendiente, n_estado_led_no_contabilizado, delSistema: true);
-
-
-                //Cerrado --> abiero
-                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.CircuitoDoc, n_tran_led_descontabilizar, n_estado_led_contabilizado, n_estado_led_no_contabilizado, asunto: "Motivo de descontabilización");
+                GestorDeTransiciones.DefinirTransicion(contexto, enumNegocio.CircuitoDoc, n_tran_led_descontabilizar, n_estado_led_contabilizado, n_estado_led_no_contabilizado, delSistema: true);
             }
             finally
 
