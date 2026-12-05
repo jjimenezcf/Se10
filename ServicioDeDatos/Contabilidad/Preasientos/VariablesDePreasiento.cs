@@ -20,7 +20,9 @@ namespace ServicioDeDatos.Contabilidad
         [Description("Contabilidad Ncs")]
         NCS,
         [Description("Contabilidad ContaSol")]
-        ContaSol
+        ContaSol,
+        [Description("Contabilidad Odoo")]
+        Odoo
     }
 
     public enum enumEtapasDePreasiento
@@ -88,7 +90,46 @@ namespace ServicioDeDatos.Contabilidad
         [Description("Indica si ha de generar asientos de los apuntes de gastos e ingresos de los expedientes, por defecto no se generan")]
         SPR_Generar_Preasiento_De_Expediente,
         [Description("Indica el concepto de gatos en la Estimación Directa de NCS")]
-        SPR_NCS_Conceptos_De_Gasto
+        SPR_NCS_Conceptos_De_Gasto,
+        [Description("Relación entre los ivas y retenciones de Se10 y el nombre del impuesto en Odoo")]
+        SPR_Impuestos_De_Odoo,
+        [Description("Relación entre un id de tipo de preasiento y el diario de Odoo (nombre o código) donde se importa, si no se indica Odoo usa el de por defecto")]
+        SPR_Diarios_De_Odoo
+    }
+
+    // Clase de impuesto de SPR_Impuestos_De_Odoo: los ivas se relacionan por su id y las retenciones por su porcentaje
+    public enum enumClaseDeImpuestoDeOdoo
+    {
+        IvaSoportado,
+        IvaRepercutido,
+        RetencionSoportada,
+        RetencionRepercutida
+    }
+
+    // Ámbito de una operación con iva según la dirección fiscal de la factura y si es de bienes (materiales) o de servicios: un mismo
+    // iva de Se10 puede corresponder a impuestos distintos de Odoo según el ámbito (en NCS es el tipo de operación IV01, IV02...)
+    public enum enumAmbitoDeOperacion
+    {
+        Nacional,
+        IntracomunitariaBienes,
+        IntracomunitariaServicios,
+        Extracomunitaria
+    }
+
+    public class ImpuestoDeOdoo
+    {
+        public enumClaseDeImpuestoDeOdoo Clase { get; set; }
+        public int IdIva { get; set; }
+        // sólo para los ivas; si no se indica es Nacional
+        public enumAmbitoDeOperacion Ambito { get; set; }
+        public decimal Porcentaje { get; set; }
+        public string Impuesto { get; set; }
+    }
+
+    public class DiarioDeOdoo
+    {
+        public int IdTipoPreasiento { get; set; }
+        public string Diario { get; set; }
     }
 
     internal class CtaContablePorCtaBancaria
@@ -199,6 +240,8 @@ namespace ServicioDeDatos.Contabilidad
         private const string _SPR_Naturalezas_Contables_Arrendamiento = Literal.Cero;
         private static readonly string _jsonDeSPR_Genera_Preasiento = $"[{{\"IdSociedad\": 0,\"Valor\": \"S\"}}]";
         private static readonly string _jsonDeSPR_NCS_Concepto_Del_Gasto = $"[{{\"IdNaturaleza\": 0,\"Concepto\": \"\"}}]";
+        private const string _jsonDeSPR_Impuestos_De_Odoo = "[{\"Clase\": \"IvaSoportado\",\"IdIva\": 0,\"Ambito\": \"Nacional\",\"Impuesto\": \"\"},{\"Clase\": \"IvaRepercutido\",\"IdIva\": 0,\"Ambito\": \"Nacional\",\"Impuesto\": \"\"},{\"Clase\": \"RetencionSoportada\",\"Porcentaje\": 0,\"Impuesto\": \"\"},{\"Clase\": \"RetencionRepercutida\",\"Porcentaje\": 0,\"Impuesto\": \"\"}]";
+        private const string _jsonDeSPR_Diarios_De_Odoo = "[{\"IdTipoPreasiento\": 0,\"Diario\": \"\"}]";
 
         private static string etapaDePendiente => enumNegocio.Preasiento.Parametro(enumEtapasDePreasiento.SPR_Etapa_Pendiente).Valor;
         private static string etapaDeContabilizado => enumNegocio.Preasiento.Parametro(enumEtapasDePreasiento.SPR_Etapa_Contabilizado).Valor;
@@ -293,8 +336,22 @@ namespace ServicioDeDatos.Contabilidad
         // Dígitos de las cuentas auxiliares de ContaSol cuando no se indican en el parámetro SPR_Contabilizar_En
         public const int DigitosPorDefectoDeContasol = 8;
 
+        // Dígitos de las cuentas del plan contable de Odoo cuando no se indican (los del plan español por defecto)
+        public const int DigitosPorDefectoDeOdoo = 6;
+
         // Ncs siempre trabaja con cuentas de 11 dígitos
         public const int DigitosDeNcs = 11;
+
+        // ContaSol y Odoo trabajan con cuentas de los dígitos que se indican en la sociedad, entre estos límites
+        public const int MinimoDeDigitos = 4;
+        public const int MaximoDeDigitos = 10;
+
+        public static bool UsaDigitosVariables(this enumSistemaContable sistema) => sistema != enumSistemaContable.NCS;
+
+        public static int DigitosPorDefecto(this enumSistemaContable sistema) =>
+            sistema == enumSistemaContable.ContaSol ? DigitosPorDefectoDeContasol
+            : sistema == enumSistemaContable.Odoo ? DigitosPorDefectoDeOdoo
+            : DigitosDeNcs;
 
         // Sistema contable configurado para la sociedad y dígitos de sus cuentas; (null, 0) si la sociedad no tiene sistema contable
         public static (enumSistemaContable? sistema, int digitos) SistemaYDigitosParaContabilizar(this SociedadDtm sociedad)
@@ -304,26 +361,30 @@ namespace ServicioDeDatos.Contabilidad
                 return (null, 0);
 
             var sistema = contabilizarEn.SistemaContable();
-            if (sistema == enumSistemaContable.NCS)
+            if (!sistema.UsaDigitosVariables())
                 return (sistema, DigitosDeNcs);
 
-            return (sistema, contabilizarEn.Digitos > 0 ? contabilizarEn.Digitos : DigitosPorDefectoDeContasol);
+            return (sistema, contabilizarEn.Digitos > 0 ? contabilizarEn.Digitos : sistema.DigitosPorDefecto());
         }
 
         // Sistema contable al que apunta el método configurado (la estimación directa también es de Ncs)
         public static enumSistemaContable SistemaContable(this ContabilizarEn contabilizarEn) =>
-            contabilizarEn?.Metodo == MetodoParaContabilizar(enumSistemaContable.ContaSol) ? enumSistemaContable.ContaSol : enumSistemaContable.NCS;
+            contabilizarEn?.Metodo == MetodoParaContabilizar(enumSistemaContable.ContaSol) ? enumSistemaContable.ContaSol
+            : contabilizarEn?.Metodo == MetodoParaContabilizar(enumSistemaContable.Odoo) ? enumSistemaContable.Odoo
+            : enumSistemaContable.NCS;
 
         public static string MetodoParaContabilizar(this enumSistemaContable sistema) =>
-            sistema == enumSistemaContable.ContaSol ? "ContabilizarEnContasol" : "ContabilizarEnNcs";
+            sistema == enumSistemaContable.ContaSol ? "ContabilizarEnContasol"
+            : sistema == enumSistemaContable.Odoo ? "ContabilizarEnOdoo"
+            : "ContabilizarEnNcs";
 
         // Json del parámetro SPR_Contabilizar_En con la sociedad apuntando al sistema contable y dígitos indicados (los dígitos solo se guardan
-        // para ContaSol, Ncs siempre usa 11); null si ya estaba así configurada
+        // para ContaSol y Odoo, Ncs siempre usa 11); null si ya estaba así configurada
         public static string JsonParaContabilizarEn(this SociedadDtm sociedad, enumSistemaContable sistema, int digitos)
         {
             var json = enumNegocio.Preasiento.Parametro(enumParametrosDePreasiento.SPR_Contabilizar_En, valorPorDefecto: _jsonDeSPR_Contabilizar_En).Valor;
             var actual = ParsearContabilizarEn(json).FirstOrDefault(x => x.IdSociedad == sociedad.Id);
-            if (actual is not null && actual.SistemaContable() == sistema && (sistema == enumSistemaContable.NCS || actual.Digitos == digitos))
+            if (actual is not null && actual.SistemaContable() == sistema && (!sistema.UsaDigitosVariables() || actual.Digitos == digitos))
                 return null;
 
             var jsonArray = JArray.Parse(json);
@@ -335,8 +396,10 @@ namespace ServicioDeDatos.Contabilidad
             }
             item["Metodo"] = sistema.MetodoParaContabilizar();
             item["Nombre"] = sistema.Descripcion();
-            if (sistema == enumSistemaContable.ContaSol)
-                item["Digitos"] = digitos > 0 ? digitos : DigitosPorDefectoDeContasol;
+            if (sistema.UsaDigitosVariables())
+                item["Digitos"] = digitos > 0 ? digitos : sistema.DigitosPorDefecto();
+            else
+                item.Remove("Digitos");
             return jsonArray.ToString(Newtonsoft.Json.Formatting.None);
         }
 
@@ -394,7 +457,50 @@ namespace ServicioDeDatos.Contabilidad
 
             return cuentasDeTercerosEn;
         }
-                
+
+        // Impuestos de Odoo con los que se relacionan los ivas y retenciones de Se10 (las filas sin impuesto no cuentan)
+        public static List<ImpuestoDeOdoo> ImpuestosDeOdoo()
+        {
+            var json = enumNegocio.Preasiento.Parametro(enumParametrosDePreasiento.SPR_Impuestos_De_Odoo, crearParametro: true, valorPorDefecto: _jsonDeSPR_Impuestos_De_Odoo).Valor;
+            try
+            {
+                return JArray.Parse(json).Select(item => new ImpuestoDeOdoo
+                {
+                    Clase = Enum.Parse<enumClaseDeImpuestoDeOdoo>(item["Clase"].Value<string>(), ignoreCase: true),
+                    IdIva = item["IdIva"]?.Value<int>() ?? 0,
+                    Ambito = (item["Ambito"]?.Value<string>()).IsNullOrEmpty()
+                        ? enumAmbitoDeOperacion.Nacional
+                        : Enum.Parse<enumAmbitoDeOperacion>(item["Ambito"].Value<string>(), ignoreCase: true),
+                    Porcentaje = item["Porcentaje"]?.Value<decimal>() ?? 0,
+                    Impuesto = item["Impuesto"]?.Value<string>()?.Trim()
+                }).Where(i => !i.Impuesto.IsNullOrEmpty()).ToList();
+            }
+            catch (Exception ex)
+            {
+                GestorDeErrores.Emitir($"Error al parsear el json: '{json}' del parámetro de negocio '{enumParametrosDePreasiento.SPR_Impuestos_De_Odoo}', ha de tener el formato '{_jsonDeSPR_Impuestos_De_Odoo}'", ex);
+            }
+            return null;
+        }
+
+        // Diario de Odoo de cada tipo de preasiento; si un tipo no lo tiene, Odoo usa su diario por defecto
+        public static List<DiarioDeOdoo> DiariosDeOdoo()
+        {
+            var json = enumNegocio.Preasiento.Parametro(enumParametrosDePreasiento.SPR_Diarios_De_Odoo, crearParametro: true, valorPorDefecto: _jsonDeSPR_Diarios_De_Odoo).Valor;
+            try
+            {
+                return JArray.Parse(json).Select(item => new DiarioDeOdoo
+                {
+                    IdTipoPreasiento = item["IdTipoPreasiento"].Value<int>(),
+                    Diario = item["Diario"]?.Value<string>()?.Trim()
+                }).Where(d => !d.Diario.IsNullOrEmpty()).ToList();
+            }
+            catch (Exception ex)
+            {
+                GestorDeErrores.Emitir($"Error al parsear el json: '{json}' del parámetro de negocio '{enumParametrosDePreasiento.SPR_Diarios_De_Odoo}', ha de tener el formato '{_jsonDeSPR_Diarios_De_Odoo}'", ex);
+            }
+            return null;
+        }
+
 
         private static List<CuentasDeTerceros> ParsearCuentasDeTercerosEn(string json)
         {
@@ -956,7 +1062,7 @@ namespace ServicioDeDatos.Contabilidad
         public static string JsonConCuentaContableDeLaTarjeta(int idTarjetaDeMiSociedad, string codigoDeCuenta) =>
             JsonConCuentaContable(enumParametrosDePreasiento.SPR_Tarjeta_CtaContable, nameof(TarjetaPorCtaBancaria.IdTarjeta), idTarjetaDeMiSociedad, codigoDeCuenta, _jsonDeSPR_Tarjeta_CtaContable);
 
-        // La cuenta contable ha de ser numérica, del grupo 5 y con los dígitos de la contabilidad de la sociedad: hasta 11 en Ncs, entre 4 y 10 en ContaSol
+        // La cuenta contable ha de ser numérica, del grupo 5 y con los dígitos de la contabilidad de la sociedad: hasta 11 en Ncs, entre 4 y 10 en ContaSol y Odoo
         public static void ValidarCuentaContableDeTesoreria(this SociedadDtm sociedad, string codigoDeCuenta)
         {
             if (codigoDeCuenta.IsNullOrEmpty())
@@ -974,17 +1080,17 @@ namespace ServicioDeDatos.Contabilidad
             // en Ncs las cuentas con menos dígitos las extiende a 11 la generación del lote
             if (sistema == enumSistemaContable.NCS && codigoDeCuenta.Length > DigitosDeNcs)
                 GestorDeErrores.Emitir($"La sociedad '{sociedad.Expresion}' contabiliza en Ncs y la cuenta contable no puede tener más de {DigitosDeNcs} dígitos");
-            if (sistema == enumSistemaContable.ContaSol && (codigoDeCuenta.Length < 4 || codigoDeCuenta.Length > 10))
-                GestorDeErrores.Emitir($"La sociedad '{sociedad.Expresion}' contabiliza en ContaSol y la cuenta contable ha de tener entre 4 y 10 dígitos");
+            if (((enumSistemaContable)sistema).UsaDigitosVariables() && (codigoDeCuenta.Length < MinimoDeDigitos || codigoDeCuenta.Length > MaximoDeDigitos))
+                GestorDeErrores.Emitir($"La sociedad '{sociedad.Expresion}' contabiliza en {sistema} y la cuenta contable ha de tener entre {MinimoDeDigitos} y {MaximoDeDigitos} dígitos");
         }
 
-        // Antes de exportar a ContaSol: las cuentas contables indicadas en las cuentas bancarias y tarjetas de la sociedad han de tener los dígitos
-        // de sus cuentas auxiliares; si no, se avisa para que el usuario las cambie (la exportación las ajustaría sin avisar). Las que usan la
+        // Antes de exportar a ContaSol u Odoo: las cuentas contables indicadas en las cuentas bancarias y tarjetas de la sociedad han de tener los
+        // dígitos de sus cuentas; si no, se avisa para que el usuario las cambie (la exportación las ajustaría sin avisar). Las que usan la
         // cuenta por defecto (572000 / 520100 + id) no se validan
-        public static void ValidarCuentasDeTesoreriaParaContasol(this SociedadDtm sociedad, ContextoSe contexto)
+        public static void ValidarCuentasDeTesoreria(this SociedadDtm sociedad, ContextoSe contexto)
         {
             var (sistema, digitos) = sociedad.SistemaYDigitosParaContabilizar();
-            if (sistema != enumSistemaContable.ContaSol)
+            if (sistema is null || !((enumSistemaContable)sistema).UsaDigitosVariables())
                 return;
 
             var malConfiguradas = new List<string>();
@@ -1003,7 +1109,7 @@ namespace ServicioDeDatos.Contabilidad
             }
 
             if (malConfiguradas.Count > 0)
-                GestorDeErrores.Emitir($"La sociedad '{sociedad.Expresion}' contabiliza en ContaSol con cuentas de {digitos} dígitos y {string.Join(", ", malConfiguradas)}. Cámbielas en las cuentas y tarjetas de la sociedad antes de contabilizar");
+                GestorDeErrores.Emitir($"La sociedad '{sociedad.Expresion}' contabiliza en {sistema} con cuentas de {digitos} dígitos y {string.Join(", ", malConfiguradas)}. Cámbielas en las cuentas y tarjetas de la sociedad antes de contabilizar");
         }
 
         // Si no queda ninguna cuenta informada (id > 0) se deja el valor por defecto del parámetro

@@ -113,7 +113,8 @@ namespace ltrPropiedades {
         CierreContable: {
             IdSociedad: 'IdSociedad',
             IdLote: 'IdLote',
-            EsElUltimoCierre: 'EsElUltimoCierre'
+            EsElUltimoCierre: 'EsElUltimoCierre',
+            EsEstimacionDirecta: 'EsEstimacionDirecta'
         },
         CrearCierre: {
             Sociedad: 'Sociedad',
@@ -125,7 +126,8 @@ namespace ltrPropiedades {
             FechaUltimoCierre: 'FechaUltimoCierre',
             SinSeleccionar: '-1',
             Ncs: 'NCS',
-            ContaSol: 'ContaSol'
+            ContaSol: 'ContaSol',
+            Odoo: 'Odoo'
         }
     };
 

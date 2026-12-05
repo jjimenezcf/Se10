@@ -37,7 +37,9 @@ namespace MVCSistemaDeElementos.Descriptores
 
 
             modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(EstimacionDirectaDto), eventosDeMf.Spr_CrearLote, "Crear estimación directa"));
-            Mnt.IncluirMfContextual($"<li id='{menuContextual}.{eventosDeMf.Spr_CrearLote}' accion-menu='{eventosDeMf.Spr_CrearLote}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Gestor, false)}>Generar estimación directa</li>");
+            // Oculta: la estimación directa se genera desde el cierre contable del autónomo (ver ExportacionesDePreasientos.EstimacionDirectaDelCierre);
+            // la opción y su modal se retirarán más adelante
+            //Mnt.IncluirMfContextual($"<li id='{menuContextual}.{eventosDeMf.Spr_CrearLote}' accion-menu='{eventosDeMf.Spr_CrearLote}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Gestor, false)}>Generar estimación directa</li>");
             Editor.IncluirMfIndividual("Anular estimación.", eventosDeMf.Spr_AnularEstimacionDirecta, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Administrador);
            
             DefinirDescriptorDeFacturasEmitidas();

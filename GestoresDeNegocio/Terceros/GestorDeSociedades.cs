@@ -306,10 +306,11 @@ namespace GestoresDeNegocio.Terceros
 
             elemento.TipoDeTercero = ApiDeTerceros.TipoDeTerceroEsp(sociedad.NIF).ToString();
 
-            // al seleccionarla para un cierre contable se devuelve el sistema contable configurado y sus dígitos (Ncs siempre 11)
+            // al seleccionarla para un cierre contable se devuelve el sistema contable configurado y sus dígitos (Ncs siempre 11); los autónomos
+            // se cierran por estimación directa, de momento solo en Ncs
             if (parametros.Parametros.LeerValor(ltrDeSociedad.FiltroParaSociedadesACerrar, false))
             {
-                var (sistema, digitos) = sociedad.SistemaYDigitosParaContabilizar();
+                var (sistema, digitos) = sociedad.Autonomo ? ((enumSistemaContable?)enumSistemaContable.NCS, VariablesDePreasiento.DigitosDeNcs) : sociedad.SistemaYDigitosParaContabilizar();
                 elemento.SistemaContable = sistema?.ToString();
                 elemento.Digitos = digitos;
                 elemento.FechaUltimoCierre = GestorDeCierresContables.FechaDelUltimoCierre(Contexto, sociedad.Id);

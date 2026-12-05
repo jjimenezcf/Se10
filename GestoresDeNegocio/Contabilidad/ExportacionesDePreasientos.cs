@@ -85,7 +85,7 @@ namespace GestoresDeNegocio.Contabilidad
             if (seleccion is null)
                 return;
             var (preasientosParaContabilizar, sociedad, ejercicio, fechaContable, respetarFechaContable) = seleccion.Value;
-            sociedad.ValidarCuentasDeTesoreriaParaContasol(contextoDeLaAccion);
+            sociedad.ValidarCuentasDeTesoreria(contextoDeLaAccion);
 
             var generador = new LoteContableConContasol(contextoDeLaAccion, preasientosParaContabilizar, sociedad, ejercicio, respetarFechaContable, fechaContable);
             try
@@ -97,11 +97,77 @@ namespace GestoresDeNegocio.Contabilidad
                 var terceros = VincularPreasientos(contextoDeLaAccion, trabajo, contextoDelTrabajo, preasientosParaContabilizar, circuito, enumSistemaContable.ContaSol);
 
                 generador.GenerarLoteContable(terceros);
-                AnexarLoteContasol(contextoDeLaAccion, circuito, generador, terceros);
+                AnexarLote(contextoDeLaAccion, circuito, generador.LoteZip, generador.Sociedad, terceros, enumSistemaContable.ContaSol);
 
                 EnviarCircuito(entornoTrabajo, circuito, enumVistasSistemaDocumental.CrudLotesContables);
                 AnotarElTrabajoEnElCircuito(entornoTrabajo, contextoDeLaAccion, circuito);
                 entorno.Salida[nameof(CierreContableDtm.IdLote)] = circuito.Id;
+            }
+            finally
+            {
+                generador.Deshacer();
+            }
+        }
+
+        // Como ContabilizarEnContasol, pero genera un zip con los ficheros para el importador estándar de Odoo (clientes, proveedores,
+        // facturas y asientos, ver LoteContableConOdoo). Se configura en el parámetro SPR_Contabilizar_En de la sociedad:
+        // {"IdSociedad": n, "Metodo": "ContabilizarEnOdoo", "Nombre": "...", "Digitos": 6}
+        public static void ContabilizarEnOdoo(EntornoDeUnaAccion entorno)
+        {
+            var contextoDeLaAccion = entorno.Contexto;
+
+            var entornoTrabajo = entorno.Entrada.LeerValor<EntornoDeTrabajo>(nameof(EntornoDeTrabajo), null);
+            var trabajo = entornoTrabajo?.TrabajoDeUsuario ?? null;
+            var contextoDelTrabajo = entornoTrabajo?.ContextoDelEntorno ?? null;
+
+            var seleccion = SeleccionarPreasientosParaContabilizar(entorno, enumSistemaContable.Odoo);
+            if (seleccion is null)
+                return;
+            var (preasientosParaContabilizar, sociedad, ejercicio, fechaContable, respetarFechaContable) = seleccion.Value;
+            sociedad.ValidarCuentasDeTesoreria(contextoDeLaAccion);
+
+            var generador = new LoteContableConOdoo(contextoDeLaAccion, preasientosParaContabilizar, sociedad, ejercicio, respetarFechaContable, fechaContable);
+            try
+            {
+                var nombre = entorno.Accion.Expresion + $" el {DateTime.Now.ToString("yyyy-MM-dd HH-mm")}";
+                var circuito = ExtensorDePreasientos.CrearCircuitoDeLotes(contextoDeLaAccion, sociedad, nombre, ejercicio, fechaContable);
+
+                entornoTrabajo?.CrearTraza($"Preasientos de la sociedad '{sociedad.Expresion}' asociados a documento de envío");
+                var terceros = VincularPreasientos(contextoDeLaAccion, trabajo, contextoDelTrabajo, preasientosParaContabilizar, circuito, enumSistemaContable.Odoo);
+
+                generador.GenerarLoteContable();
+                AnexarLote(contextoDeLaAccion, circuito, generador.LoteZip, sociedad, terceros, enumSistemaContable.Odoo);
+
+                EnviarCircuito(entornoTrabajo, circuito, enumVistasSistemaDocumental.CrudLotesContables);
+                AnotarElTrabajoEnElCircuito(entornoTrabajo, contextoDeLaAccion, circuito);
+                entorno.Salida[nameof(CierreContableDtm.IdLote)] = circuito.Id;
+            }
+            finally
+            {
+                generador.Deshacer();
+            }
+        }
+
+        // Se configura en el parámetro SPR_RegenerarLote_Para de la sociedad: {"IdSociedad": n, "Metodo": "RegenerarLoteOdoo", "Nombre": "..."}
+        public static void RegenerarLoteOdoo(EntornoDeUnaAccion entorno)
+        {
+            var contexto = entorno.Contexto;
+            var idLote = entorno.Entrada.LeerValor<int>(ltrDeUnLoteContable.IdLoteContable);
+            var lote = contexto.SeleccionarPorId<CircuitoDocDtm>(idLote);
+            var preasientos = lote.Vinculados<PreasientoDtm>(contexto);
+            if (preasientos.Count == 0)
+                GestorDeErrores.Emitir($"El lote contable '{lote.Referencia}' no tiene preasientos asociados, no se puede regenerar el lote contable");
+
+            var sociedad = preasientos.First().Sociedad(contexto);
+            sociedad.ValidarCuentasDeTesoreria(contexto);
+            lote.MarcarArchivosComoCancelados(contexto);
+            var generador = new LoteContableConOdoo(contexto, preasientos, sociedad, ejercicio: DateTime.Now.Year, respetarFechaContable: true, fechaContable: null);
+            try
+            {
+                // el lote siempre incluye todos sus terceros: Odoo los actualiza por su identificador externo
+                generador.GenerarLoteContable();
+                AnexarLote(contexto, lote, generador.LoteZip, sociedad, (new List<ProveedorDtm>(), new List<ClienteDtm>()), enumSistemaContable.Odoo);
+                lote.CrearTraza(contexto, nombre: ltrTrazasDeUnLoteContable.RegenerarlLote, descripción: $"El lote ha sido regenerado por el usuario '{contexto.Usuario.Login}'");
             }
             finally
             {
@@ -118,7 +184,7 @@ namespace GestoresDeNegocio.Contabilidad
             if (preasientos.Count == 0)
                 GestorDeErrores.Emitir($"El lote contable '{lote.Referencia}' no tiene preasientos asociados, no se puede regenerar el lote contable");
 
-            preasientos.First().Sociedad(contexto).ValidarCuentasDeTesoreriaParaContasol(contexto);
+            preasientos.First().Sociedad(contexto).ValidarCuentasDeTesoreria(contexto);
             lote.MarcarArchivosComoCancelados(contexto);
             var generador = new LoteContableConContasol(contexto, preasientos, preasientos.First().Sociedad(contexto), ejercicio: DateTime.Now.Year, respetarFechaContable: true, fechaContable: null);
             try
@@ -127,7 +193,7 @@ namespace GestoresDeNegocio.Contabilidad
                 var proveedores = preasientos.Select(p => p.Proveedor(contexto, errorSiNoHay: false)).Where(p => p is not null).GroupBy(p => p.Id).Select(g => g.First()).ToList();
                 var clientes = preasientos.Select(p => p.Cliente(contexto, errorSiNoHay: false)).Where(c => c is not null).GroupBy(c => c.Id).Select(g => g.First()).ToList();
                 generador.GenerarLoteContable((proveedores, clientes));
-                AnexarLoteContasol(contexto, lote, generador, (proveedores, clientes));
+                AnexarLote(contexto, lote, generador.LoteZip, generador.Sociedad, (proveedores, clientes), enumSistemaContable.ContaSol);
                 lote.CrearTraza(contexto, nombre: ltrTrazasDeUnLoteContable.RegenerarlLote, descripción: $"El lote ha sido regenerado por el usuario '{contexto.Usuario.Login}'");
             }
             finally
@@ -136,20 +202,21 @@ namespace GestoresDeNegocio.Contabilidad
             }
         }
 
-        private static void AnexarLoteContasol(ContextoSe contexto, CircuitoDocDtm circuito, LoteContableConContasol generador, (List<ProveedorDtm> proveedores, List<ClienteDtm> clientes) terceros)
+        // Anexa al lote el zip generado (bloqueado) y marca los terceros como migrados al sistema contable
+        private static void AnexarLote(ContextoSe contexto, CircuitoDocDtm circuito, string loteZip, SociedadDtm sociedad, (List<ProveedorDtm> proveedores, List<ClienteDtm> clientes) terceros, enumSistemaContable sistema)
         {
-            var archivo = circuito.AnexarArchivo(contexto, generador.LoteZip);
+            var archivo = circuito.AnexarArchivo(contexto, loteZip);
             new BloqueoDeUnArchivoDtm
             {
                 IdArchivo = archivo.Id,
                 Bloqueado = true
             }.Insertar(contexto, new Dictionary<string, object> { { nameof(AuditoriaDeUnArchivoDtm.Auditoria), ltrDeUnArchivo.Migrado } });
 
-            var planContable = generador.Sociedad.PlanContable().IdPlanContable;
-            foreach (var proveedor in terceros.proveedores.Where(p => !p.Migrado(contexto, enumSistemaContable.ContaSol, planContable)))
-                proveedor.MarcarComoMigrado(contexto, enumSistemaContable.ContaSol, planContable);
-            foreach (var cliente in terceros.clientes.Where(c => !c.Migrado(contexto, enumSistemaContable.ContaSol, planContable)))
-                cliente.MarcarComoMigrado(contexto, enumSistemaContable.ContaSol, planContable);
+            var planContable = sociedad.PlanContable().IdPlanContable;
+            foreach (var proveedor in terceros.proveedores.Where(p => !p.Migrado(contexto, sistema, planContable)))
+                proveedor.MarcarComoMigrado(contexto, sistema, planContable);
+            foreach (var cliente in terceros.clientes.Where(c => !c.Migrado(contexto, sistema, planContable)))
+                cliente.MarcarComoMigrado(contexto, sistema, planContable);
         }
 
         // Selecciona los preasientos pendientes de la sociedad que cumplen los filtros y los transita a contabilizados;
@@ -561,7 +628,94 @@ namespace GestoresDeNegocio.Contabilidad
             }
         }
 
-        private static List<FacturaEmtDtm> FacturasEmitidasParaEstimar(SociedadDtm sociedad, List<ActividadesEstimacionDirecta> actividades, string actividad, int ejercicio, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        //------------------------------------------------------------------------ estimación directa de un cierre contable
+
+        // Facturas y pagos de cada actividad de estimación directa del autónomo que entran en un cierre hasta la fecha indicada: los del
+        // ejercicio de esa fecha, anteriores a ella (no incluida, como los preasientos de un cierre) y que no están en ninguna estimación
+        // (o solo en estimaciones canceladas). Las actividades sin nada que estimar no aparecen
+        private static List<(string actividad, List<FacturaEmtDtm> emitidas, List<FacturaRecDtm> recibidas, List<PagoDtm> pagos)> ParaEstimarEnElCierre(ContextoSe contexto, SociedadDtm sociedad, DateTime cerrarHasta)
+        {
+            var ejercicio = cerrarHasta.Year;
+            var hasta = cerrarHasta.Date;
+            var sinFiltros = new List<ClausulaDeFiltrado>();
+            var actividades = sociedad.ActividadesDeEstimacionDirecto();
+            var resultado = new List<(string, List<FacturaEmtDtm>, List<FacturaRecDtm>, List<PagoDtm>)>();
+            foreach (var actividad in actividades.Select(a => a.Actividad).Distinct())
+            {
+                var emitidas = FacturasEmitidasParaEstimar(sociedad, actividades, actividad, ejercicio, contexto, sinFiltros, hasta);
+                var recibidas = FacturasRecibidasParaEstimar(sociedad, actividades, actividad, ejercicio, contexto, sinFiltros, hasta);
+                var pagos = PagosParaEstimar(sociedad, actividades, actividad, ejercicio, contexto, sinFiltros, hasta);
+                if (emitidas.Count > 0 || recibidas.Count > 0 || pagos.Count > 0)
+                    resultado.Add((actividad, emitidas, recibidas, pagos));
+            }
+            return resultado;
+        }
+
+        // Motivo por el que no se puede cerrar el autónomo hasta la fecha indicada, o null si hay algo que estimar
+        public static string MotivoSinNadaQueEstimar(ContextoSe contexto, SociedadDtm sociedad, DateTime cerrarHasta)
+        {
+            if (sociedad.ActividadesDeEstimacionDirecto().Count == 0)
+                return $"El autónomo '{sociedad.Expresion}' no tiene definidas actividades de estimación directa";
+
+            if (ParaEstimarEnElCierre(contexto, sociedad, cerrarHasta).Count == 0)
+                return $"No hay facturas ni pagos del autónomo '{sociedad.Expresion}' para estimar en el ejercicio '{cerrarHasta.Year}' anteriores al '{cerrarHasta:dd/MM/yyyy}'";
+
+            return null;
+        }
+
+        // Cierre contable de un autónomo: genera un único circuito de estimación directa con un diario de Ncs por actividad y un fichero con
+        // los terceros de todas ellas, y le vincula las facturas y pagos estimados. Devuelve el circuito, o null si no hay nada que estimar.
+        // No gestiona la transacción, lo hace quien lo llama (TrabajosContables.CrearCierreContable)
+        public static CircuitoDocDtm EstimacionDirectaDelCierre(EntornoDeTrabajo entornoTrabajo, ContextoSe contexto, SociedadDtm sociedad, DateTime cerrarHasta)
+        {
+            var ejercicio = cerrarHasta.Year;
+            var paraEstimar = ParaEstimarEnElCierre(contexto, sociedad, cerrarHasta);
+            if (paraEstimar.Count == 0)
+                return null;
+
+            var generadores = new List<EstimacionDirectaNcs>();
+            try
+            {
+                foreach (var (actividad, emitidas, recibidas, pagos) in paraEstimar)
+                {
+                    var ed = new EstimacionDirectaNcs(contexto, sociedad, ejercicio, actividad);
+                    generadores.Add(ed);
+                    ed.GenerarAsientosEd(emitidas, recibidas, pagos, generarTerceros: false);
+                    entornoTrabajo?.CrearTraza($"Actividad '{actividad}': {emitidas.Count} facturas emitidas, {recibidas.Count} facturas recibidas y {pagos.Count} pagos");
+                }
+
+                var nombre = $"Estimación directa en Ncs hasta el {cerrarHasta:yyyy-MM-dd} el {DateTime.Now:yyyy-MM-dd HH-mm}";
+                var circuito = ExtensorDePreasientos.CrearCircuitoDeLotes(contexto, sociedad, nombre, ejercicio, null);
+                foreach (var ed in generadores)
+                    circuito.AnexarArchivoConBloqueo(contexto, ed.DiarioXml, ltrDeUnArchivo.Migrado);
+
+                // los terceros de todas las actividades en un solo fichero y sin repetir
+                var clientes = paraEstimar.SelectMany(p => p.emitidas).Select(emt => emt.Cliente(contexto)).GroupBy(c => c.Id).Select(g => g.First()).ToList();
+                var proveedores = paraEstimar.SelectMany(p => p.recibidas).Select(rec => rec.Proveedor(contexto)).GroupBy(p => p.Id).Select(g => g.First()).ToList();
+                generadores[0].GenerarTerceros(proveedores, clientes);
+                if (generadores[0].HayTerceros)
+                    circuito.AnexarArchivoConBloqueo(contexto, generadores[0].TercerosXml, ltrDeUnArchivo.Migrado);
+
+                foreach (var (_, emitidas, recibidas, pagos) in paraEstimar)
+                {
+                    foreach (var emitida in emitidas) GestorDeVinculos.Vincular(contexto, emitida, circuito);
+                    foreach (var recibida in recibidas) GestorDeVinculos.Vincular(contexto, recibida, circuito);
+                    foreach (var pago in pagos) GestorDeVinculos.Vincular(contexto, pago, circuito);
+                }
+
+                EnviarCircuito(entornoTrabajo, circuito, enumVistasSistemaDocumental.CrudEstimacionesDirectas);
+                AnotarElTrabajoEnElCircuito(entornoTrabajo, contexto, circuito);
+                return circuito;
+            }
+            finally
+            {
+                foreach (var ed in generadores)
+                    ed.Deshacer();
+            }
+        }
+
+        // hasta: solo en los cierres contables, facturas y pagos con fecha anterior a ella
+        private static List<FacturaEmtDtm> FacturasEmitidasParaEstimar(SociedadDtm sociedad, List<ActividadesEstimacionDirecta> actividades, string actividad, int ejercicio, ContextoSe contexto, List<ClausulaDeFiltrado> filtros, DateTime? hasta = null)
         {
             List<FacturaEmtDtm> emitidas;
 
@@ -585,6 +739,7 @@ namespace GestoresDeNegocio.Contabilidad
                        tipos.Contains(emt.IdTipo) &&
                        !estadosDeFacturasNoContabilizables.Contains(emt.IdEstado) &&
                        emt.Ano != null && emt.Ano == ejercicio &&
+                       (hasta == null || emt.FacturadaEl < hasta) &&
                        (
                         //La factura no está en ningún circuito
                         !contexto.Set<CircuitoDocDeUnaFacturaEmtDtm>().Any(cir => cir.idElemento1 == emt.Id)
@@ -601,7 +756,7 @@ namespace GestoresDeNegocio.Contabilidad
             return emitidas;
         }
 
-        private static List<FacturaRecDtm> FacturasRecibidasParaEstimar(SociedadDtm sociedad, List<ActividadesEstimacionDirecta> actividades, string actividad, int ejercicio, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        private static List<FacturaRecDtm> FacturasRecibidasParaEstimar(SociedadDtm sociedad, List<ActividadesEstimacionDirecta> actividades, string actividad, int ejercicio, ContextoSe contexto, List<ClausulaDeFiltrado> filtros, DateTime? hasta = null)
         {
             List<FacturaRecDtm> recibidas;
             if (filtros.Count == 1 && (filtros.Any(f => f.Clausula == ltrDeUnPreasiento.IdFacturaEmitida) || filtros.Any(f => f.Clausula == ltrDeUnPreasiento.IdPago)))
@@ -624,6 +779,7 @@ namespace GestoresDeNegocio.Contabilidad
                        tipos.Contains(rec.IdTipo) &&
                        estadosDeFacturas.Contains(rec.IdEstado) &&
                        rec.ContabilizadaEl != null && ((DateTime)rec.FacturadaEl).Year == ejercicio &&
+                       (hasta == null || rec.FacturadaEl < hasta) &&
                        (
                          // La factura no está en ningún circuito
                          !contexto.Set<CircuitoDocDeUnaFacturaRecDtm>().Any(cir => cir.idElemento1 == rec.Id)
@@ -640,7 +796,7 @@ namespace GestoresDeNegocio.Contabilidad
             return recibidas;
         }
 
-        private static List<PagoDtm> PagosParaEstimar(SociedadDtm sociedad, List<ActividadesEstimacionDirecta> actividades, string actividad, int ejercicio, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        private static List<PagoDtm> PagosParaEstimar(SociedadDtm sociedad, List<ActividadesEstimacionDirecta> actividades, string actividad, int ejercicio, ContextoSe contexto, List<ClausulaDeFiltrado> filtros, DateTime? hasta = null)
         {
             List<PagoDtm> pagos;
             if (filtros.Count == 1 && (filtros.Any(f => f.Clausula == ltrDeUnPreasiento.IdFacturaEmitida) || filtros.Any(f => f.Clausula == ltrDeUnPreasiento.IdFacturaRecibida)))
@@ -665,6 +821,7 @@ namespace GestoresDeNegocio.Contabilidad
                        tipos.Contains(pag.IdTipo) &&
                        estados.Contains(pag.IdEstado) &&
                        pag.PagadoEl != null && ((DateTime)pag.PagadoEl).Year == ejercicio &&
+                       (hasta == null || pag.PagadoEl < hasta) &&
                        (
                             // El pago no está en ningún circuito
                             !contexto.Set<CircuitoDocDeUnPagoDtm>().Any(cir => cir.idElemento1 == pag.Id)

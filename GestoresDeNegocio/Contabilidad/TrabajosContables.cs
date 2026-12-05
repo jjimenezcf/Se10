@@ -61,6 +61,20 @@ namespace GestoresDeNegocio.Contabilidad
             if (fechaNoValida is not null)
                 GestorDeErrores.Emitir(fechaNoValida);
 
+            // los autónomos no usan preasientos: su cierre genera la estimación directa, de momento solo para Ncs
+            if (sociedad.Autonomo)
+            {
+                if (sistema != enumSistemaContable.NCS)
+                    GestorDeErrores.Emitir($"El autónomo '{sociedad.Expresion}' se cierra por estimación directa, que de momento solo se puede contabilizar en '{enumSistemaContable.NCS.Descripcion()}'");
+
+                var sinNadaQueEstimar = ExportacionesDePreasientos.MotivoSinNadaQueEstimar(contexto, sociedad, cerrarHasta);
+                if (sinNadaQueEstimar is not null)
+                    GestorDeErrores.Emitir(sinNadaQueEstimar);
+
+                return SometerLoteContable(contexto, enumTrabajosContables.CrearCierreContable, idSociedad, ejercicio, descontabilizar: false, respetarFechaContable: true, fechaContable: null, filtros: "", cerrarHasta: cerrarHasta.Date)
+                    .AnotarElTrabajoSometidoEnElElemento(contexto, sociedad, $"Cierre contable por estimación directa hasta el {cerrarHasta:dd/MM/yyyy}");
+            }
+
             // los almacenes con movimientos en el periodo han de tener su información contable; si alguno usa la variación de existencias, el
             // cierre genera su preasiento de variación: puede no haber otros que traspasar
             CuadreDeExistencias.ValidarAlmacenesAlCerrar(contexto, sociedad, GestorDeCierresContables.FechaDelUltimoCierre(contexto, idSociedad), cerrarHasta);
@@ -70,7 +84,7 @@ namespace GestoresDeNegocio.Contabilidad
 
             GestorDeCierresContables.ValidarEjercicioDelCierre(contexto, sociedad, ejercicio);
             sociedad.CambiarSistemaContable(contexto, sistema, digitos);
-            sociedad.ValidarCuentasDeTesoreriaParaContasol(contexto);
+            sociedad.ValidarCuentasDeTesoreria(contexto);
 
             // el enlace al trabajo queda en las observaciones de la sociedad desde que se somete, para poder navegar a él, pararlo o ejecutarlo
             return SometerLoteContable(contexto, enumTrabajosContables.CrearCierreContable, idSociedad, ejercicio, descontabilizar: false, respetarFechaContable: true, fechaContable: null, filtros: "", cerrarHasta: cerrarHasta.Date)
@@ -279,13 +293,14 @@ namespace GestoresDeNegocio.Contabilidad
         public static TrabajoDeUsuarioDtm SometerEliminarCierreContable(ContextoSe contexto, int idCierre)
         {
             var cierre = contexto.SeleccionarPorId<CierreContableDtm>(idCierre);
-            return SometerAnulacionDelLote(contexto, enumTrabajosContables.EliminarCierreContable, cierre.IdLote);
+            return SometerAnulacionDelLote(contexto, enumTrabajosContables.EliminarCierreContable, cierre.IdLote, admiteEstimacionDirecta: true);
         }
 
-        private static TrabajoDeUsuarioDtm SometerAnulacionDelLote(ContextoSe contexto, enumTrabajosContables trabajo, int idCircuito)
+        // El cierre de un autónomo tiene como lote un circuito de estimación directa (admiteEstimacionDirecta)
+        private static TrabajoDeUsuarioDtm SometerAnulacionDelLote(ContextoSe contexto, enumTrabajosContables trabajo, int idCircuito, bool admiteEstimacionDirecta = false)
         {
             var circuito = contexto.SeleccionarPorId<CircuitoDocDtm>(idCircuito);
-            if (!circuito.EsLoteDePreasientos())
+            if (!circuito.EsLoteDePreasientos() && !(admiteEstimacionDirecta && circuito.EsEstimacionDirecta()))
                 GestorDeErrores.Emitir($"El trabajo de '{trabajo.Descripcion()}' solo es válido para el tipo definido en el parámetro '{enumParametrosDeCircuitosDoc.CAD_Tipo_Para_Lote_de_Preasientos}'");
 
             var motivo = GestorDeCierresContables.MotivoParaNoAnularElCierre(contexto, idCircuito);
@@ -311,6 +326,11 @@ namespace GestoresDeNegocio.Contabilidad
             var circuito = contexto.SeleccionarPorId<CircuitoDocDtm>(idCircuito);
             if (!circuito.EsEstimacionDirecta())
                 GestorDeErrores.Emitir($"El trabajo de '{enumTrabajosContables.AnularEstimacionDirecta.Descripcion()}' solo es válido para el tipo definido en el parámetro '{enumParametrosDeCircuitosDoc.CAD_Tipo_Para_Estimacion_Directa}'");
+
+            // si la estimación es la de un cierre contable, solo se puede anular si es su último cierre (y se elimina el cierre)
+            var motivo = GestorDeCierresContables.MotivoParaNoAnularElCierre(contexto, idCircuito);
+            if (motivo is not null)
+                GestorDeErrores.Emitir(motivo);
 
             var dll = Assembly.GetExecutingAssembly().GetName().Name;
             var clase = typeof(TrabajosContables).FullName;
@@ -365,6 +385,12 @@ namespace GestoresDeNegocio.Contabilidad
                 return;
             }
 
+            if (sociedad.Autonomo)
+            {
+                CerrarPorEstimacionDirecta(entorno, contexto, sociedad, ((DateTime)cerrarHasta).Date);
+                return;
+            }
+
             // lo primero es ver si hay algo que traspasar: si no, se anota y se termina el trabajo
             var sinPreasientos = GestorDeCierresContables.MotivoSinPreasientosParaTraspasar(contexto, sociedad, (DateTime)cerrarHasta);
             var cuadraExistencias = CuadreDeExistencias.CuadraAlCerrar(contexto, sociedad);
@@ -416,6 +442,40 @@ namespace GestoresDeNegocio.Contabilidad
             {
                 SemaforoDeProcesoSql.QuitarSemaforo(contexto, idSemaforo);
                 SemaforoDeProcesoSql.QuitarSemaforo(contexto, idSemaforoDeSociedad);
+                contexto.CerrarTraza();
+            }
+        }
+
+        // Cierre de un autónomo: un circuito de estimación directa con las facturas y pagos del ejercicio anteriores a la fecha de cierre que
+        // aún no se han estimado, y el registro del cierre; todo en la misma transacción. Mientras dura la sociedad queda bloqueada
+        private static void CerrarPorEstimacionDirecta(EntornoDeTrabajo entorno, ContextoSe contexto, SociedadDtm sociedad, DateTime cerrarHasta)
+        {
+            var idSemaforoDeSociedad = 0;
+            contexto.IniciarTraza(nameof(CrearCierreContable));
+            entorno.CrearTraza($"Cierre por estimación directa del autónomo '{sociedad.Expresion}' hasta el '{cerrarHasta:dd/MM/yyyy}'");
+            var tran = contexto.IniciarTransaccion();
+            try
+            {
+                idSemaforoDeSociedad = GestorDeCierresContables.PonerSemaforoDeSociedadCerrandose(contexto, sociedad);
+                var circuito = ExportacionesDePreasientos.EstimacionDirectaDelCierre(entorno, contexto, sociedad, cerrarHasta);
+                if (circuito is null)
+                {
+                    contexto.Rollback(tran);
+                    entorno.CrearTraza(ExportacionesDePreasientos.MotivoSinNadaQueEstimar(contexto, sociedad, cerrarHasta) ?? "No hay nada que estimar");
+                    return;
+                }
+
+                GestorDeCierresContables.RegistrarCierre(contexto, sociedad, circuito, cerrarHasta);
+                contexto.Commit(tran);
+            }
+            catch (Exception e)
+            {
+                contexto.Rollback(tran);
+                entorno.AnotarError(e);
+            }
+            finally
+            {
+                if (idSemaforoDeSociedad > 0) SemaforoDeProcesoSql.QuitarSemaforo(contexto, idSemaforoDeSociedad);
                 contexto.CerrarTraza();
             }
         }
@@ -567,7 +627,11 @@ namespace GestoresDeNegocio.Contabilidad
         private static void AnularElLoteContable(EntornoDeTrabajo entorno, ContextoSe contexto, CircuitoDocDtm circuito)
         {
             entorno.CrearTraza($"Inicio del proceso");
-            ExtensorDePreasientos.AnularLoteContable(circuito, contexto, 0);
+            // el cierre de un autónomo cancela su estimación directa: sus facturas y pagos se vuelven a poder estimar
+            if (circuito.EsLoteDePreasientos())
+                ExtensorDePreasientos.AnularLoteContable(circuito, contexto, 0);
+            else
+                ExtensorDePreasientos.AnularEstimacionDirecta(circuito, contexto, 0);
             GestorDeCierresContables.EliminarCierre(contexto, circuito);
         }
 
@@ -588,6 +652,7 @@ namespace GestoresDeNegocio.Contabilidad
                 idSemaforo = SemaforoDeProcesoSql.PonerSemaforo(entorno.ContextoDelEntorno, entorno.TrabajoSometido.Id, circuito.Id, enumOpercionesDeSemaforo.AETD, circuito.Referencia).Id;
                 entorno.CrearTraza($"Inicio del proceso");
                 ExtensorDePreasientos.AnularEstimacionDirecta(circuito, contexto, 0);
+                GestorDeCierresContables.EliminarCierre(contexto, circuito);
                 contexto.Commit(tran);
             }
             catch (Exception e)

@@ -18,7 +18,7 @@ namespace ModeloDeDto.Contabilidad
 
         [IUPropiedad(
             Etiqueta = "Sociedad",
-            Ayuda = "Sociedad gestionada, que no es de un autónomo y de la que es interventor, a cerrar",
+            Ayuda = "Sociedad gestionada de la que es interventor a cerrar (si es de un autónomo se cierra por estimación directa)",
             TipoDeControl = enumTipoControl.ListaDinamica,
             GuardarEn = nameof(IdSociedad),
             Controlador = nameof(enumControladoresTerceros.Sociedades),
@@ -77,7 +77,7 @@ namespace ModeloDeDto.Contabilidad
         public string Contabilidad { get; set; }
 
         //-------------------------------------------------------------------------------------------------------------
-        // Ncs siempre 11 (bloqueado); ContaSol los de la sociedad, 8 si no tiene sistema contable
+        // Ncs siempre 11 (bloqueado); ContaSol y Odoo los de la sociedad (8 y 6 por defecto)
         [IUPropiedad(
              Etiqueta = "Dígitos",
              Ayuda = "Dígitos de las cuentas auxiliares en la contabilidad",

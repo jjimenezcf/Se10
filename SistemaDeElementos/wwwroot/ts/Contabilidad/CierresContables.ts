@@ -15,18 +15,23 @@
         EntornoSe.AbrirPestana(`${window.location.origin}/${ltrUrls.Terceros.Sociedades}?${ltrParametrosUrl.id}=${idSociedad}`);
     }
 
-    // Navega al lote contable del cierre desde la columna del grid
+    // Navega al lote contable del cierre desde la columna del grid; el de un autónomo es una estimación directa
     export function CierreContable_IrAlLote(numeroDeFila: number) {
         let idLote = Numero(ApiDeGrid.ObtenerValorDeLaFilaParaLaPropiedad(Crud.crudMnt.Tabla, numeroDeFila, ltrPropiedades.Contabilidad.CierreContable.IdLote));
-        EntornoSe.AbrirPestana(`${window.location.origin}/${ltrUrls.SistemaDocumental.LotesContables}?${ltrParametrosUrl.id}=${idLote}`);
+        let esEstimacionDirecta = EsTrue(ApiDeGrid.ObtenerValorDeLaFilaParaLaPropiedad(Crud.crudMnt.Tabla, numeroDeFila, ltrPropiedades.Contabilidad.CierreContable.EsEstimacionDirecta));
+        let url = esEstimacionDirecta ? ltrUrls.SistemaDocumental.EstimacionesDirectas : ltrUrls.SistemaDocumental.LotesContables;
+        EntornoSe.AbrirPestana(`${window.location.origin}/${url}?${ltrParametrosUrl.id}=${idLote}`);
     }
 
     const digitosDeNcs: number = 11;
     const digitosPorDefectoDeContasol: number = 8;
+    const digitosPorDefectoDeOdoo: number = 6;
 
     // Sistema contable, dígitos y fecha del último cierre de la sociedad seleccionada en la modal (los devuelve el gestor de sociedades al leerla para un cierre)
     let sistemaDeLaSociedad: string = null;
     let digitosDeLaSociedad: number = 0;
+    // los autónomos se cierran por estimación directa, que de momento solo se contabiliza en Ncs
+    let esAutonomo: boolean = false;
 
     function ModalCrearCierre(): HTMLDivElement {
         return (Crud.crudMnt as CrudDeCierresContables).ModalCrearCierre;
@@ -98,6 +103,7 @@
         sistemaDeLaSociedad = Definido(sociedad) ? ObtenerPropiedad(sociedad, ltrPropiedades.Contabilidad.CrearCierre.SistemaContable, null) : null;
         digitosDeLaSociedad = Definido(sociedad) ? Numero(ObtenerPropiedad(sociedad, ltrPropiedades.Contabilidad.CrearCierre.Digitos, 0)) : 0;
         let fechaUltimoCierre = Definido(sociedad) ? ObtenerPropiedad(sociedad, ltrPropiedades.Contabilidad.CrearCierre.FechaUltimoCierre, null) : null;
+        esAutonomo = Definido(sociedad) && ObtenerPropiedad(sociedad, ltrPropiedades.Terceros.Sociedad.TipoDeTercero, null) === enumTipoDeTercero.Autonomo;
 
         let contabilidad = ApiControl.BuscarListaDeValores(modal, ltrPropiedades.Contabilidad.CrearCierre.Contabilidad);
         contabilidad.value = IsNullOrEmpty(sistemaDeLaSociedad) ? ltrPropiedades.Contabilidad.CrearCierre.SinSeleccionar : sistemaDeLaSociedad;
@@ -114,19 +120,27 @@
         AsignarFechas(modal, PrimeroDeEnero());
     }
 
+    // Un autónomo no puede cambiar de contabilidad: su estimación directa solo se genera para Ncs
     export function CierreContable_TrasCambiarContabilidad() {
-        AjustarDigitos(ModalCrearCierre());
+        let modal = ModalCrearCierre();
+        let contabilidad = ApiControl.BuscarListaDeValores(modal, ltrPropiedades.Contabilidad.CrearCierre.Contabilidad);
+        if (esAutonomo && contabilidad.value !== ltrPropiedades.Contabilidad.CrearCierre.Ncs) {
+            contabilidad.value = ltrPropiedades.Contabilidad.CrearCierre.Ncs;
+            MensajesSe.Info("Los autónomos se cierran por estimación directa, que de momento solo se puede contabilizar en Ncs");
+        }
+        AjustarDigitos(modal);
     }
 
     function BlanquearContabilidad(modal: HTMLDivElement) {
         sistemaDeLaSociedad = null;
         digitosDeLaSociedad = 0;
+        esAutonomo = false;
         let contabilidad = ApiControl.BuscarListaDeValores(modal, ltrPropiedades.Contabilidad.CrearCierre.Contabilidad);
         contabilidad.value = ltrPropiedades.Contabilidad.CrearCierre.SinSeleccionar;
         AjustarDigitos(modal);
     }
 
-    // Ncs: 11 dígitos y bloqueado; ContaSol: editable con los de la sociedad (8 si no los tiene); sin contabilidad: vacío y bloqueado
+    // Ncs: 11 dígitos y bloqueado; ContaSol y Odoo: editable con los de la sociedad (8 y 6 si no los tiene); sin contabilidad: vacío y bloqueado
     function AjustarDigitos(modal: HTMLDivElement) {
         let contabilidad = ApiControl.BuscarListaDeValores(modal, ltrPropiedades.Contabilidad.CrearCierre.Contabilidad).value;
         let digitos = ApiControl.BuscarEditor(modal, ltrPropiedades.Contabilidad.CrearCierre.Digitos);
@@ -135,10 +149,10 @@
             digitos.value = digitosDeNcs.toString();
             digitos.readOnly = true;
         }
-        else if (contabilidad === ltrPropiedades.Contabilidad.CrearCierre.ContaSol) {
-            let propuestos = sistemaDeLaSociedad === ltrPropiedades.Contabilidad.CrearCierre.ContaSol && digitosDeLaSociedad > 0
+        else if (contabilidad === ltrPropiedades.Contabilidad.CrearCierre.ContaSol || contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Odoo) {
+            let propuestos = sistemaDeLaSociedad === contabilidad && digitosDeLaSociedad > 0
                 ? digitosDeLaSociedad
-                : digitosPorDefectoDeContasol;
+                : contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Odoo ? digitosPorDefectoDeOdoo : digitosPorDefectoDeContasol;
             digitos.value = propuestos.toString();
             digitos.readOnly = false;
         }

@@ -1482,6 +1482,20 @@ namespace GestorDeElementos.Extensores
             var cache = ServicioDeCaches.Obtener(CacheDe.Cierre_AsientosPorOrigen);
             if (!cache.ContainsKey(cierre.Id.ToString()))
             {
+                // el lote del cierre de un autónomo es una estimación directa: no tiene preasientos sino las facturas y pagos estimados
+                var lote = contexto.SeleccionarPorId<CircuitoDocDtm>(cierre.IdLote);
+                if (lote.IdTipo == VariablesDeCircuitosDoc.IdDelTipoCircuitoDocParaEstimacionDirecta(errorSiNoEstaDefinido: false))
+                {
+                    var porOrigen = new Dictionary<enumNegocio, int>
+                    {
+                        { enumNegocio.FacturaEmitida, contexto.Set<CircuitoDocDeUnaFacturaEmtDtm>().Count(v => v.idElemento2 == cierre.IdLote) },
+                        { enumNegocio.FacturaRecibida, contexto.Set<CircuitoDocDeUnaFacturaRecDtm>().Count(v => v.idElemento2 == cierre.IdLote) },
+                        { enumNegocio.Pago, contexto.Set<CircuitoDocDeUnPagoDtm>().Count(v => v.idElemento2 == cierre.IdLote) }
+                    };
+                    cache[cierre.Id.ToString()] = porOrigen.Where(p => p.Value > 0).ToDictionary(p => p.Key, p => p.Value);
+                    return (Dictionary<enumNegocio, int>)cache[cierre.Id.ToString()];
+                }
+
                 cache[cierre.Id.ToString()] = contexto.Set<CircuitoDocDeUnPreasientoDtm>()
                     .Where(v => v.idElemento2 == cierre.IdLote)
                     .Join(contexto.Set<PreasientoDtm>(), v => v.idElemento1, p => p.Id, (v, p) => p.NegocioReferenciado)
@@ -1633,6 +1647,26 @@ namespace GestorDeElementos.Extensores
             //    return $"La factura '{factura.Referencia}' se ha facturado con año '{factura.FacturadaEl.Year}', no se puede facturar con fecha anterior al año '{DateTime.Now.Year - 1}', devuélvala y que la corrija";
 
             return "";
+        }
+
+        // Ámbito de la operación de una factura (emitida o recibida) según su dirección fiscal y si es de materiales; el mismo criterio
+        // que el tipo de operación de NCS (LoteContableConNcs.TipoDeOperacion). El resto de preasientos son nacionales
+        public static enumAmbitoDeOperacion AmbitoDeOperacion(this PreasientoDtm preasiento, ContextoSe contexto)
+        {
+            var direccionFiscal = preasiento.NegocioReferenciado switch
+            {
+                enumNegocio.FacturaRecibida => ((FacturaRecDtm)preasiento.Referenciado(contexto)).DireccionFiscal(contexto, errorSiNoHay: false),
+                enumNegocio.FacturaEmitida => ((FacturaEmtDtm)preasiento.Referenciado(contexto)).DireccionFiscal(contexto, erroSiNoHay: false),
+                _ => null
+            };
+
+            if (direccionFiscal is not null && direccionFiscal.IntraComunitaria)
+                return preasiento.EsMaterial(contexto) ? enumAmbitoDeOperacion.IntracomunitariaBienes : enumAmbitoDeOperacion.IntracomunitariaServicios;
+
+            if (direccionFiscal is not null && direccionFiscal.ExtraComunitaria)
+                return enumAmbitoDeOperacion.Extracomunitaria;
+
+            return enumAmbitoDeOperacion.Nacional;
         }
 
         public static bool EsMaterial(this PreasientoDtm preasiento, ContextoSe contexto)

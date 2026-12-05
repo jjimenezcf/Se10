@@ -562,6 +562,7 @@ const ltrUrls = {
         Archivadores: 'Archivadores/CrudArchivadores',
         Carpetas: 'Carpetas/CrudCarpetas',
         LotesContables: 'CircuitosDoc/CrudLotesContables',
+        EstimacionesDirectas: 'CircuitosDoc/CrudEstimacionesDirectas',
     },
     Administracion: {
         Tareas: 'Tareas/CrudTareas',

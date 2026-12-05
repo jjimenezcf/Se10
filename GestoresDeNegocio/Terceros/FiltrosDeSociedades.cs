@@ -138,14 +138,15 @@ namespace GestoresDeNegocio.Terceros
             return consulta;
         }
 
-        // Sociedades que se pueden cerrar contablemente: gestionadas, no de autónomos y de las que el usuario conectado es interventor.
-        // Ser interventor no es traducible a SQL, así que se resuelve en memoria sobre las candidatas y se filtra por sus ids
+        // Sociedades que se pueden cerrar contablemente: gestionadas y de las que el usuario conectado es interventor; las de autónomos se
+        // cierran por estimación directa. Ser interventor no es traducible a SQL, así que se resuelve en memoria sobre las candidatas y se
+        // filtra por sus ids
         public static IQueryable<SociedadDtm> FiltrarPorSociedadesACerrar(this IQueryable<SociedadDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
         {
             var filtro = filtros.FirstOrDefault(x => x.Clausula.ToLower() == nameof(ltrDeSociedad.FiltroParaSociedadesACerrar).ToLower());
             if (filtro != null)
             {
-                var intervenidas = GestionadasNoAutonomas(contexto.Set<SociedadDtm>(), contexto).ToList()
+                var intervenidas = contexto.Set<SociedadDtm>().Where(soc => contexto.Set<CentroGestorDtm>().Any(cg => cg.IdSociedad == soc.Id)).ToList()
                     .Where(s => s.EsInterventor(contexto))
                     .Select(s => s.Id)
                     .ToList();
