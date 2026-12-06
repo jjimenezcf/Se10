@@ -148,7 +148,8 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
   | Solo LocalDB (`sqllocaldb info` muestra `MSSQLLocalDB`) | `(localdb)\\MSSQLLocalDB` |
 
   En JSON la barra invertida se escribe doble (`\\`). El ejemplo de arriba usa `SQLEXPRESS`; si tu equipo tiene la instancia por defecto, cámbialo a `localhost` o la conexión fallará.
-- `App:CorsOrigins`: orígenes (separados por comas) a los que se permite llamar a la API, p. ej. el frontend móvil en desarrollo. Hasta la corrección de `CorsPolicyExtensions`, si faltaba la aplicación no arrancaba (`NullReferenceException` en `AddCorsPolicy`).
+- `DatosIniciales:urlBase` se guarda en la variable `CFG_UrlBase` al crear la BD y debe coincidir con el puerto en que arrancas (apartado 6): `https://localhost:44396`.
+- `App:CorsOrigins`: orígenes (separados por comas) a los que se permite llamar a la API, p. ej. el frontend móvil en desarrollo. Si no lo necesitas, puedes omitirlo.
 - `ServidorDeCorreo` (descrita en el `README.md`) no impide arrancar, pero **conviene configurarla**: cuando algo falla, la aplicación avisa por correo al soporte. Sin ella, el aviso falla y solo queda el error en consola y en `C:\Temp\Excepciones\<año>\<mes>\<día>`.
 - `SistemaDeElementos/appsettings.json` ya está en `.gitignore`, así que Git no lo subirá. No ejecutes `git update-index --assume-unchanged` ni `appsettings-ignorar.bat`: el fichero no está versionado y el comando da error.
 
@@ -181,9 +182,9 @@ wwwroot\lib\
             └── Main.java        ← ya está en Git
 ```
 
-### 4.1 Instalar el JDK 17 (o 21)
+### 4.1 JDK 17 (o 21)
 
-Instala Temurin desde https://adoptium.net/ y comprueba:
+Ya lo instalaste en el apartado 1.2 (Temurin 17). Comprueba en una consola nueva:
 
 ```powershell
 java -version
@@ -215,7 +216,7 @@ cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades\
    - El primer parámetro es la carpeta del paquete descomprimido. Si la ruta lleva espacios, ponla entre comillas.
    - En el paquete 6.4 los `.jar` de DSS **no vienen sueltos**: están dentro de `apache-tomcat-11.0.18\webapps\ROOT.war`, que Tomcat solo despliega al arrancar. El script lo detecta y extrae `WEB-INF\lib` del `.war` a `%TEMP%\dss-war-lib` con `tar` (incluido en Windows 10/11). Si le pasas una carpeta que ya contiene los `.jar` sueltos, los usa directamente.
    - El segundo parámetro, opcional, es la carpeta destino. Si no lo indicas, usa `wwwroot\lib\jar\xades\lib`.
-   - **Borra los `.jar` que hubiera ya en el destino** para no mezclar versiones (por ejemplo la 6.1 con la 6.4).
+   - El script **borra antes los `.jar` que hubiera en el destino** para no mezclar versiones (por ejemplo la 6.1 con la 6.4).
    - Copia `dss-*`, `specs-*`, `bc*`, `xmlsec-*`, `jakarta.xml.bind-api-*`, `jaxb-*`, `txw2-*`, `stax2-api-*`, `woodstox-core-*`, `commons-*`, `guava-*` y `slf4j-api-*`; al terminar indica cuántas librerías ha copiado y avisa de las que no encuentre.
 
 > Alternativa: pídele la carpeta `lib` ya hecha a otro desarrollador del equipo.
@@ -229,7 +230,7 @@ Si el compilador pide alguna librería más (error `package ... does not exist` 
 ```powershell
 cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades"
 
-mkdir bin -Force
+mkdir bin -Force | Out-Null
 javac -encoding UTF-8 -cp "lib/*" -d bin src\Main.java
 jar cfe FirmaDss.jar Main -C bin .
 ```
@@ -295,7 +296,9 @@ Usa el perfil **`Local`** (solo `localhost`). El perfil por defecto, `MVCSistema
 
 Abre `https://localhost:44396`. Es el mismo puerto que usa Visual Studio (perfil *IIS Express*) y el que la aplicación guarda en la variable `CFG_UrlBase` (desde `DatosIniciales:urlBase`), que se usa para construir enlaces y redirecciones (p. ej. el cambio de contraseña del primer acceso). Si arrancas en otro puerto, cambia también `CFG_UrlBase` o las redirecciones llevarán a un puerto donde no hay nada (`ERR_CONNECTION_REFUSED`). Con Visual Studio: abre `SistemaDeElementos\SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
 
-La primera ejecución tarda más porque aplica las migraciones y carga los datos iniciales.
+La primera ejecución tarda más porque aplica las migraciones y carga los datos iniciales. Cuando en la consola aparezca `Now listening on: https://localhost:44396`, abre esa dirección y entra con el usuario administrador; en el primer acceso la aplicación pide cambiar la contraseña. No cierres la consola: al cerrarla se detiene la aplicación (para pararla, `Ctrl+C`).
+
+No arranques a la vez desde Visual Studio (IIS Express) y con `dotnet run`: los dos usan el puerto 44396.
 
 **Si el primer arranque falla, la aplicación borra la base de datos** (`Program.InicializarBD` → `BorrarBd`) para no dejarla a medias. Antes de reintentar, vuelve a crearla vacía (`CREATE DATABASE Se10;`). El error completo queda en `C:\Temp\Excepciones\<año>\<mes>\<día>\`.
 
