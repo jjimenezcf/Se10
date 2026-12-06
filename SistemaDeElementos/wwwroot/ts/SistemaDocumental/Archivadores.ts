@@ -220,20 +220,8 @@
                 referencia.innerText = ltrEtiquetas.SisDoc.Archivador.GestionarCarpetas;
             }
 
-            ApiControl.BloquearAreaDeTextoSi(this.PanelDelDto, ltrPropiedades.Elemento.Descripcion, !ModoAcceso.EsGestor(this.ModoDeAcceso))
-
-            // una papelera se trata como los archivadores de auditoría: de sus archivos sólo se descargan o se zipean; para sacarlos
-            // están las opciones del final del menú (quitar de la papelera, recuperar archivos y vaciar papelera)
             let esPapelera: boolean = EsTrue(ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.SisDoc.Archivador.EsPapelera, false));
-            if (esPapelera) {
-                ModoAcceso.AplicarModoAccesoAlSelectorDeArchivos(this.PanelDeEditar, ModoAcceso.enumModoDeAccesoDeDatos.Consultor);
-                // una papelera no se bloquea (el servidor lo rechaza); si ya lo estuviera se deja el check para poder desbloquearla
-                if (!this.EstaBloqueado && Definido(this.CheckDeBloqueado))
-                    ApiControl.BloquearCheck(this.CheckDeBloqueado, true);
-            }
-            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.QuitarDeLaPapelera, esPapelera);
-            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.RecuperarArchivos, esPapelera);
-            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.VaciarPapelera, esPapelera);
+            ApiControl.BloquearAreaDeTextoSi(this.PanelDelDto, ltrPropiedades.Elemento.Descripcion, esPapelera || !ModoAcceso.EsGestor(this.ModoDeAcceso))
 
             var esAdministrador = Registro.UsuarioConectado().administrador;
             ApiDeMenuFlotante.DesbloquearOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.SisDoc.Archivadores.Arc_Descontabilizar, ltrMenus.enumOrigen.edicion,  esAdministrador && !this.EstaDeBaja);
@@ -250,6 +238,50 @@
                 this.BotonIa.title = (this.CrudDeMnt as CrudDeArchivadores).ResumirDocumento;
                 this.BotonIa.removeAttribute(ltrPropiedades.Gasto.FacturaRec.IdFacturaRec);
             }
+
+            // al final, para que no lo deshaga lo anterior
+            this.AplicarPapelera(esPapelera);
+        }
+
+        // Una papelera es de sólo consulta, como los archivadores de auditoría: de sus archivos sólo se descargan o se zipean, no se
+        // guarda nada (sólo se puede cerrar), no se bloquea y del menú sólo quedan las opciones para sacar los archivos (quitar de la
+        // papelera, recuperar archivos y vaciar papelera). Las opciones que oculta se marcan para volver a mostrarlas al editar
+        // otro archivador que no sea papelera
+        private AplicarPapelera(esPapelera: boolean): void {
+            const opcionesDeLaPapelera = [ltrMenus.eventosDeMf.QuitarDeLaPapelera, ltrMenus.eventosDeMf.RecuperarArchivos, ltrMenus.eventosDeMf.VaciarPapelera];
+            const ocultaPorPapelera = 'oculta-por-papelera';
+            let idMenu = Definido(this.ContenedorMenu) ? this.ContenedorMenu.getAttribute(atControl.MenuFlotante) : null;
+            let menu = IsNullOrEmpty(idMenu) ? null : document.getElementById(idMenu) as HTMLUListElement;
+            if (Definido(menu)) {
+                for (const li of Array.from(menu.querySelectorAll('li')) as Array<HTMLLIElement>) {
+                    if (opcionesDeLaPapelera.includes(li.getAttribute(ltrMenus.accion)))
+                        continue;
+                    if (esPapelera && !li.classList.contains(enumCssOpcionMenu.OcultarLi)) {
+                        li.setAttribute(ocultaPorPapelera, 'S');
+                        ApiControl.IncluirCss(li, enumCssOpcionMenu.OcultarLi);
+                    }
+                    else if (!esPapelera && li.hasAttribute(ocultaPorPapelera)) {
+                        li.removeAttribute(ocultaPorPapelera);
+                        ApiControl.ExcluirCss(li, enumCssOpcionMenu.OcultarLi);
+                    }
+                }
+            }
+            for (const opcion of opcionesDeLaPapelera)
+                ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, opcion, esPapelera);
+
+            if (!esPapelera)
+                return;
+
+            ModoAcceso.AplicarModoAccesoAlSelectorDeArchivos(this.PanelDeEditar, ModoAcceso.enumModoDeAccesoDeDatos.Consultor);
+
+            // sólo se puede cerrar: el botón de guardar (al editar otro archivador lo vuelve a habilitar el modo de acceso)
+            for (const boton of Array.from(this.PanelDeEditar.querySelectorAll<HTMLInputElement>('input[type="button"]')))
+                if ((boton.getAttribute('onclick') ?? '').includes(`'${ltrEventos.ModalEdicion.Modificar}'`))
+                    boton.disabled = true;
+
+            // una papelera no se bloquea (el servidor lo rechaza); si ya lo estuviera se deja el check para poder desbloquearla
+            if (!this.EstaBloqueado && Definido(this.CheckDeBloqueado))
+                ApiControl.BloquearCheck(this.CheckDeBloqueado, true);
         }
 
         protected async LeerVinculosAl(idArchivo: number) {

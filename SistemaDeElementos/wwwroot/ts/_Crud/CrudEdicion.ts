@@ -1817,11 +1817,10 @@
                 // la pestaña del elemento recarga sus archivos (y la opción de mostrar los eliminados)
                 ApiLocalStorage.ActivarRecargarArchivos();
                 if (EsTrue(data.datos)) {
-                    // la papelera ya no existe
-                    this.PanelDeArchivos.innerHTML = '';
-                    ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.QuitarDeLaPapelera, false);
-                    ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.RecuperarArchivos, false);
-                    ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.VaciarPapelera, false);
+                    // el servidor ha eliminado la papelera vacía: ya no se puede editar, se cierra la pestaña
+                    // (o, si no se abrió para editarla, se vuelve al mantenimiento)
+                    await this.CerrarEdicion();
+                    return;
                 }
                 else
                     ApiDeArchivos.MostrarArchivosAnexados(this.PanelDeArchivos.id, this.CrudDeMnt.NombreDeNegocio, idArchivador);
