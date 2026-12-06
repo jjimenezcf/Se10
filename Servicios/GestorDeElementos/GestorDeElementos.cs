@@ -1779,7 +1779,7 @@ namespace GestorDeElementos
                 }
             }
 
-            // para la opción 'Mostrar archivos eliminados' del menú de edición
+            // para la opción 'Abrir papelera' del menú de edición
             if (parametros.LeerPorIdParaEditar && Negocio.UsaArchivadores())
                 elemento.IdPapelera = Negocio.IdPapelera(Contexto, registro.Id);
 

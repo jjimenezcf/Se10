@@ -225,8 +225,12 @@
             // una papelera se trata como los archivadores de auditoría: de sus archivos sólo se descargan o se zipean; para sacarlos
             // están las opciones del final del menú (quitar de la papelera, recuperar archivos y vaciar papelera)
             let esPapelera: boolean = EsTrue(ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.SisDoc.Archivador.EsPapelera, false));
-            if (esPapelera)
+            if (esPapelera) {
                 ModoAcceso.AplicarModoAccesoAlSelectorDeArchivos(this.PanelDeEditar, ModoAcceso.enumModoDeAccesoDeDatos.Consultor);
+                // una papelera no se bloquea (el servidor lo rechaza); si ya lo estuviera se deja el check para poder desbloquearla
+                if (!this.EstaBloqueado && Definido(this.CheckDeBloqueado))
+                    ApiControl.BloquearCheck(this.CheckDeBloqueado, true);
+            }
             ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.QuitarDeLaPapelera, esPapelera);
             ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.RecuperarArchivos, esPapelera);
             ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.VaciarPapelera, esPapelera);

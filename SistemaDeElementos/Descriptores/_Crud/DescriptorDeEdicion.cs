@@ -327,7 +327,7 @@ namespace MVCSistemaDeElementos.Descriptores
             // si se oculta, ApiDeMenuFlotante.AjustarRayas oculta la raya que queda al final
             if (_negocio.UsaArchivadores())
                 opciones = $"{opciones}{Environment.NewLine}<hr>{Environment.NewLine}" +
-                    $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.papelera' accion-menu='{eventosDeMf.MostrarArchivosEliminados}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>Mostrar archivos eliminados</li>";
+                    $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.papelera' accion-menu='{eventosDeMf.AbrirPapelera}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>Abrir papelera</li>";
 
             // al final, tras una raya: sólo se ven si el archivador editado es una papelera (EsPapelera, ver CrudEdicionArchivador); se
             // ofrecen como consultor porque el permiso lo da ser gestor del elemento de la papelera, y lo valida el servidor

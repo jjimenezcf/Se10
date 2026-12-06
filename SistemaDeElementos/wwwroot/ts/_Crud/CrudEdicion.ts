@@ -1755,7 +1755,7 @@
 
 
         // Tras operar con los archivos del elemento (eliminar, cortar y pegar...) puede haberse creado o eliminado su papelera: se vuelve a
-        // leer para mostrar u ocultar 'Mostrar archivos eliminados' y que la opción abra la papelera que toca
+        // leer para mostrar u ocultar 'Abrir papelera' y que la opción abra la papelera que toca
         public async ReevaluarPapelera(negocio: string): Promise<void> {
             if (!Definido(this.Registro))
                 return;
@@ -1775,7 +1775,7 @@
                 // el registro viene del json (camelCase): se actualiza la propiedad que ya tenga, se llame como se llame
                 let clave: string = Object.keys(this.Registro).find(p => p.toLocaleLowerCase() === ltrPropiedades.IdPapelera.toLocaleLowerCase()) ?? ltrPropiedades.IdPapelera;
                 this.Registro[clave] = idPapelera > 0 ? idPapelera : null;
-                ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.MostrarArchivosEliminados, idPapelera > 0);
+                ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.AbrirPapelera, idPapelera > 0);
             }
             catch (error) {
                 console.log('ReevaluarPapelera', error);
@@ -1843,9 +1843,9 @@
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(editor.ContenedorMenu, ltrMenus.eventosDeMf.baja, ltrMenus.enumOrigen.edicion);
             }
 
-            // 'Mostrar archivos eliminados' sólo si el elemento tiene papelera
+            // 'Abrir papelera' sólo si el elemento tiene papelera
             let idPapelera: number = Numero(ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.IdPapelera, 0));
-            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(editor.ContenedorMenu, ltrMenus.eventosDeMf.MostrarArchivosEliminados, idPapelera > 0);
+            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(editor.ContenedorMenu, ltrMenus.eventosDeMf.AbrirPapelera, idPapelera > 0);
 
             let nombreModificable: boolean = ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.NombreModificable, true);
             if (!nombreModificable) {

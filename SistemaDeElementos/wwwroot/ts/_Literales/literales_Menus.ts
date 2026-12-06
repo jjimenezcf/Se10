@@ -110,7 +110,7 @@ const ltrMenus = {
         ModalDeExportar: 'abrir-exportar',
         ModalDeCrearObservacion: 'crear-observacion',
         ModalDeCrearArchivador: 'crear-archivador',
-        MostrarArchivosEliminados: 'mostrar-archivos-eliminados',
+        AbrirPapelera: 'abrir-papelera',
         QuitarDeLaPapelera: 'quitar-de-la-papelera',
         RecuperarArchivos: 'recuperar-archivos',
         VaciarPapelera: 'vaciar-papelera',

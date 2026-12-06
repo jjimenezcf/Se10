@@ -212,7 +212,7 @@ namespace GestoresDeNegocio.SistemaDocumental
                     filtroPorTipo = true;
             }
             // los de copia de seguridad (papeleras) no se muestran en las listas (grid, archivadores de un elemento...), pero sí se leen por id
-            // para editarlos (opción 'Mostrar archivos eliminados' de la edición del elemento)
+            // para editarlos (opción 'Abrir papelera' de la edición del elemento)
             if (!filtroPorTipo && !parametros.FiltroPorId)
                 filtros.Add(new ClausulaDeFiltrado(nameof(ArchivadorDtm.IdTipo), enumCriteriosDeFiltrado.diferente, CfgIdTipoBackUp));
 
@@ -266,6 +266,10 @@ namespace GestoresDeNegocio.SistemaDocumental
                 GestorDeErrores.Emitir($"Un cliente web no puede '{parametros.Operacion}' un archivador");
 
             var tipoArchivador = Contexto.SeleccionarPorId<TipoDeArchivadorDtm>(archivador.IdTipo);
+
+            // una papelera no se bloquea (sí se puede desbloquear la que ya lo estuviera)
+            if (parametros.Modificando && archivador.IdTipo == CfgIdTipoBackUp && archivador.Bloqueado && !((ArchivadorDtm)parametros.registroEnBd).Bloqueado)
+                GestorDeErrores.Emitir($"La papelera '{archivador.Nombre}' no se puede bloquear: las papeleras no se pueden bloquear");
 
             // el usuario no lo puede modificar ni eliminar; el sistema sí (el trabajo de vaciar papeleras elimina las vacías)
             if (parametros.EsUnaPeticion && (parametros.Modificando || parametros.Eliminando) && archivador.IdTipo == CfgIdTipoBackUp)

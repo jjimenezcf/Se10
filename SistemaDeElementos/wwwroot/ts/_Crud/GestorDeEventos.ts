@@ -222,8 +222,8 @@
                 NuevoArchivador(crud, editor);
                 break;
             }
-            case ltrMenus.eventosDeMf.MostrarArchivosEliminados: {
-                MostrarArchivosEliminados(crud, editor);
+            case ltrMenus.eventosDeMf.AbrirPapelera: {
+                AbrirPapelera(crud, editor);
                 break;
             }
             case ltrMenus.eventosDeMf.QuitarDeLaPapelera: {
@@ -295,12 +295,12 @@
     }
 
     // Abre en otra pestaña la edición de la papelera del elemento (archivador con sus archivos eliminados), desde donde el usuario
-    // los puede mover o enlazar de nuevo al elemento
-    function MostrarArchivosEliminados(crud: CrudMnt, editor: CrudEdicion) {
+    // los puede quitar, recuperar al elemento o vaciarla (opciones del menú de la edición del archivador)
+    function AbrirPapelera(crud: CrudMnt, editor: CrudEdicion) {
         let edicion = Definido(editor) ? editor : crud.crudDeEdicion;
         let idPapelera = Numero(ObtenerPropiedad(edicion.Registro, ltrPropiedades.IdPapelera, 0));
         if (idPapelera <= 0) {
-            MensajesSe.Info('El elemento no tiene archivos eliminados');
+            MensajesSe.Info('El elemento no tiene papelera');
             return;
         }
         EntornoSe.AbrirPestana(`${window.location.origin}/${ltrUrls.SistemaDocumental.Archivadores}?${ltrParametrosUrl.id}=${idPapelera}`);

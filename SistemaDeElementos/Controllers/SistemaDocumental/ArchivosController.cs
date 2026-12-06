@@ -804,7 +804,7 @@ public class ArchivosController : EntidadController<ContextoSe, ArchivoDtm, Arch
     }
 
     // papelera del elemento (0 si no la tiene): la edición la vuelve a leer tras operar con sus archivos para mostrar u ocultar
-    // la opción 'Mostrar archivos eliminados'
+    // la opción 'Abrir papelera'
     public JsonResult epLeerIdPapelera(string negocio, int idElemento)
     {
         var r = new Resultado();
