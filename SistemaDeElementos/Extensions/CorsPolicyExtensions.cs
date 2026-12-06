@@ -17,7 +17,8 @@ public static class CorsPolicyExtensions
             {
                 builder
                     .WithOrigins(
-                        configuracion["App:CorsOrigins"]
+                        // orígenes del frontend móvil; si no está en appsettings.json no se admite ninguno (antes: NullReferenceException al arrancar)
+                        (configuracion["App:CorsOrigins"] ?? string.Empty)
                             .Split(",", StringSplitOptions.RemoveEmptyEntries)
                             .ToArray()
                     )

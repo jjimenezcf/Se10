@@ -129,6 +129,10 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
 
   "DatosIniciales": {
     "urlBase": "https://localhost:5001"
+  },
+
+  "App": {
+    "CorsOrigins": "http://localhost:3000"
   }
 }
 ```
@@ -144,7 +148,8 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
   | Solo LocalDB (`sqllocaldb info` muestra `MSSQLLocalDB`) | `(localdb)\\MSSQLLocalDB` |
 
   En JSON la barra invertida se escribe doble (`\\`). El ejemplo de arriba usa `SQLEXPRESS`; si tu equipo tiene la instancia por defecto, cámbialo a `localhost` o la conexión fallará.
-- Las secciones de correo (`ServidorDeCorreo`, `DatosIniciales` completa) están descritas en el `README.md`; son opcionales para arrancar.
+- `App:CorsOrigins`: orígenes (separados por comas) a los que se permite llamar a la API, p. ej. el frontend móvil en desarrollo. Hasta la corrección de `CorsPolicyExtensions`, si faltaba la aplicación no arrancaba (`NullReferenceException` en `AddCorsPolicy`).
+- `ServidorDeCorreo` (descrita en el `README.md`) no impide arrancar, pero **conviene configurarla**: cuando algo falla, la aplicación avisa por correo al soporte. Sin ella, el aviso falla y solo queda el error en consola y en `C:\Temp\Excepciones\<año>\<mes>\<día>`.
 - `SistemaDeElementos/appsettings.json` ya está en `.gitignore`, así que Git no lo subirá. No ejecutes `git update-index --assume-unchanged` ni `appsettings-ignorar.bat`: el fichero no está versionado y el comando da error.
 
 **Crea la base de datos vacía antes del primer arranque.** La aplicación aplica las migraciones y carga los datos iniciales ella sola, pero antes de migrar consulta la BD (`ContextoSe.InicializarDatosDeConexion` → `GestorDeMetadatos.ExisteTabla`), y si no existe se para con *`No se puede abrir la base de datos 'Se10' solicitada por el inicio de sesión`* (error 4060). En SSMS, conectado con tu usuario de Windows:
@@ -288,7 +293,11 @@ dotnet run
 
 Abre `https://localhost:5001` (o el puerto que muestre la consola). Con Visual Studio: abre `SistemaDeElementos\SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
 
-La primera ejecución tarda más porque crea la base de datos y los datos iniciales.
+La primera ejecución tarda más porque aplica las migraciones y carga los datos iniciales.
+
+**Si el primer arranque falla, la aplicación borra la base de datos** (`Program.InicializarBD` → `BorrarBd`) para no dejarla a medias. Antes de reintentar, vuelve a crearla vacía (`CREATE DATABASE Se10;`). El error completo queda en `C:\Temp\Excepciones\<año>\<mes>\<día>\`.
+
+**Antes de `git pull`**: al compilar, LibMan reescribe algunos ficheros de `wwwroot\lib` (p. ej. `leaflet.js`) con otros saltos de línea y git los ve modificados, lo que impide el `pull`. Descártalos con `git restore SistemaDeElementos/wwwroot/lib`.
 
 ---
 
