@@ -128,7 +128,7 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
   },
 
   "DatosIniciales": {
-    "urlBase": "https://localhost:5001"
+    "urlBase": "https://localhost:44396"
   },
 
   "App": {
@@ -291,9 +291,9 @@ dotnet build -c Debug
 dotnet run --launch-profile Local
 ```
 
-Usa el perfil **`Local`** (solo `localhost`). El perfil por defecto, `MVCSistemaDeElementos`, escucha además en `http://10.70.1.75:5000`, la IP de un equipo concreto; en cualquier otro equipo falla al arrancar con *`SocketException (10049): La dirección solicitada no es válida en este contexto`*. Si necesitas acceder desde otro dispositivo de la red (p. ej. el móvil), añade la IP de **tu** equipo: `dotnet run --urls "https://localhost:5001;http://localhost:5000;http://<tu-ip>:5000"`.
+Usa el perfil **`Local`** (solo `localhost`). El perfil por defecto, `MVCSistemaDeElementos`, escucha además en `http://10.70.1.75:5000`, la IP de un equipo concreto; en cualquier otro equipo falla al arrancar con *`SocketException (10049): La dirección solicitada no es válida en este contexto`*. Si necesitas acceder desde otro dispositivo de la red (p. ej. el móvil), añade la IP de **tu** equipo: `dotnet run --urls "https://localhost:44396;http://localhost:5000;http://<tu-ip>:5000"`.
 
-Abre `https://localhost:5001` (o el puerto que muestre la consola). Con Visual Studio: abre `SistemaDeElementos\SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
+Abre `https://localhost:44396`. Es el mismo puerto que usa Visual Studio (perfil *IIS Express*) y el que la aplicación guarda en la variable `CFG_UrlBase` (desde `DatosIniciales:urlBase`), que se usa para construir enlaces y redirecciones (p. ej. el cambio de contraseña del primer acceso). Si arrancas en otro puerto, cambia también `CFG_UrlBase` o las redirecciones llevarán a un puerto donde no hay nada (`ERR_CONNECTION_REFUSED`). Con Visual Studio: abre `SistemaDeElementos\SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
 
 La primera ejecución tarda más porque aplica las migraciones y carga los datos iniciales.
 
@@ -316,5 +316,6 @@ La primera ejecución tarda más porque aplica las migraciones y carga los datos
 | `No se encontró el archivo 'FirmaDss.jar'` | Falta el apartado 4 (compilar el jar y copiar `lib`). |
 | La firma falla porque no encuentra Java (`java` no se reconoce) | Falta `wwwroot\lib\jre` y no hay Java en el `PATH`. Haz el paso 4.4 o instala el JDK. |
 | Errores de TypeScript al compilar | Instala Node.js (LTS) y revisa `tsconfig.json`. Con Visual Studio el TypeScript se compila al construir el proyecto. |
+| Tras iniciar sesión redirige a `https://localhost:<otro puerto>/...` y da `ERR_CONNECTION_REFUSED` | `CFG_UrlBase` no coincide con el puerto en que arrancas. Arranca en el 44396 (`--launch-profile Local`) o corrige la variable: `UPDATE ENTORNO.VARIABLE SET VALOR='https://localhost:44396' WHERE NOMBRE='CFG_UrlBase'` y reinicia la aplicación. |
 | `SocketException (10049): La dirección solicitada no es válida` al arrancar | El perfil por defecto escucha en una IP de otro equipo: usa `dotnet run --launch-profile Local` (apartado 6). |
 | `DllNotFoundException` de Magick.NET o Tesseract | Instala el Visual C++ Redistributable x64. |
