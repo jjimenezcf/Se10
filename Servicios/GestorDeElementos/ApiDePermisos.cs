@@ -430,6 +430,14 @@ namespace GestorDeElementos
             if (!NegociosDeSe.UsaSeguridad(negocio))
                 return enumModoDeAccesoDeDatos.Administrador;
 
+            // la papelera de un elemento tiene los permisos del elemento: quien es gestor del elemento es gestor de su papelera
+            if (registro is ArchivadorDtm papelera && !contexto.DatosDeConexion.EsAdministrador && papelera.EsPapelera())
+            {
+                var modoALaPapelera = papelera.ModoDeAccesoALaPapelera(contexto);
+                if (modoALaPapelera is not null)
+                    return modoALaPapelera.Value;
+            }
+
             var modoAccesoAlNegocio = LeerModoDeAccesoAlNegocio(contexto, negocio);
             var esHistorico = NegociosDeSe.UsaEstado(negocio)
                 ? EsHistorico(contexto, negocio, registro).historico

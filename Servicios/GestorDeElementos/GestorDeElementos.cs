@@ -1779,6 +1779,10 @@ namespace GestorDeElementos
                 }
             }
 
+            // para la opción 'Mostrar archivos eliminados' del menú de edición
+            if (parametros.LeerPorIdParaEditar && Negocio.UsaArchivadores())
+                elemento.IdPapelera = Negocio.IdPapelera(Contexto, registro.Id);
+
             if (Negocio.UsaTipo() && typeof(TRegistro).ImplementaElementoConTipo())
             {
                 var tipo = ((IUsaTipo)registro).Tipo(Contexto);

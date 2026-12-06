@@ -268,6 +268,11 @@ namespace ModeloDeDto.SistemaDocumental
         ]
         public bool ConCarpetas { get; set; }
 
+        // papelera de un elemento (ExtensorDePapeleras): en su edición sólo se descargan o se zipean los archivos, y el menú ofrece
+        // quitarlos de la papelera, recuperarlos al elemento o vaciarla
+        [IUPropiedad(Visible = false)]
+        public bool EsPapelera { get; set; }
+
         //------------------------------------------------------------------------------------------------------
         [IUPropiedad(
            TamanoFijo = "6em"

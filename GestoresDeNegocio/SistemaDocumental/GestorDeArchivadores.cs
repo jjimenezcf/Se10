@@ -90,7 +90,7 @@ namespace GestoresDeNegocio.SistemaDocumental
             contexto.AsignarUsuario(contexto.Administrador());
             try
             {
-                var idTipo = GestorDeTiposDeArchivadores.Cfg_Id_Tipo_De_Archivador_De_BackUp(contexto);
+                var idTipo = GestorDeTiposDeArchivadores.IdTipoPapelera(contexto);
 
                 var filtros = new Dictionary<string, object>();
                 filtros[nameof(ArchivadorDtm.IdTipo)] = idTipo;
@@ -211,7 +211,9 @@ namespace GestoresDeNegocio.SistemaDocumental
                 if (filtro.Clausula.Equals(nameof(ArchivadorDtm.IdTipo), StringComparison.CurrentCultureIgnoreCase) && filtro.Criterio == enumCriteriosDeFiltrado.igual)
                     filtroPorTipo = true;
             }
-            if (!filtroPorTipo)
+            // los de copia de seguridad (papeleras) no se muestran en las listas (grid, archivadores de un elemento...), pero sí se leen por id
+            // para editarlos (opción 'Mostrar archivos eliminados' de la edición del elemento)
+            if (!filtroPorTipo && !parametros.FiltroPorId)
                 filtros.Add(new ClausulaDeFiltrado(nameof(ArchivadorDtm.IdTipo), enumCriteriosDeFiltrado.diferente, CfgIdTipoBackUp));
 
             return registros;
@@ -265,7 +267,8 @@ namespace GestoresDeNegocio.SistemaDocumental
 
             var tipoArchivador = Contexto.SeleccionarPorId<TipoDeArchivadorDtm>(archivador.IdTipo);
 
-            if ((parametros.Modificando || parametros.Eliminando) && archivador.IdTipo == CfgIdTipoBackUp)
+            // el usuario no lo puede modificar ni eliminar; el sistema sí (el trabajo de vaciar papeleras elimina las vacías)
+            if (parametros.EsUnaPeticion && (parametros.Modificando || parametros.Eliminando) && archivador.IdTipo == CfgIdTipoBackUp)
                 GestorDeErrores.Emitir($"El archivado de copia de seguridad '{archivador.Nombre}' no es modificable ni se puede eliminar");
 
             if ((parametros.Insertando && !archivador.SincronizarCon.IsNullOrEmpty()) || (parametros.Modificando && ((ArchivadorDtm)parametros.registroEnBd).SincronizarCon != archivador.SincronizarCon))
@@ -362,11 +365,26 @@ namespace GestoresDeNegocio.SistemaDocumental
             consulta = base.AplicarSeguridad(consulta, filtros, parametros);
             if (!Contexto.DatosDeConexion.EsAdministrador)
             {
+                // la papelera de un elemento la puede leer quien puede consultar el elemento, aunque no tenga permisos sobre su tipo o su cg
+                if (parametros.FiltroPorId && EsUnaPapeleraConsultable(filtros))
+                    return consulta;
+
                 consulta = FiltrarPorSeguridad.DeTipo<ArchivadorDtm, TipoDeArchivadorDtm, PermisoDelArchivadorDtm>(Contexto, Negocio, consulta);
                 consulta = FiltrarPorSeguridad.DeCg<ArchivadorDtm, PermisoDelArchivadorDtm>(Contexto, Negocio, consulta);
                 //consulta = FiltrarPorElementosVinculados(consulta);
             }
             return consulta;
+        }
+
+        private bool EsUnaPapeleraConsultable(List<ClausulaDeFiltrado> filtros)
+        {
+            var filtro = filtros.FirstOrDefault(x => x.Clausula.Equals(nameof(IRegistro.Id), StringComparison.CurrentCultureIgnoreCase) && x.Criterio == enumCriteriosDeFiltrado.igual);
+            var id = filtro?.Valor.Entero() ?? 0;
+            if (id == 0)
+                return false;
+
+            var archivador = Contexto.Set<ArchivadorDtm>().FirstOrDefault(a => a.Id == id);
+            return archivador is not null && archivador.EsPapelera() && (archivador.ModoDeAccesoALaPapelera(Contexto)?.SoyConsultor() ?? false);
         }
 
         /// <summary>
@@ -398,7 +416,7 @@ namespace GestoresDeNegocio.SistemaDocumental
         }
 
         private int? _cfgIdTipoBackUp = null;
-        public int CfgIdTipoBackUp { get { if (_cfgIdTipoBackUp == null) _cfgIdTipoBackUp = GestorDeTiposDeArchivadores.Cfg_Id_Tipo_De_Archivador_De_BackUp(Contexto); return (int)_cfgIdTipoBackUp; } }
+        public int CfgIdTipoBackUp { get { if (_cfgIdTipoBackUp == null) _cfgIdTipoBackUp = GestorDeTiposDeArchivadores.IdTipoPapelera(Contexto); return (int)_cfgIdTipoBackUp; } }
 
         private int? _cfgIdTipoZip = null;
         public int CfgIdTipoZip { get { if (_cfgIdTipoZip == null) _cfgIdTipoZip = GestorDeTiposDeArchivadores.Cfg_Id_Tipo_De_Archivador_Zip(Contexto); return (int)_cfgIdTipoZip; } }
@@ -421,6 +439,7 @@ namespace GestoresDeNegocio.SistemaDocumental
             {
                 archivadorDto.ConCarpetas = archivadorDtm.HayCarpetas(Contexto);
                 archivadorDto.Accion = !archivadorDto.ConCarpetas ? "Crear carpetas" : "Mostrar carpetas";
+                archivadorDto.EsPapelera = archivadorDtm.EsPapelera();
 
                 if (incluirDetalles)
                 {
@@ -433,7 +452,9 @@ namespace GestoresDeNegocio.SistemaDocumental
                 }
                 if (ModoDeAcceso.SoyGestor(archivadorDto.ModoDeAcceso))
                 {
-                    if (archivadorDtm.IdTipo == CfgIdTipoBackUp)
+                    // la papelera de un elemento la gestionan los gestores del elemento (ApiDePermisos); el resto de copias de seguridad
+                    // (las de un archivador, Z_...) sólo se consultan
+                    if (archivadorDtm.IdTipo == CfgIdTipoBackUp && archivadorDtm.ModoDeAccesoALaPapelera(Contexto) is null)
                     {
                         archivadorDto.ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor;
                         archivadorDto.informacion = $"El archivador '{archivadorDtm.Referencia}' es de backUp, no es modificable";

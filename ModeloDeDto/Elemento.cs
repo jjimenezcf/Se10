@@ -39,6 +39,10 @@ namespace ModeloDeDto
         [IUPropiedad(Visible = false)]
         public bool DelSistema { get; set; }
 
+        // archivador papelera con los archivos eliminados del elemento (sólo al leerlo para editar; ver ExtensorDePapeleras)
+        [IUPropiedad(Visible = false)]
+        public int? IdPapelera { get; set; }
+
         [IUPropiedad(Oculto = true, Fila =0, Columna = 0, Obligatorio = false, Formato = enumFormato.base64)]
         public byte[] RowVersion { get; set; }
     }
