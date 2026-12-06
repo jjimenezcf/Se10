@@ -201,14 +201,17 @@ cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades\
 .\ImportarLibrerias64.bat "C:\Temp\dss-demo-bundle-6.4"
 ```
 
-   - El primer parámetro es la carpeta del paquete descomprimido (el script localiza solo la carpeta `WEB-INF\lib` con los `.jar`). Si la ruta lleva espacios, ponla entre comillas.
+   - El primer parámetro es la carpeta del paquete descomprimido. Si la ruta lleva espacios, ponla entre comillas.
+   - En el paquete 6.4 los `.jar` de DSS **no vienen sueltos**: están dentro de `apache-tomcat-11.0.18\webapps\ROOT.war`, que Tomcat solo despliega al arrancar. El script lo detecta y extrae `WEB-INF\lib` del `.war` a `%TEMP%\dss-war-lib` con `tar` (incluido en Windows 10/11). Si le pasas una carpeta que ya contiene los `.jar` sueltos, los usa directamente.
    - El segundo parámetro, opcional, es la carpeta destino. Si no lo indicas, usa `wwwroot\lib\jar\xades\lib`.
    - **Borra los `.jar` que hubiera ya en el destino** para no mezclar versiones (por ejemplo la 6.1 con la 6.4).
    - Copia `dss-*`, `specs-*`, `bc*`, `xmlsec-*`, `jakarta.xml.bind-api-*`, `jaxb-*`, `txw2-*`, `stax2-api-*`, `woodstox-core-*`, `commons-*`, `guava-*` y `slf4j-api-*`; al terminar indica cuántas librerías ha copiado y avisa de las que no encuentre.
 
 > Alternativa: pídele la carpeta `lib` ya hecha a otro desarrollador del equipo.
 
-Si el compilador pide alguna librería más (error `package ... does not exist`), cópiala a mano desde `apache-tomcat-*\webapps\ROOT\WEB-INF\lib` del paquete.
+Comprueba que el script termina con `Copiadas N librerias`. **Si da `ERROR`, no sigas con el apartado 4.3**: `javac` fallará con decenas de errores `package eu.europa.esig.dss... does not exist` y `jar` generará un `FirmaDss.jar` vacío (unos 300 bytes) que habrá que borrar.
+
+Si el compilador pide alguna librería más (error `package ... does not exist` con las librerías ya copiadas), cópiala a mano desde `%TEMP%\dss-war-lib\WEB-INF\lib`.
 
 ### 4.3 Compilar `FirmaDss.jar`
 
@@ -220,7 +223,7 @@ javac -encoding UTF-8 -cp "lib/*" -d bin src\Main.java
 jar cfe FirmaDss.jar Main -C bin .
 ```
 
-Debe aparecer `FirmaDss.jar` en esa carpeta. (La carpeta `bin` es temporal; puedes borrarla.)
+Debe aparecer `FirmaDss.jar` en esa carpeta, de varios KB; si mide unos cientos de bytes es que `javac` falló y está vacío. (La carpeta `bin` es temporal; puedes borrarla.)
 
 ### 4.4 JRE portable con jlink
 

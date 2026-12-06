@@ -10,7 +10,9 @@ rem  USO:
 rem     ImportarLibrerias64.bat "<carpeta del paquete DSS>" ["<carpeta destino>"]
 rem
 rem  - <carpeta del paquete DSS>: la carpeta donde se descomprimio el bundle (o
-rem    directamente su WEB-INF\lib). El script busca solo la carpeta con los jar.
+rem    directamente su WEB-INF\lib). El script busca solo la carpeta con los jar
+rem    y, si no hay jar sueltos, los extrae de webapps\ROOT.war (necesita tar,
+rem    incluido en Windows 10/11).
 rem  - <carpeta destino>: opcional. Por defecto, la carpeta lib\ que hay junto a
 rem    src\ (es decir, wwwroot\lib\jar\xades\lib).
 rem
@@ -36,6 +38,10 @@ rem Si no nos han dado directamente la carpeta con los jar, la buscamos dentro
 if exist "%ORIGEN%\dss-model-*.jar" goto origen_ok
 set "ENCONTRADO="
 for /r "%ORIGEN%" %%F in (dss-model-*.jar) do if not defined ENCONTRADO set "ENCONTRADO=%%~dpF"
+rem En el bundle 6.x los jar no vienen sueltos: van dentro de
+rem apache-tomcat-*\webapps\ROOT.war, que solo se despliega al arrancar Tomcat.
+rem Si no hay jar sueltos, se extrae WEB-INF\lib del .war a una carpeta temporal.
+if not defined ENCONTRADO call :extraer_war
 if not defined ENCONTRADO (
     echo ERROR: no se han encontrado los jar de DSS ^(dss-model-*.jar^) dentro de "%ORIGEN%"
     echo        Pasa la carpeta donde descomprimiste dss-demo-bundle-6.4
@@ -82,6 +88,22 @@ if not exist "%ORIGEN%\%~1" (
     exit /b 0
 )
 copy /Y "%ORIGEN%\%~1" "%DESTINO%\" >nul
+exit /b 0
+
+:extraer_war
+set "WAR="
+for /r "%ORIGEN%" %%W in (*.war) do if not defined WAR set "WAR=%%~fW"
+if not defined WAR exit /b 0
+set "EXTRAIDO=%TEMP%\dss-war-lib"
+if exist "%EXTRAIDO%\" rmdir /S /Q "%EXTRAIDO%"
+mkdir "%EXTRAIDO%"
+echo Extrayendo WEB-INF\lib de "%WAR%" ...
+tar -xf "%WAR%" -C "%EXTRAIDO%" WEB-INF/lib
+if errorlevel 1 (
+    echo ERROR: no se pudo extraer "%WAR%" con tar
+    exit /b 0
+)
+for /r "%EXTRAIDO%" %%F in (dss-model-*.jar) do if not defined ENCONTRADO set "ENCONTRADO=%%~dpF"
 exit /b 0
 
 :uso
