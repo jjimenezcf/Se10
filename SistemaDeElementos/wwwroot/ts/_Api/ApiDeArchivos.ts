@@ -1431,6 +1431,9 @@
         if (estaElModuloCargado && Definido(Crud.crudMnt)) {
             Crud.crudMnt.crudDeEdicion.RecargarGridDeTrazas();
             Crud.crudMnt.crudDeEdicion.SiguienteArchivo();
+            // el archivo puede haber ido a la papelera (recién creada) o haber salido de ella
+            if (Crud.crudMnt.NombreDeNegocio !== enumNegocio.Archivador)
+                Crud.crudMnt.crudDeEdicion.ReevaluarPapelera(Crud.crudMnt.NombreDeNegocio);
         }
     }
 
@@ -1561,8 +1564,11 @@
                 if (!Definido(Crud.crudMnt.crudDeEdicion.Registro))
                     return;
                 ApiDeArchivos.MostrarArchivosAnexados(Crud.crudMnt.crudDeEdicion.PanelDeArchivos.id, Crud.crudMnt.NombreDeNegocio, Crud.crudMnt.crudDeEdicion.Registro.id);
-                if (Crud.crudMnt.NombreDeNegocio !== enumNegocio.Archivador)
-                    Crud.crudMnt.crudDeEdicion.RecargarGridDeArchivadores()
+                if (Crud.crudMnt.NombreDeNegocio !== enumNegocio.Archivador) {
+                    Crud.crudMnt.crudDeEdicion.RecargarGridDeArchivadores();
+                    // al eliminar un archivo se puede crear la papelera, y al sacarlo de ella (cortar y pegar) eliminarse
+                    Crud.crudMnt.crudDeEdicion.ReevaluarPapelera(Crud.crudMnt.NombreDeNegocio);
+                }
             }
         }
         finally {

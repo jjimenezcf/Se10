@@ -222,6 +222,15 @@
 
             ApiControl.BloquearAreaDeTextoSi(this.PanelDelDto, ltrPropiedades.Elemento.Descripcion, !ModoAcceso.EsGestor(this.ModoDeAcceso))
 
+            // una papelera se trata como los archivadores de auditoría: de sus archivos sólo se descargan o se zipean; para sacarlos
+            // están las opciones del final del menú (quitar de la papelera, recuperar archivos y vaciar papelera)
+            let esPapelera: boolean = EsTrue(ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.SisDoc.Archivador.EsPapelera, false));
+            if (esPapelera)
+                ModoAcceso.AplicarModoAccesoAlSelectorDeArchivos(this.PanelDeEditar, ModoAcceso.enumModoDeAccesoDeDatos.Consultor);
+            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.QuitarDeLaPapelera, esPapelera);
+            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.RecuperarArchivos, esPapelera);
+            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.VaciarPapelera, esPapelera);
+
             var esAdministrador = Registro.UsuarioConectado().administrador;
             ApiDeMenuFlotante.DesbloquearOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.SisDoc.Archivadores.Arc_Descontabilizar, ltrMenus.enumOrigen.edicion,  esAdministrador && !this.EstaDeBaja);
 

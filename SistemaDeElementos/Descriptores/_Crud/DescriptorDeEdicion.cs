@@ -117,7 +117,9 @@ namespace MVCSistemaDeElementos.Descriptores
             //        $"{AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, true)}>Enviar por e-mail</li>");
 
             if (Negocio.UsaArchivadores())
+            {
                 mfDeEdicion.Add($"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.archivadores' accion-menu='{eventosDeMf.CrearArchivador}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>Añadir archivador</li>");
+            }
 
             if (Negocio.UsaObservaciones())
                 mfDeEdicion.Add($"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.observaciones' accion-menu='{eventosDeMf.CrearObservacion}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>Añadir observación</li>");
@@ -320,6 +322,24 @@ namespace MVCSistemaDeElementos.Descriptores
         {
             var opciones = "";
             foreach (var o in OpcionesMf) opciones = $"{opciones}{(opciones.IsNullOrEmpty() ? "" : Environment.NewLine)}{o}";
+
+            // la última, tras una raya: sólo se ve si el elemento tiene papelera (IdPapelera, ver CrudEdicion.DespuesDeMapearElementoDevuelto);
+            // si se oculta, ApiDeMenuFlotante.AjustarRayas oculta la raya que queda al final
+            if (_negocio.UsaArchivadores())
+                opciones = $"{opciones}{Environment.NewLine}<hr>{Environment.NewLine}" +
+                    $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.papelera' accion-menu='{eventosDeMf.MostrarArchivosEliminados}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>Mostrar archivos eliminados</li>";
+
+            // al final, tras una raya: sólo se ven si el archivador editado es una papelera (EsPapelera, ver CrudEdicionArchivador); se
+            // ofrecen como consultor porque el permiso lo da ser gestor del elemento de la papelera, y lo valida el servidor
+            if (_negocio == enumNegocio.Archivador)
+            {
+                var atributos = AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false);
+                opciones = $"{opciones}{Environment.NewLine}<hr>{Environment.NewLine}" +
+                    $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.quitar-de-la-papelera' accion-menu='{eventosDeMf.QuitarDeLaPapelera}' {atributos}>Quitar de la papelera</li>{Environment.NewLine}" +
+                    $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.recuperar-archivos' accion-menu='{eventosDeMf.RecuperarArchivos}' {atributos}>Recuperar archivos</li>{Environment.NewLine}" +
+                    $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.vaciar-papelera' accion-menu='{eventosDeMf.VaciarPapelera}' {atributos}>Vaciar papelera</li>";
+            }
+
             var htmMenuEdicion = $@"
              <!-- ****************************** menu flotante de edición ***************************************-->
              <ul id='{idMenu}' class=¨{enumCssMenuFlotante.menuFlotante.Render()} {enumCssMenuFlotante.Blanco.Render()} {enumCssMenuFlotante.SombraBlanca.Render()}¨>

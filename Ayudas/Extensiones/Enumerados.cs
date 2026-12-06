@@ -857,6 +857,10 @@ namespace Utilidades
         public const string CrearObservacion = "crear-observacion";
         public const string ModalDeCrearEvento = "crear-evento";
         public const string CrearArchivador = "crear-archivador";
+        public const string MostrarArchivosEliminados = "mostrar-archivos-eliminados";
+        public const string QuitarDeLaPapelera = "quitar-de-la-papelera";
+        public const string RecuperarArchivos = "recuperar-archivos";
+        public const string VaciarPapelera = "vaciar-papelera";
         public const string AbrirEnviarCorreo = "abrir-correo";
         public const string AbrirTransitar = "abrir-transitar";
         public const string ModalDeCrearDirecciones = "crear-direccion";

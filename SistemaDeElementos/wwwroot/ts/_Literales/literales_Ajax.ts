@@ -104,7 +104,9 @@ const Ajax = {
             DesbloquearArchivos: 'epDesbloquearArchivos',
             GenerarZip: 'epGenerarZip',
             SubirTrozo: 'epSubirTrozo',
-            LeerVinculosAl: 'epLeerVinculosAl'
+            LeerVinculosAl: 'epLeerVinculosAl',
+            LeerIdPapelera: 'epLeerIdPapelera',
+            OperarConLaPapelera: 'epOperarConLaPapelera'
         },
         parametro: {
             idArchivo: literal.idArchivo,

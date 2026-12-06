@@ -1754,6 +1754,84 @@
         }
 
 
+        // Tras operar con los archivos del elemento (eliminar, cortar y pegar...) puede haberse creado o eliminado su papelera: se vuelve a
+        // leer para mostrar u ocultar 'Mostrar archivos eliminados' y que la opción abra la papelera que toca
+        public async ReevaluarPapelera(negocio: string): Promise<void> {
+            if (!Definido(this.Registro))
+                return;
+            let idElemento: number = Numero(ObtenerPropiedad(this.Registro, ltrPropiedades.Elemento.Id, 0));
+            if (idElemento <= 0)
+                return;
+
+            const url = `/${Ajax.Archivos.controlador}/${Ajax.Archivos.accion.LeerIdPapelera}?negocio=${encodeURIComponent(negocio)}&idElemento=${idElemento}`;
+            try {
+                const response = await fetch(url);
+                if (!response.ok)
+                    return;
+                const data = await response.json();
+                if (!data || data.estado !== 'Ok')
+                    return;
+                let idPapelera: number = Numero(data.datos);
+                // el registro viene del json (camelCase): se actualiza la propiedad que ya tenga, se llame como se llame
+                let clave: string = Object.keys(this.Registro).find(p => p.toLocaleLowerCase() === ltrPropiedades.IdPapelera.toLocaleLowerCase()) ?? ltrPropiedades.IdPapelera;
+                this.Registro[clave] = idPapelera > 0 ? idPapelera : null;
+                ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.MostrarArchivosEliminados, idPapelera > 0);
+            }
+            catch (error) {
+                console.log('ReevaluarPapelera', error);
+            }
+        }
+
+        // Opciones del menú de la edición de una papelera: 'Quitar' elimina definitivamente los archivos marcados en el espan de archivos,
+        // 'Recuperar' los vuelve a anexar al elemento de la papelera y 'Vaciar' elimina todos
+        public async OperarConLaPapelera(operacion: string): Promise<void> {
+            if (!Definido(this.Registro))
+                return;
+            let idArchivador: number = Numero(ObtenerPropiedad(this.Registro, ltrPropiedades.Elemento.Id, 0));
+            let checks = Definido(this.PanelDeArchivos)
+                ? Array.from(this.PanelDeArchivos.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked'))
+                : new Array<HTMLInputElement>();
+            let ids: Array<number> = checks.map(check => parseInt(check.id.replace('check-', ''), 10)).filter(id => !isNaN(id));
+
+            if (operacion !== 'Vaciar' && ids.length === 0) {
+                MensajesSe.Info(`Ha de marcar los archivos que quiere ${operacion === 'Recuperar' ? 'recuperar' : 'quitar de la papelera'}`);
+                return;
+            }
+            let pregunta = operacion === 'Vaciar'
+                ? 'Se van a eliminar definitivamente todos los archivos de la papelera. ¿Desea continuar?'
+                : operacion === 'Quitar'
+                    ? `Se van a eliminar definitivamente ${ids.length} archivo(s) de la papelera. ¿Desea continuar?`
+                    : `Se van a recuperar ${ids.length} archivo(s) al elemento de la papelera. ¿Desea continuar?`;
+            if (!confirm(pregunta))
+                return;
+
+            const url = `/${Ajax.Archivos.controlador}/${Ajax.Archivos.accion.OperarConLaPapelera}?idArchivador=${idArchivador}&operacion=${operacion}&idsDeArchivos=${ids.join(',')}`;
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                if (!data || data.estado !== 'Ok') {
+                    MensajesSe.Error('OperarConLaPapelera', Definido(data) ? data.mensaje : `Error ${response.status}`);
+                    return;
+                }
+                MensajesSe.Info(data.mensaje);
+                // la pestaña del elemento recarga sus archivos (y la opción de mostrar los eliminados)
+                ApiLocalStorage.ActivarRecargarArchivos();
+                if (EsTrue(data.datos)) {
+                    // la papelera ya no existe
+                    this.PanelDeArchivos.innerHTML = '';
+                    ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.QuitarDeLaPapelera, false);
+                    ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.RecuperarArchivos, false);
+                    ApiDeMenuFlotante.MostrarOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.VaciarPapelera, false);
+                }
+                else
+                    ApiDeArchivos.MostrarArchivosAnexados(this.PanelDeArchivos.id, this.CrudDeMnt.NombreDeNegocio, idArchivador);
+                this.RecargarGridDeTrazas();
+            }
+            catch (error) {
+                MensajesSe.Error('OperarConLaPapelera', 'Error inesperado al operar con la papelera: ' + error);
+            }
+        }
+
         protected DespuesDeMapearElementoDevuelto(panel: HTMLDivElement, peticion: ApiDeAjax.DescriptorAjax): void {
             this.OcultarHistorial();
             this.EstoyMostrandoHistorial = false;
@@ -1764,6 +1842,11 @@
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(editor.ContenedorMenu, ltrMenus.eventosDeMf.alta, ltrMenus.enumOrigen.edicion);
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(editor.ContenedorMenu, ltrMenus.eventosDeMf.baja, ltrMenus.enumOrigen.edicion);
             }
+
+            // 'Mostrar archivos eliminados' sólo si el elemento tiene papelera
+            let idPapelera: number = Numero(ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.IdPapelera, 0));
+            ApiDeMenuFlotante.MostrarOpcionDeMenuSi(editor.ContenedorMenu, ltrMenus.eventosDeMf.MostrarArchivosEliminados, idPapelera > 0);
+
             let nombreModificable: boolean = ObtenerPropiedad(peticion.resultado.datos, ltrPropiedades.NombreModificable, true);
             if (!nombreModificable) {
                 ApiControl.BloquearEditorPorPropiedad(panel, ltrPropiedades.Elemento.Nombre, true);

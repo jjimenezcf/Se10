@@ -222,6 +222,22 @@
                 NuevoArchivador(crud, editor);
                 break;
             }
+            case ltrMenus.eventosDeMf.MostrarArchivosEliminados: {
+                MostrarArchivosEliminados(crud, editor);
+                break;
+            }
+            case ltrMenus.eventosDeMf.QuitarDeLaPapelera: {
+                (Definido(editor) ? editor : crud.crudDeEdicion).OperarConLaPapelera('Quitar');
+                break;
+            }
+            case ltrMenus.eventosDeMf.RecuperarArchivos: {
+                (Definido(editor) ? editor : crud.crudDeEdicion).OperarConLaPapelera('Recuperar');
+                break;
+            }
+            case ltrMenus.eventosDeMf.VaciarPapelera: {
+                (Definido(editor) ? editor : crud.crudDeEdicion).OperarConLaPapelera('Vaciar');
+                break;
+            }
             case ltrMenus.eventosDeMf.ModalDeCrearDirecciones: {
                 NuevaDireccion(crud, editor);
                 break;
@@ -276,6 +292,18 @@
         if (Definido(editor))
             EventosDeExpansores(ltrEventos.Expansores.AbrirModalParaCrearYVincular, `${idModal}`);
         else crud.crudDeEdicion.Expansor_AbrirModalDeCrearVinculoCon(idModal, crud.InfoSelector.Seleccionados[0].Id);
+    }
+
+    // Abre en otra pestaña la edición de la papelera del elemento (archivador con sus archivos eliminados), desde donde el usuario
+    // los puede mover o enlazar de nuevo al elemento
+    function MostrarArchivosEliminados(crud: CrudMnt, editor: CrudEdicion) {
+        let edicion = Definido(editor) ? editor : crud.crudDeEdicion;
+        let idPapelera = Numero(ObtenerPropiedad(edicion.Registro, ltrPropiedades.IdPapelera, 0));
+        if (idPapelera <= 0) {
+            MensajesSe.Info('El elemento no tiene archivos eliminados');
+            return;
+        }
+        EntornoSe.AbrirPestana(`${window.location.origin}/${ltrUrls.SistemaDocumental.Archivadores}?${ltrParametrosUrl.id}=${idPapelera}`);
     }
 
     function NuevaDireccion(crud: CrudMnt, editor: CrudEdicion) {

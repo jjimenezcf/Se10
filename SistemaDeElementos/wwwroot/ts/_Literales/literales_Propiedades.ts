@@ -7,6 +7,8 @@ namespace ltrPropiedades {
     export const enumTipoPermiso = 'enumtipopermiso';
     export const baja = 'baja';
     export const DelSistema = 'DelSistema';
+    // archivador papelera con los archivos eliminados del elemento (ExtensorDePapeleras)
+    export const IdPapelera = 'IdPapelera';
     export const NombreModificable = 'NombreModificable';
     export const Informacion = 'Informacion';
 

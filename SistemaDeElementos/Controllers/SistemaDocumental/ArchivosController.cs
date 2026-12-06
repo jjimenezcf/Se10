@@ -803,6 +803,62 @@ public class ArchivosController : EntidadController<ContextoSe, ArchivoDtm, Arch
 
     }
 
+    // papelera del elemento (0 si no la tiene): la edición la vuelve a leer tras operar con sus archivos para mostrar u ocultar
+    // la opción 'Mostrar archivos eliminados'
+    public JsonResult epLeerIdPapelera(string negocio, int idElemento)
+    {
+        var r = new Resultado();
+
+        try
+        {
+            ApiController.CumplimentarDatosDeUsuarioDeConexion(_GestorDeElementos.Contexto, _GestorDeElementos.Mapeador, HttpContext);
+            r.Datos = NegociosDeSe.ToEnumerado(negocio).IdPapelera(Contexto, idElemento) ?? 0;
+            r.Estado = enumEstadoPeticion.Ok;
+            r.ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor.Render();
+        }
+        catch (Exception e)
+        {
+            ApiController.PrepararError(e, r, "No se ha podido leer la papelera del elemento.");
+        }
+
+        return new JsonResult(r);
+    }
+
+    // opciones del menú de edición de una papelera: quitar (eliminar) los archivos marcados, recuperarlos al elemento o vaciarla;
+    // idsDeArchivos separados por comas (no se usa al vaciar)
+    public JsonResult epOperarConLaPapelera(int idArchivador, string operacion, string idsDeArchivos)
+    {
+        var r = new Resultado();
+
+        var tran = _GestorDeElementos.IniciarTransaccion();
+        try
+        {
+            ApiController.CumplimentarDatosDeUsuarioDeConexion(_GestorDeElementos.Contexto, _GestorDeElementos.Mapeador, HttpContext);
+            if (!Enum.TryParse<ExtensorDePapeleras.enumOperacionDePapelera>(operacion, ignoreCase: true, out var operacionDePapelera))
+                GestorDeErrores.Emitir($"Operación de papelera '{operacion}' no válida");
+
+            var ids = (idsDeArchivos ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse).ToList();
+            var papelera = Contexto.SeleccionarPorId<ArchivadorDtm>(idArchivador);
+            var tratados = papelera.OperarConLaPapelera(Contexto, operacionDePapelera, ids);
+            var papeleraEliminada = !Contexto.Set<ArchivadorDtm>().Any(a => a.Id == idArchivador);
+
+            r.Datos = papeleraEliminada;
+            r.Estado = enumEstadoPeticion.Ok;
+            r.Mensaje = (operacionDePapelera == ExtensorDePapeleras.enumOperacionDePapelera.Recuperar
+                ? $"Archivos recuperados: {tratados}"
+                : $"Archivos eliminados definitivamente: {tratados}")
+                + (papeleraEliminada ? ". La papelera se ha quedado vacía y se ha eliminado" : "");
+            _GestorDeElementos.Commit(tran);
+        }
+        catch (Exception e)
+        {
+            _GestorDeElementos.Rollback(tran);
+            ApiController.PrepararError(e, r, "No se ha podido realizar la operación con la papelera.");
+        }
+
+        return new JsonResult(r);
+    }
+
     public JsonResult epQuitarAnexado(string negocio, int idElemento, int idArchivo)
     {
         var r = new Resultado();

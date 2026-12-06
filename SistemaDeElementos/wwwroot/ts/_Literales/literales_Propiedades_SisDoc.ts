@@ -53,6 +53,7 @@ namespace ltrPropiedades {
             propiedad: 'archivador',
             Sincronizar: 'sincronizar',
             ConCarpetas: 'ConCarpetas',
+            EsPapelera: 'EsPapelera',
             EsUnCorreo: 'EsUnCorreo',
             Carpetas: 'Carpetas',
             Indicadores: {
