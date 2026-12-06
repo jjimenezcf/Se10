@@ -288,8 +288,10 @@ cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos"
 
 dotnet restore
 dotnet build -c Debug
-dotnet run
+dotnet run --launch-profile Local
 ```
+
+Usa el perfil **`Local`** (solo `localhost`). El perfil por defecto, `MVCSistemaDeElementos`, escucha además en `http://10.70.1.75:5000`, la IP de un equipo concreto; en cualquier otro equipo falla al arrancar con *`SocketException (10049): La dirección solicitada no es válida en este contexto`*. Si necesitas acceder desde otro dispositivo de la red (p. ej. el móvil), añade la IP de **tu** equipo: `dotnet run --urls "https://localhost:5001;http://localhost:5000;http://<tu-ip>:5000"`.
 
 Abre `https://localhost:5001` (o el puerto que muestre la consola). Con Visual Studio: abre `SistemaDeElementos\SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
 
@@ -314,4 +316,5 @@ La primera ejecución tarda más porque aplica las migraciones y carga los datos
 | `No se encontró el archivo 'FirmaDss.jar'` | Falta el apartado 4 (compilar el jar y copiar `lib`). |
 | La firma falla porque no encuentra Java (`java` no se reconoce) | Falta `wwwroot\lib\jre` y no hay Java en el `PATH`. Haz el paso 4.4 o instala el JDK. |
 | Errores de TypeScript al compilar | Instala Node.js (LTS) y revisa `tsconfig.json`. Con Visual Studio el TypeScript se compila al construir el proyecto. |
+| `SocketException (10049): La dirección solicitada no es válida` al arrancar | El perfil por defecto escucha en una IP de otro equipo: usa `dotnet run --launch-profile Local` (apartado 6). |
 | `DllNotFoundException` de Magick.NET o Tesseract | Instala el Visual C++ Redistributable x64. |
