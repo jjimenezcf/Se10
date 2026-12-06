@@ -15,6 +15,7 @@ namespace SistemaDeElementos.Inicializador.Datos
 {
     public static class InzEntorno
     {
+        // OJO: Value de una sección con hijos siempre es null; para leer una clave usar GetSection(clave).Value (null si no está)
         private static IConfigurationSection DatosIniciales()
         {
             var generador = new ConfigurationBuilder().SetBasePath(Directory.GetCurrentDirectory()).AddJsonFile("appsettings.json");
@@ -42,15 +43,14 @@ namespace SistemaDeElementos.Inicializador.Datos
                 var gestorDeNecocio = GestorDeNegocios.Gestor(contexto, contexto.Mapeador);
                 GestorDeNegocios.CrearNegocioSiNoExiste(gestorDeNecocio, enumNegocio.Variable, "Variables", typeof(VariableDtm), typeof(VariableDto), "cog-solid.svg", true, usaCg: false);
                 GestorDeVariables.CrearSiNoExiste(contexto, Variable.CFG_Crear_Registros_De_Entorno, Descripciones.CFG_Crear_Registros_De_Entorno, "S");
-                GestorDeVariables.CrearSiNoExiste(contexto, Variable.CFG_UrlBase, Descripciones.CFG_UrlBase, datosIniciales.Value == null ? "https://localhost:44396" : datosIniciales.GetSection(ltrAppSetting.DatosIniciales.UrlBase).Value);
+                GestorDeVariables.CrearSiNoExiste(contexto, Variable.CFG_UrlBase, Descripciones.CFG_UrlBase, datosIniciales.GetSection(ltrAppSetting.DatosIniciales.UrlBase).Value ?? "https://localhost:44396");
 
-                var almacenDocumental = datosIniciales.Value == null
-                ? $@"c:\{ltrAppSetting.DatosIniciales.AlmacenDocumental}"
-                : datosIniciales.GetSection(ltrAppSetting.DatosIniciales.AlmacenDocumental).Value;
+                var almacenDocumental = datosIniciales.GetSection(ltrAppSetting.DatosIniciales.AlmacenDocumental).Value
+                ?? $@"c:\{ltrAppSetting.DatosIniciales.AlmacenDocumental}";
 
                 Directory.CreateDirectory(almacenDocumental is null ? $@"c:\{ltrAppSetting.DatosIniciales.AlmacenDocumental}" : almacenDocumental);
                 GestorDeVariables.CrearSiNoExiste(contexto, Variable.CFG_Servidor_Archivos, Descripciones.CFG_Servidor_Archivos, almacenDocumental);
-                GestorDeVariables.CrearSiNoExiste(contexto, Variable.Cola_Ejecutor, Descripciones.Cola_Ejecutor, datosIniciales.Value == null ? ContextoSe.Login_Admin : datosIniciales.GetSection(ltrAppSetting.DatosIniciales.EjecutorDeLaCola).Value);
+                GestorDeVariables.CrearSiNoExiste(contexto, Variable.Cola_Ejecutor, Descripciones.Cola_Ejecutor, datosIniciales.GetSection(ltrAppSetting.DatosIniciales.EjecutorDeLaCola).Value ?? ContextoSe.Login_Admin);
             }
             finally
             {
