@@ -65,7 +65,20 @@ del /Q "%DESTINO%\*.jar" 2>nul
 
 rem 2. Copiar DSS, especificaciones, BouncyCastle, xmlsec, jaxb y utilidades
 set ERRORES=0
-for %%P in (dss-*.jar specs-*.jar bc*.jar xmlsec-*.jar jakarta.xml.bind-api-*.jar jaxb-*.jar txw2-*.jar stax2-api-*.jar woodstox-core-*.jar commons-*.jar guava-*.jar slf4j-api-*.jar) do call :copiar "%%P"
+rem (un "for %%P in (dss-*.jar ...)" expandiria los comodines en la carpeta
+rem  actual, no en el origen; por eso cada patron se pasa a :copiar tal cual)
+call :copiar "dss-*.jar"
+call :copiar "specs-*.jar"
+call :copiar "bc*.jar"
+call :copiar "xmlsec-*.jar"
+call :copiar "jakarta.xml.bind-api-*.jar"
+call :copiar "jaxb-*.jar"
+call :copiar "txw2-*.jar"
+call :copiar "stax2-api-*.jar"
+call :copiar "woodstox-core-*.jar"
+call :copiar "commons-*.jar"
+call :copiar "guava-*.jar"
+call :copiar "slf4j-api-*.jar"
 
 echo.
 if not exist "%DESTINO%\dss-model-*.jar" (
