@@ -199,7 +199,7 @@ Resultado: `wwwroot\lib\jre\bin\java.exe`. Si no existe esa carpeta `jre`, la ap
 | Qué | Dónde se configura |
 |-----|--------------------|
 | LibreOffice (conversión a PDF) | Parámetro `ARC_Ruta_LibreOffice` del archivador (por defecto `C:\LibreOffice\program\soffice.exe`) |
-| Tesseract (OCR) | Necesita sus datos de idioma (`tessdata`); si el OCR falla, pídelos a otro desarrollador |
+| Tesseract (OCR) | El idioma español (`tessdata\spa.traineddata`) **ya está en Git**, en `SistemaDeElementos\tessdata`; la aplicación lo busca en `.\tessdata` junto al ejecutable. En un despliegue en IIS debe existir `C:\inetpub\<sitio>\tessdata\spa.traineddata` |
 | Ruta del gestor documental | Variable `CFG_Servidor_Archivos` (se guarda en la base de datos) |
 | Ficheros de VeriFactu / SII | Variable `CFG_Ruta_Ficheros_De_Sii` |
 

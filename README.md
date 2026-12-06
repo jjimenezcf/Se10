@@ -28,7 +28,7 @@ Crea el archivo `appsettings.json` en la raíz de `SistemaDeElementos/` con la s
   "UsarBundle": "false",
 
   "ConnectionStrings": {
-    "DefaultConnection": "Server=localhost;Database=Se10;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+    "CadenaDeConexion": "Server=localhost;Database=Se10;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
   },
 
   "ServidorDeCorreo": {
@@ -82,7 +82,7 @@ Crea el archivo `appsettings.json` en la raíz de `SistemaDeElementos/` con la s
 }
 ```
 
-> **Nota:** El nombre de la clave en `ConnectionStrings` debe coincidir con el valor definido en `Literal.CadenaDeConexion` del proyecto. Si tu código usa otro nombre, ajústalo.
+> **Nota:** La clave de `ConnectionStrings` debe llamarse exactamente `CadenaDeConexion` (es el valor de `Literal.CadenaDeConexion`). Con otro nombre, como `DefaultConnection`, la aplicación no encuentra la cadena de conexión.
 
 ### Descripción de las secciones
 
