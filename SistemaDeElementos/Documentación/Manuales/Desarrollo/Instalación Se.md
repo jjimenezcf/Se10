@@ -1,0 +1,235 @@
+# Instalación de SE10 en un equipo de desarrollo (Windows)
+
+Este manual explica cómo descargar, configurar y arrancar SE10 desde cero. Hay **tres repositorios/piezas** que deben estar en su sitio:
+
+| Pieza | De dónde sale |
+|-------|---------------|
+| **SE10** (esta aplicación) | https://github.com/jjimenezcf/Se10.git — rama `main` |
+| **VeriFactu** (librería de facturación de la AEAT) | https://github.com/jjimenezcf/VeriFactu.git — rama **`v-2026-10-17`** |
+| **Java**: JRE portable + `FirmaDss.jar` + librerías DSS | Se generan en local (no están en Git) |
+
+> **Por qué la rama `v-2026-10-17` de VeriFactu:** SE10 usa funciones que no existen en el VeriFactu original (por ejemplo `GetHuellaFromQueryAeatResponse`, `Settings.SetBasePath` o `Blockchain.ReloadBlockchainsFromDisk`). Si se usa otra versión, `ServicioSepa` no compila (errores `CS0234`, `CS1501`, `CS0117`).
+
+---
+
+## 1. Requisitos previos
+
+| Programa | Versión | Para qué |
+|----------|---------|----------|
+| [Git](https://git-scm.com/download/win) | cualquiera reciente | Descargar los repositorios |
+| [.NET 10 SDK](https://dotnet.microsoft.com/download) | 10.x | Compilar y ejecutar |
+| [SQL Server](https://www.microsoft.com/sql-server/sql-server-downloads) | 2019 o superior (Express o LocalDB valen) | Base de datos |
+| [Node.js](https://nodejs.org/) | LTS | Compilar el TypeScript |
+| [JDK](https://adoptium.net/) | **17** (o 21) | Generar el JRE portable y compilar la firma XAdES |
+| Visual Studio 2022/2026 o VS Code | opcional | Editar y depurar |
+| [Visual C++ Redistributable x64](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) | último | Lo necesitan Magick.NET y Tesseract |
+| [LibreOffice](https://www.libreoffice.org/) | opcional | Conversión de documentos; por defecto se busca en `C:\LibreOffice\program\soffice.exe` |
+
+---
+
+## 2. Descargar los repositorios (¡importa la ubicación!)
+
+`ServicioSepa/ServicioXml.csproj` referencia VeriFactu con una **ruta relativa**:
+
+```
+..\..\..\..\Documents\GitHub\VeriFactu\NetCore\VeriFactu.Net.Core.csproj
+```
+
+Eso exige esta disposición de carpetas (sustituye `<usuario>` por tu usuario de Windows):
+
+```
+C:\Users\<usuario>\source\repos\Se10                 ← SE10
+C:\Users\<usuario>\Documents\GitHub\VeriFactu        ← VeriFactu (solución VeriFactu.sln)
+```
+
+Abre una consola (PowerShell) y ejecuta:
+
+```powershell
+# 1. VeriFactu, en la rama v-2026-10-17
+mkdir "$env:USERPROFILE\Documents\GitHub" -Force
+cd "$env:USERPROFILE\Documents\GitHub"
+git clone https://github.com/jjimenezcf/VeriFactu.git
+cd VeriFactu
+git checkout v-2026-10-17
+git pull
+
+# 2. SE10
+mkdir "$env:USERPROFILE\source\repos" -Force
+cd "$env:USERPROFILE\source\repos"
+git clone https://github.com/jjimenezcf/Se10.git
+```
+
+Comprueba que VeriFactu está en la rama correcta:
+
+```powershell
+cd "$env:USERPROFILE\Documents\GitHub\VeriFactu"
+git branch --show-current     # debe mostrar: v-2026-10-17
+```
+
+### Si prefieres otra disposición de carpetas
+
+Edita la referencia en estos dos ficheros de SE10 y apúntala a donde hayas clonado VeriFactu:
+
+- `ServicioSepa/ServicioXml.csproj` (línea del `ProjectReference` a `VeriFactu.Net.Core.csproj`)
+- `SistemaDeElementos/SistemaDeElementos.sln` (proyecto `VeriFactu.Net.Core`)
+
+No hagas commit de ese cambio: es propio de tu equipo.
+
+### Para actualizar más adelante
+
+```powershell
+cd "$env:USERPROFILE\Documents\GitHub\VeriFactu"; git fetch; git checkout v-2026-10-17; git pull
+cd "$env:USERPROFILE\source\repos\Se10"; git pull
+```
+
+---
+
+## 3. Base de datos y configuración
+
+El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en `SistemaDeElementos\appsettings.json`:
+
+```json
+{
+  "Logging": { "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning" } },
+  "AllowedHosts": "*",
+  "UsarBundle": "false",
+
+  "ConnectionStrings": {
+    "CadenaDeConexion": "Server=localhost\\SQLEXPRESS;Database=Se10;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  },
+
+  "DatosIniciales": {
+    "urlBase": "https://localhost:5001"
+  }
+}
+```
+
+- **El nombre de la clave es `CadenaDeConexion`** (es el valor de `Literal.CadenaDeConexion` en el código). Ojo: el ejemplo del `README.md` usa `DefaultConnection`, que **no** es el nombre que lee la aplicación.
+- Ajusta `Server=` a tu instancia (`localhost`, `(localdb)\MSSQLLocalDB`, `localhost\SQLEXPRESS`...).
+- Las secciones de correo (`ServidorDeCorreo`, `DatosIniciales` completa) están descritas en el `README.md`; son opcionales para arrancar.
+- Para que Git no suba tu fichero por error: `git update-index --assume-unchanged SistemaDeElementos\appsettings.json` (ver `appsettings-ignorar.bat`).
+
+No hace falta crear la base de datos a mano: en el **primer arranque** la aplicación crea la BD, aplica las migraciones y carga los datos iniciales si no detecta datos previos. El usuario de SQL Server debe poder crear bases de datos (por ejemplo `dbcreator`, o autenticación integrada de Windows con tu usuario).
+
+---
+
+## 4. Java: firma XAdES (Facturae, UBL y demás XML firmados)
+
+La firma de XML la hace un programa Java (`FirmaDss.jar`, basado en la librería europea DSS) que SE10 lanza como subproceso (`Ayudas/Extensiones/FirmadorXadesService.cs`). **Los `.jar` y el JRE no están en Git** y hay que generarlos una vez en cada equipo. Si no existen, la firma falla con *"No se encontró el archivo 'FirmaDss.jar'"*.
+
+Estructura final que debe quedar (todo dentro de `SistemaDeElementos\wwwroot\lib\`):
+
+```
+wwwroot\lib\
+├── jre\                         ← JRE portable (lo generas con jlink)
+│   └── bin\java.exe
+└── jar\
+    └── xades\
+        ├── FirmaDss.jar         ← lo compilas tú
+        ├── lib\                 ← librerías DSS 6.4 (~25 MB)
+        │   └── *.jar
+        └── src\
+            └── Main.java        ← ya está en Git
+```
+
+### 4.1 Instalar el JDK 17 (o 21)
+
+Instala Temurin desde https://adoptium.net/ y comprueba:
+
+```powershell
+java -version
+javac -version
+jlink --version
+```
+
+### 4.2 Librerías DSS 6.4 → `lib\`
+
+1. Descarga el paquete *DSS demo bundle 6.4* desde  
+   https://ec.europa.eu/digital-building-blocks/DSS/webapp-demo/downloads  
+   y descomprímelo (por ejemplo en `C:\Temp\dss-demo-bundle-6.4`).
+2. Copia estas librerías desde `apache-tomcat-*\webapps\ROOT\WEB-INF\lib\` a `SistemaDeElementos\wwwroot\lib\jar\xades\lib\`: `dss-*.jar`, `specs-*.jar`, `bc*.jar`, `xmlsec-*.jar`, `jakarta.xml.bind-api-*.jar`, `jaxb-*.jar`, `txw2-*.jar`, `stax2-api-*.jar`, `woodstox-core-*.jar`, `commons-*.jar`, `guava-*.jar`, `slf4j-api-*.jar`.
+
+> El script `wwwroot\lib\jar\xades\src\ImportarLibrerias64.bat` hace exactamente esa copia, pero con las rutas del equipo de `jjimenez`. Puedes usarlo como plantilla cambiando las dos rutas (origen y destino).  
+> Alternativa: pídele la carpeta `lib` ya hecha a otro desarrollador del equipo.
+
+Si el compilador pide alguna librería más (error `package ... does not exist`), cópiala también desde la misma carpeta `WEB-INF\lib`.
+
+### 4.3 Compilar `FirmaDss.jar`
+
+```powershell
+cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades"
+
+mkdir bin -Force
+javac -encoding UTF-8 -cp "lib/*" -d bin src\Main.java
+jar cfe FirmaDss.jar Main -C bin .
+```
+
+Debe aparecer `FirmaDss.jar` en esa carpeta. (La carpeta `bin` es temporal; puedes borrarla.)
+
+### 4.4 JRE portable con jlink
+
+Genera un JRE mínimo (~35 MB) compartido por todos los `.jar` de `wwwroot\lib\jar\`. Usa la ruta **absoluta** de tu repositorio:
+
+**JDK 17:**
+```powershell
+jlink --no-header-files --no-man-pages --compress=2 `
+      --add-modules java.base,java.xml,java.logging,java.naming,java.security.jgss `
+      --output "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jre"
+```
+
+**JDK 21 o superior** (cambia la sintaxis de `--compress`):
+```powershell
+jlink --no-header-files --no-man-pages --compress=zip-6 `
+      --add-modules java.base,java.xml,java.logging,java.naming,java.security.jgss `
+      --output "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jre"
+```
+
+Resultado: `wwwroot\lib\jre\bin\java.exe`. Si no existe esa carpeta `jre`, la aplicación usa el `java` del `PATH` del sistema, así que también funciona con un JDK instalado.
+
+### 4.5 Comprobar
+
+`FirmadorXadesService.PuedeFirmarConJar()` devuelve `true` cuando `FirmaDss.jar`, `lib\*.jar` y Java están en su sitio. Más detalle en `README_FIRMA_JAVA.md` (raíz del repositorio).
+
+> Estas carpetas (`lib\jar`, `lib\jre`) **no se empaquetan** en los despliegues a producción: hay que copiarlas una vez al servidor. Ver `Z_EmpaquetarPublicacion`.
+
+---
+
+## 5. Otras dependencias locales (opcionales)
+
+| Qué | Dónde se configura |
+|-----|--------------------|
+| LibreOffice (conversión a PDF) | Parámetro `ARC_Ruta_LibreOffice` del archivador (por defecto `C:\LibreOffice\program\soffice.exe`) |
+| Tesseract (OCR) | Necesita sus datos de idioma (`tessdata`); si el OCR falla, pídelos a otro desarrollador |
+| Ruta del gestor documental | Variable `CFG_Servidor_Archivos` (se guarda en la base de datos) |
+| Ficheros de VeriFactu / SII | Variable `CFG_Ruta_Ficheros_De_Sii` |
+
+---
+
+## 6. Compilar y arrancar
+
+```powershell
+cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos"
+
+dotnet restore
+dotnet build -c Debug
+dotnet run
+```
+
+Abre `https://localhost:5001` (o el puerto que muestre la consola). Con Visual Studio: abre `SistemaDeElementos\SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
+
+La primera ejecución tarda más porque crea la base de datos y los datos iniciales.
+
+---
+
+## 7. Problemas frecuentes
+
+| Síntoma | Causa y solución |
+|---------|------------------|
+| `CS0234: The type or namespace name 'Business' does not exist in the namespace 'VeriFactu.Net.Core.Src'`, `CS1501`, `CS0117` en `ServicioSepa\Verifactu.cs` | VeriFactu no está en la rama `v-2026-10-17`. Haz `git checkout v-2026-10-17 && git pull` en la carpeta de VeriFactu y recompila. |
+| `Referenced project ... VeriFactu.Net.Core.csproj does not exist` | VeriFactu no está en `C:\Users\<usuario>\Documents\GitHub\VeriFactu`. Clónalo ahí o edita la referencia (apartado 2). |
+| `Cannot open database` / error de conexión | Revisa `CadenaDeConexion` en `appsettings.json` y que SQL Server esté arrancado. |
+| La aplicación arranca pero `ConnectionString` viene vacía | La clave se llama `DefaultConnection` en vez de `CadenaDeConexion`. |
+| `No se encontró el archivo 'FirmaDss.jar'` | Falta el apartado 4 (compilar el jar y copiar `lib`). |
+| La firma falla porque no encuentra Java (`java` no se reconoce) | Falta `wwwroot\lib\jre` y no hay Java en el `PATH`. Haz el paso 4.4 o instala el JDK. |
+| Errores de TypeScript al compilar | Instala Node.js (LTS) y revisa `tsconfig.json`. Con Visual Studio el TypeScript se compila al construir el proyecto. |
+| `DllNotFoundException` de Magick.NET o Tesseract | Instala el Visual C++ Redistributable x64. |

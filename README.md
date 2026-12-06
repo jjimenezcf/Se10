@@ -9,6 +9,8 @@ Aplicación web ASP.NET Core 10 de gestión empresarial modular. Incluye funcion
 - [Node.js](https://nodejs.org/) (para la compilación de TypeScript)
 - JDK 17+ (solo si se usa el componente de firma XAdES; ver `README_FIRMA_JAVA.md`)
 
+> **¿Instalas SE10 por primera vez?** Sigue el manual paso a paso: [Instalación Se](<SistemaDeElementos/Documentación/Manuales/Desarrollo/Instalación Se.md>) (descarga de SE10 y de VeriFactu, base de datos, Java para la firma XAdES y arranque).
+
 ## Configuración
 
 Crea el archivo `appsettings.json` en la raíz de `SistemaDeElementos/` con la siguiente estructura:
