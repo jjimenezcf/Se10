@@ -15,6 +15,8 @@ namespace ServicioDeDatos.SistemaDocumental
         public const string TipoZip = "ZIP: Archivo";
         public const string TipoSii = "SII: Auditoría";
         public const string SeleccionarParaCopiar = nameof(SeleccionarParaCopiar);
+
+        public const string SiglasDeBackUp = "BAK";
     }
 
     [Table(Tablas.ARCHIVADOR + "_" + nameof(Sufijo.TIPO), Schema = Esquemas.SISDOC)]

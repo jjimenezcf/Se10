@@ -86,13 +86,6 @@ namespace GestoresDeNegocio.Entorno
 
         }
 
-        protected override void DespuesDeMapearElElemento(VariableDtm registro, VariableDto elemento, ParametrosDeNegocio parametros)
-        {
-            base.DespuesDeMapearElElemento(registro, elemento, parametros);
-            if (elemento.Nombre.Equals(Variable.Cfg_Tipo_De_Archivador_De_BackUp, System.StringComparison.CurrentCultureIgnoreCase))
-                elemento.ModoDeAcceso = ServicioDeDatos.Seguridad.enumModoDeAccesoDeDatos.Consultor;
-        }
-
         internal static string LeerValorDeVariable(ContextoSe contextoSe, string variable, bool emitirErrorSiNoExiste)
         {
             var indice = variable;

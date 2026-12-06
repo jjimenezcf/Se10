@@ -7,6 +7,7 @@ using ModeloDeDto.SistemaDocumental;
 using ServicioDeDatos;
 using ServicioDeDatos.Elemento;
 using ServicioDeDatos.Entorno;
+using ServicioDeDatos.Negocio;
 using ServicioDeDatos.SistemaDocumental;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,25 +47,33 @@ namespace GestoresDeNegocio.SistemaDocumental
             return new GestorDeTiposDeArchivadores(contexto, mapeador);
         }
 
-        public static int Cfg_Id_Tipo_De_Archivador_De_BackUp(ContextoSe contexto)
+        // Tipo de archivador de copia de seguridad, que es también la papelera de los archivos eliminados de un elemento. Su id está en el
+        // parámetro ARC_Tipo_Papelera del negocio de archivadores (antes era la variable Cfg_Tipo_De_Archivador_De_BackUp); si aún no se
+        // ha definido (InzArchivadores) lo define
+        public static int IdTipoPapelera(ContextoSe contexto)
         {
-            var nombre = CacheDeVariable.Cfg_Tipo_De_Archivador_De_BackUp;
-            var cache = ServicioDeCaches.Obtener(CacheDe.Valores);
-            if (!cache.ContainsKey(nameof(Cfg_Id_Tipo_De_Archivador_De_BackUp)))
+            var id = ParametrosDeArchivadores.IdTipoPapelera;
+            return id > 0 ? id : DefinirTipoPapelera(contexto);
+        }
+
+        public static int DefinirTipoPapelera(ContextoSe contexto)
+        {
+            var idUsuario = contexto.DatosDeConexion.IdUsuario;
+            contexto.AsignarUsuario(contexto.Administrador());
+            try
             {
-                var idUsuario = contexto.DatosDeConexion.IdUsuario;
-                contexto.AsignarUsuario(contexto.Administrador());
-                try
-                {
-                    var tipo = PersistirTipo(contexto, CacheDeVariable.Cfg_Tipo_De_Archivador_De_BackUp, enumClaseDeLibro.POR_CG_TIPO, "BAK", visible: false, delSistema: true, nombreModificable: false);
-                    cache[nameof(Cfg_Id_Tipo_De_Archivador_De_BackUp)] = tipo.Id;
-                }
-                finally
-                {
-                    contexto.AsignarUsuario(contexto.SeleccionarPorId<UsuarioDtm>(idUsuario));
-                }
+                var tipo = PersistirTipo(contexto, ltrTipoArchivador.TipoBackUp, enumClaseDeLibro.POR_CG_TIPO, ltrTipoArchivador.SiglasDeBackUp, visible: false, delSistema: true, nombreModificable: false);
+                var parametro = enumNegocio.Archivador.Parametro(enumParametrosDeArchivadores.ARC_Tipo_Papelera, emitirError: false);
+                if (parametro is null)
+                    enumNegocio.Archivador.Parametro(enumParametrosDeArchivadores.ARC_Tipo_Papelera, crearParametro: true, valorPorDefecto: tipo.Id);
+                else if (parametro.Valor.Entero() != tipo.Id)
+                    enumNegocio.Archivador.Actualizar(enumParametrosDeArchivadores.ARC_Tipo_Papelera, tipo.Id);
+                return tipo.Id;
             }
-            return (int)cache[nameof(Cfg_Id_Tipo_De_Archivador_De_BackUp)];
+            finally
+            {
+                contexto.AsignarUsuario(contexto.SeleccionarPorId<UsuarioDtm>(idUsuario));
+            }
         }
 
         public static int Cfg_Id_Tipo_De_Archivador_Basico(ContextoSe contexto)

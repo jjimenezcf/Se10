@@ -43,7 +43,6 @@ namespace ServicioDeDatos
         public static readonly string CFG_Ruta_De_Descarga = nameof(CFG_Ruta_De_Descarga);
         public static readonly string CFG_Ruta_Ficheros_De_Debug = ApiDeEnsamblados.CFG_Ruta_Ficheros_De_Debug;
 
-        public static readonly string Cfg_Tipo_De_Archivador_De_BackUp = nameof(Cfg_Tipo_De_Archivador_De_BackUp);
         public static readonly string Cfg_Tipo_De_Archivador_De_Exportacion = nameof(Cfg_Tipo_De_Archivador_De_Exportacion);
         public static readonly string Cfg_Tipo_De_Archivador_Basico = nameof(Cfg_Tipo_De_Archivador_Basico);
         public static readonly string Cfg_Tipo_De_Archivador_Zip = nameof(Cfg_Tipo_De_Archivador_Zip);
@@ -231,7 +230,6 @@ namespace ServicioDeDatos
 
         public static bool Cola_Usa_Gestor_De_Colas => ObtenerVariable(Variable.Cola_Usa_Gestor_De_Colas, Descripciones.Cola_Usa_Gestor_De_Colas, "S") == "S";
 
-        public static string Cfg_Tipo_De_Archivador_De_BackUp => ObtenerVariable(Variable.Cfg_Tipo_De_Archivador_De_BackUp, "Indica el nombre del tipo de archivador usado para copia de seguridad", ltrTipoArchivador.TipoBackUp);
 
         public static string Cfg_Tipo_De_Archivador_De_Exportacion => ObtenerVariable(Variable.Cfg_Tipo_De_Archivador_De_Exportacion, "Indica el nombre del tipo de archivador usado para exportaciones", ltrTipoArchivador.TipoExportacion);
 
