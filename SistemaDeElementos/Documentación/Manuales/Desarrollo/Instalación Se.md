@@ -147,7 +147,13 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
 - Las secciones de correo (`ServidorDeCorreo`, `DatosIniciales` completa) están descritas en el `README.md`; son opcionales para arrancar.
 - `SistemaDeElementos/appsettings.json` ya está en `.gitignore`, así que Git no lo subirá. No ejecutes `git update-index --assume-unchanged` ni `appsettings-ignorar.bat`: el fichero no está versionado y el comando da error.
 
-No hace falta crear la base de datos a mano: en el **primer arranque** la aplicación crea la BD, aplica las migraciones y carga los datos iniciales si no detecta datos previos. El usuario de SQL Server debe poder crear bases de datos (por ejemplo `dbcreator`, o autenticación integrada de Windows con tu usuario).
+**Crea la base de datos vacía antes del primer arranque.** La aplicación aplica las migraciones y carga los datos iniciales ella sola, pero antes de migrar consulta la BD (`ContextoSe.InicializarDatosDeConexion` → `GestorDeMetadatos.ExisteTabla`), y si no existe se para con *`No se puede abrir la base de datos 'Se10' solicitada por el inicio de sesión`* (error 4060). En SSMS, conectado con tu usuario de Windows:
+
+```sql
+CREATE DATABASE Se10;   -- el mismo nombre que pusiste en Database= de la cadena de conexión
+```
+
+Tu usuario de Windows (el de `Trusted_Connection`) debe poder crear bases de datos (`dbcreator` o `sysadmin`). Compruébalo con `SELECT IS_SRVROLEMEMBER('sysadmin'), IS_SRVROLEMEMBER('dbcreator');`.
 
 ---
 
@@ -266,6 +272,12 @@ Resultado: `wwwroot\lib\jre\bin\java.exe`. Si no existe esa carpeta `jre`, la ap
 
 ## 6. Compilar y arrancar
 
+La primera vez, confía en el certificado HTTPS de desarrollo (acepta el aviso de Windows):
+
+```powershell
+dotnet dev-certs https --trust
+```
+
 ```powershell
 cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos"
 
@@ -286,7 +298,9 @@ La primera ejecución tarda más porque crea la base de datos y los datos inicia
 |---------|------------------|
 | `CS0234: The type or namespace name 'Business' does not exist in the namespace 'VeriFactu.Net.Core.Src'`, `CS1501`, `CS0117` en `ServicioSepa\Verifactu.cs` | VeriFactu no está en la rama `v-2026-10-17`. Haz `git checkout v-2026-10-17 && git pull` en la carpeta de VeriFactu y recompila. |
 | `Referenced project ... VeriFactu.Net.Core.csproj does not exist` | VeriFactu no está en `C:\Users\<usuario>\Documents\GitHub\VeriFactu`. Clónalo ahí o edita la referencia (apartado 2). |
-| `Cannot open database` / error de conexión | Revisa `CadenaDeConexion` en `appsettings.json` y que SQL Server esté arrancado. |
+| `No se puede abrir la base de datos 'Se10'` / `Cannot open database` (error 4060) en `ContextoSe.InicializarDatosDeConexion` | La BD no existe: créala vacía (apartado 3). |
+| Error de inicio de sesión / error de conexión | Revisa `CadenaDeConexion` en `appsettings.json` (apartado 3, valor de `Server=`) y que SQL Server esté arrancado. |
+| Advertencias `NU1902`/`NU1903` (`System.Security.Cryptography.Pkcs`), `CS0114` en VeriFactu, `CS0105` | Son avisos conocidos; no impiden compilar ni arrancar. |
 | La aplicación arranca pero `ConnectionString` viene vacía | La clave se llama `DefaultConnection` en vez de `CadenaDeConexion`. |
 | `No se encontró el archivo 'FirmaDss.jar'` | Falta el apartado 4 (compilar el jar y copiar `lib`). |
 | La firma falla porque no encuentra Java (`java` no se reconoce) | Falta `wwwroot\lib\jre` y no hay Java en el `PATH`. Haz el paso 4.4 o instala el JDK. |
