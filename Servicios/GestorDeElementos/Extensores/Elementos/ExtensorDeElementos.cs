@@ -867,7 +867,9 @@ namespace GestorDeElementos.Extensores
 
             if (negocio.UsaArchivadores())
             {
-                var archivadores = elemento.Archivadores(contexto);
+                // los de la papelera del elemento están eliminados: no son anexados suyos
+                var idTipoPapelera = ParametrosDeArchivadores.IdTipoPapelera;
+                var archivadores = elemento.Archivadores(contexto).Where(a => a.IdTipo != idTipoPapelera);
                 foreach (var archivador in archivadores)
                 {
                     var archivosExtDelArchivador = archivador.ArchivosExt(contexto, padre: elemento);

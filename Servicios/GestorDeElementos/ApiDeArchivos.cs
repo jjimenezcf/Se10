@@ -585,7 +585,17 @@ namespace GestorDeElementos
                 VinculoSql.QuitarVinculo(contexto, objetoPadre.GetType(), enumNegocio.Archivos, objetoPadre.Id, archivo.Id);
                 DespuesDeQuitarVinculo(gestor, objetoPadre, archivo, new Dictionary<string, object>());
                 if (archivo.NumeroDeReferencias(contexto, excluirAuditoria: true) == 0)
-                    archivo.Eliminar(contexto, new Dictionary<string, object> { { ltrParametrosNeg.ValidarPermisosDePersistencia, validarPersistencia } });
+                {
+                    // si el negocio usa papelera, el archivo no se borra: se lleva a la papelera del elemento (ver ExtensorDePapeleras)
+                    if (negocio.UsaPapelera())
+                        objetoPadre.EnviarALaPapelera(contexto, negocio, archivo);
+                    else
+                        archivo.Eliminar(contexto, new Dictionary<string, object> { { ltrParametrosNeg.ValidarPermisosDePersistencia, validarPersistencia } });
+                }
+
+                // la papelera que se queda vacía (se ha eliminado o recuperado su último archivo) se elimina
+                if (objetoPadre is ArchivadorDtm papelera && papelera.EsPapelera())
+                    papelera.EliminarSiEstaVacia(contexto);
             }
             finally
             {

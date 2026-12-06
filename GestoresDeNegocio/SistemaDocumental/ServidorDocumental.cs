@@ -950,6 +950,15 @@ namespace GestoresDeNegocio.SistemaDocumental
                         archivo.AuditarEnlazar(contexto, referencia);
                     }
                 }
+
+                // si se han sacado los archivos de una papelera y se ha quedado vacía, se elimina
+                if (operacion == enumOperacionesConArchivos.Mover && negocioOrigen == enumNegocio.Archivador)
+                {
+                    VinculoSql.BlanquearCacheDeAnexados(contexto, negocioOrigen.TipoDtm(), idOrigen);
+                    ServicioDeCaches.EliminarElemento(CacheDe.Arc_ListaDeArchivosExt, idOrigen.ToString());
+                    ServicioDeCaches.EliminarElemento(CacheDe.Arc_CantidadDeArchivos, idOrigen.ToString());
+                    contexto.SeleccionarPorId<ArchivadorDtm>(idOrigen).EliminarSiEstaVacia(contexto);
+                }
             }
             finally
             {

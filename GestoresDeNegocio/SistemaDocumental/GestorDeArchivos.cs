@@ -298,7 +298,8 @@ namespace GestoresDeNegocio.SistemaDocumental
             var gestor = NegociosDeSe.CrearGestor(Contexto, negocio);
             var registro = gestor.LeerRegistroPorId(idElemento, aplicarJoin: false);
 
-            if (negocio == enumNegocio.Archivador && ((ArchivadorDtm)registro).Tipo<TipoDeArchivadorDtm>(Contexto).DelSistema)
+            // de la papelera sí se pueden eliminar archivos (definitivamente) aunque su tipo sea del sistema
+            if (negocio == enumNegocio.Archivador && !((ArchivadorDtm)registro).EsPapelera() && ((ArchivadorDtm)registro).Tipo<TipoDeArchivadorDtm>(Contexto).DelSistema)
             {
                 GestorDeErrores.Emitir($"No se puede eliminar el archivos del archivador '{((ArchivadorDtm)registro).Referencia}' por ser del sistema");
             }
@@ -318,7 +319,12 @@ namespace GestoresDeNegocio.SistemaDocumental
 
             if (!validarPermisos && negocio.UsaFlujo() && negocio.Estado(Contexto, ((IElementoDeProcesoDtm)registro).IdEstado).Terminado)
             {
-                HacerCopiaDeSeguridad(Contexto, negocio, (IElementoDeProcesoDtm)registro, archivo);
+                // la copia de seguridad del archivo quitado de un elemento terminado es su papelera; si el negocio no usa archivadores, un
+                // archivador de copia de seguridad con el nombre del elemento
+                if (negocio.UsaArchivadores() && GestorDeTiposDeArchivadores.IdTipoPapelera(Contexto) > 0)
+                    ((IRegistro)registro).EnviarALaPapelera(Contexto, negocio, archivo);
+                else
+                    HacerCopiaDeSeguridad(Contexto, negocio, (IElementoDeProcesoDtm)registro, archivo);
                 GestorDeVinculos.BorrarVinculo(Contexto, negocio, enumNegocio.Archivos, ((IRegistro)registro).Id, archivo.Id, new Dictionary<string, object> { { ltrParametrosNeg.ValidarPermisosDePersistencia, false } });
                 return;
             }
@@ -568,7 +574,8 @@ namespace GestoresDeNegocio.SistemaDocumental
 
             if (negocio.UsaArchivadores())
             {
-                var archivadores = GestorDeVinculos.RegistrosVinculados<ArchivadorDtm>(Contexto, negocio, enumNegocio.Archivador, idRegistro);
+                // sin la papelera del elemento: sus archivos están eliminados
+                var archivadores = GestorDeVinculos.RegistrosVinculados<ArchivadorDtm>(Contexto, negocio, enumNegocio.Archivador, idRegistro).Where(a => !a.EsPapelera());
                 foreach (var archivador in archivadores)
                 {
                     var archivos = LeerAnexadosDtm(enumNegocio.Archivador, archivador.Id, parametros);
@@ -719,7 +726,8 @@ namespace GestoresDeNegocio.SistemaDocumental
 
             if (negocio.UsaArchivadores())
             {
-                var archivadores = GestorDeVinculos.RegistrosVinculados<ArchivadorDtm>(Contexto, negocio, enumNegocio.Archivador, idElemento);
+                // sin la papelera del elemento: sus archivos están eliminados
+                var archivadores = GestorDeVinculos.RegistrosVinculados<ArchivadorDtm>(Contexto, negocio, enumNegocio.Archivador, idElemento).Where(a => !a.EsPapelera());
                 foreach (var archivador in archivadores)
                 {
                     var archivos = LeerAnexadosDeUnArchivador(enumNegocio.Archivador, archivador.Id, parametros);
@@ -974,7 +982,7 @@ namespace GestoresDeNegocio.SistemaDocumental
 
         private static void HacerCopiaDeSeguridad(ContextoSe contexto, enumNegocio vinculado, IElementoDeProcesoDtm registro, ArchivoDtm archivo)
         {
-            var idTipoArchivador = GestorDeTiposDeArchivadores.Cfg_Id_Tipo_De_Archivador_De_BackUp(contexto);
+            var idTipoArchivador = GestorDeTiposDeArchivadores.IdTipoPapelera(contexto);
             var nombreArchivador = $"{vinculado.Singular()}: {registro.Referencia}";
             var usuarioDeConexion = contexto.SeleccionarPorId<UsuarioDtm>(contexto.DatosDeConexion.IdUsuario);
             var otorgado = usuarioDeConexion.OtorgarAdministrador(contexto);

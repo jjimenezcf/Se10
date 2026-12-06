@@ -197,9 +197,14 @@ namespace GestorDeElementos.Extensores
                 )
             );
 
+            // los archivos de la papelera del elemento no cuentan: están eliminados
+            var idTipoPapelera = ParametrosDeArchivadores.IdTipoPapelera;
+            var papeleras = contexto.Set<ArchivadorDtm>().Where(a => a.IdTipo == idTipoPapelera).Select(a => a.Id);
+
             consulta = consulta.Where(x =>
                 negocio.Archivadores(contexto).Any(vinculados =>
                     vinculados.idElemento1 == x.Id &&
+                    !papeleras.Contains(vinculados.idElemento2) &&
                     archivosAnexadosAArchivadores.Any(anexados => anexados.idElemento1 == vinculados.idElemento2)
                 ) ||
                 archivos.Any(a => a.idElemento1 == x.Id)
@@ -284,7 +289,8 @@ namespace GestorDeElementos.Extensores
             if (analizarBloqueo && archivador.Bloqueado)
                 return (Degradado: true, Mensaje: $"El archivador '{archivador.Referencia}' está bloqueado por el usuario {archivador.Bloqueador(contexto).Login}");
 
-            if (analizarDelSistema && archivador.Tipo<TipoDeArchivadorDtm>(contexto).DelSistema)
+            // la papelera es del sistema, pero sus gestores pueden sacar de ella los archivos para recuperarlos
+            if (analizarDelSistema && !archivador.EsPapelera() && archivador.Tipo<TipoDeArchivadorDtm>(contexto).DelSistema)
                 return (Degradado: true, Mensaje: $"El archivador '{archivador.Referencia}'es del sistema, sólo hay acceso en consulta");
 
             return (Degradado: false, Mensaje: null);
