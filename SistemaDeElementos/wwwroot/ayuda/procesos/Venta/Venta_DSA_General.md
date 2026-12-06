@@ -4,6 +4,8 @@ Un documento de venta (documento de salida) recoge lo que un cliente pide de los
 
 Se puede crear desde el documento de venta o desde la consulta de inventario (opción **Venta de material**), que crea el documento con una línea del material de la fila seleccionada y, si se marca, lo sirve y lo factura en el mismo paso.
 
+Al crear una línea con el documento en **DSA: Solicitado**, los checks **Dar por servido** y **Dar por prefacturado** de la modal hacen las transiciones tras grabarla: servido pasa a `DSA_Etapa_Servicio` con la transición del sistema (**DSA: Servir (Auto)**) y prefacturado, además, a `DSA_Etapa_Facturacion` con la transición **DSA: Facturar** (no hay transición del sistema a facturación). Prefacturado sin servido se rechaza antes de grabar la línea (`GestorDeLineasDeUnaVenta`).
+
 Las transiciones marcadas **(manual)** las aplica el usuario desde el documento. Las marcadas **(sistema)**, con el sufijo **(Auto)**, las aplica el propio sistema como consecuencia de otra operación (la venta de material desde el inventario, la anulación de la prefactura).
 
 ## Flujo

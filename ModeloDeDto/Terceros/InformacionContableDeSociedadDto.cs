@@ -60,7 +60,7 @@ namespace ModeloDeDto.Terceros
             Columna = 2)]
         public string Contabilidad { get; set; }
 
-        // SPR_Contabilizar_En.Digitos: Ncs siempre 11, ContaSol entre 4 y 10 (8 si no se indica); comparte celda con el plan contable
+        // SPR_Contabilizar_En.Digitos: Ncs siempre 11, ContaSol y Odoo entre 4 y 10 (8 y 6 si no se indica); comparte celda con el plan contable
         [IUPropiedad(
             Etiqueta = "Dígitos",
             Ayuda = "Dígitos de las cuentas auxiliares en la contabilidad",

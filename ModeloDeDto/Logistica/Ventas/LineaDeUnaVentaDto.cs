@@ -26,10 +26,12 @@ namespace ModeloDeDto.Logistica
         public int IdUnitario { get; set; }
 
         [IUPropiedad(
-            Etiqueta = "Unitario",
-            Ayuda = "Indique el unitario",
+            Etiqueta = "Material",
+            Ayuda = "Indique el material",
             TipoDeControl = enumTipoControl.ListaDinamica,
             SeleccionarDe = typeof(UnitarioDto),
+            // en la lista se ve "(referencia) nombre" del unitario
+            MostrarExpresion = "([" + nameof(UnitarioDto.Referencia) + "]) [" + nameof(UnitarioDto.Nombre) + "]",
             GuardarEn = nameof(IdUnitario),
             Controlador = nameof(enumControladoresMt.Unitarios),
             VistaDondeNavegar = enumVistasMts.CrudUnitarios,
@@ -48,6 +50,26 @@ namespace ModeloDeDto.Logistica
         public string Unitario { get; set; }
 
         //--------------------------------------------
+        // sólo al crear: stock del material en el almacén a la fecha en que saldrá (la "Servido el" del documento o, si no la tiene, hoy); lo
+        // pide la modal al elegir el material (ver VentasController.epStockAFecha y Logistica.Dsa_LeerStock)
+        [IUPropiedad(
+           Etiqueta = "Stock",
+           Tipo = typeof(decimal),
+           Ayuda = "stock del material en el almacén a la fecha en que sale (la de \"Servido el\" del documento de venta o, si no la tiene, hoy)",
+           TipoDeControl = enumTipoControl.Editor,
+           Alineada = enumAliniacion.derecha,
+           EditableAlCrear = false,
+           EditableAlEditar = false,
+           VisibleAlEditar = false,
+           VisibleEnGrid = false,
+           Obligatorio = false,
+           Formato = enumFormato.Numero_6,
+           Fila = 2,
+           Columna = 0)
+        ]
+        public decimal? Stock { get; set; }
+
+        //--------------------------------------------
         [IUPropiedad(
            Etiqueta = "Cantidad",
            Tipo = typeof(decimal),
@@ -58,7 +80,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = true,
            Formato = enumFormato.Numero_6,
            Fila = 2,
-           Columna = 0)
+           Columna = 1)
         ]
         public decimal Cantidad { get; set; }
 
@@ -73,7 +95,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = true,
            Formato = enumFormato.Numero_6,
            Fila = 2,
-           Columna = 1)
+           Columna = 2)
         ]
         public decimal Precio { get; set; }
 
@@ -88,7 +110,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Porcentaje,
            Fila = 2,
-           Columna = 2)
+           Columna = 3)
         ]
         public decimal? Descuento { get; set; }
 
@@ -104,7 +126,7 @@ namespace ModeloDeDto.Logistica
            Obligatorio = false,
            Formato = enumFormato.Moneda,
            Fila = 2,
-           Columna = 3)
+           Columna = 4)
         ]
         public decimal Importe { get; set; }
 
@@ -119,8 +141,9 @@ namespace ModeloDeDto.Logistica
            EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Moneda,
+           MantenerHuecoDeLaIzquierda = true,
            Fila = 3,
-           Columna = 0)
+           Columna = 3)
         ]
         public decimal? PrecioAlmacen { get; set; }
 
@@ -135,10 +158,47 @@ namespace ModeloDeDto.Logistica
            EditableAlEditar = false,
            Obligatorio = false,
            Formato = enumFormato.Porcentaje,
+           MantenerHuecoDeLaIzquierda = true,
            Fila = 3,
-           Columna = 1)
+           Columna = 4)
         ]
         public decimal? Margen { get; set; }
+
+        //--------------------------------------------
+        // Filas 4 y 5, a la derecha y uno debajo del otro (sólo al crear): qué más se hace tras crear la línea, como en las salidas de obra.
+        // Prefacturado exige servido: al marcar prefacturado se marca servido y al desmarcar servido se desmarca prefacturado (ver
+        // Logistica.Dsa_AlCambiarLineaServida y GestorDeLineasDeUnaVenta)
+        [IUPropiedad(
+            Etiqueta = "Dar por servido",
+            Ayuda = "Tras crear la línea, si el documento de venta está solicitado se sirve: sale del almacén",
+            TipoDeControl = enumTipoControl.Check,
+            css = enumCssControles.CheckApilado,
+            VisibleEnGrid = false,
+            VisibleAlEditar = false,
+            Obligatorio = false,
+            OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_AlCambiarLineaServida) + "(this)",
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 4,
+            Columna = 4
+            )
+        ]
+        public bool DarPorServido { get; set; }
+
+        [IUPropiedad(
+            Etiqueta = "Dar por prefacturado",
+            Ayuda = "Tras crear la línea y servirla, el documento de venta pasa a facturación y se crea su prefactura",
+            TipoDeControl = enumTipoControl.Check,
+            css = enumCssControles.CheckApilado,
+            VisibleEnGrid = false,
+            VisibleAlEditar = false,
+            Obligatorio = false,
+            OnChange = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_AlCambiarLineaPrefacturada) + "(this)",
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 5,
+            Columna = 4
+            )
+        ]
+        public bool DarPorPrefacturado { get; set; }
 
         // lo ya devuelto de la línea en las devoluciones de venta, para proponer lo que queda por devolver (ver Logistica.Dsa_DevolverLinea)
         [IUPropiedad(Etiqueta = "Cantidad devuelta", Visible = false)]

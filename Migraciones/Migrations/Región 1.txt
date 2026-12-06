@@ -763,6 +763,40 @@ END
 
 GO
 
+/****** Object:  UserDefinedFunction [LOGISTICA].[CC_SALIDAOBRA_NOMBRE]    Script Date: 26/11/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE FUNCTION [LOGISTICA].[CC_SALIDAOBRA_NOMBRE] (@id_elemento int)
+RETURNS VarChar(250)
+AS
+begin
+  declare @resultado VARCHAR(250)
+
+  select @resultado = NOMBRE from LOGISTICA.SALIDAOBRA where id = @id_elemento
+  return @resultado
+END
+
+GO
+
+/****** Object:  UserDefinedFunction [LOGISTICA].[CC_DEVOLUCIONOBRA_NOMBRE]    Script Date: 02/12/2026 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE FUNCTION [LOGISTICA].[CC_DEVOLUCIONOBRA_NOMBRE] (@id_elemento int)
+RETURNS VarChar(250)
+AS
+begin
+  declare @resultado VARCHAR(250)
+
+  select @resultado = NOMBRE from LOGISTICA.DEVOLUCIONOBRA where id = @id_elemento
+  return @resultado
+END
+
+GO
+
 /****** Object:  UserDefinedFunction [LOGISTICA].[CC_REGULARIZACION_NOMBRE]    Script Date: 31/08/2026 ******/
 SET ANSI_NULLS ON
 GO

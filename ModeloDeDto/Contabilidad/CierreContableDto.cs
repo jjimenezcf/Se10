@@ -173,5 +173,9 @@ namespace ModeloDeDto.Contabilidad
         // Calculada: solo se puede eliminar el último cierre realizado de la sociedad
         [IUPropiedad(Etiqueta = "Es el último cierre", Visible = false)]
         public bool EsElUltimoCierre { get; set; }
+
+        // Calculada: el cierre es el de un autónomo y su lote es una estimación directa (el enlace al lote va a su mantenimiento)
+        [IUPropiedad(Etiqueta = "Es una estimación directa", Visible = false)]
+        public bool EsEstimacionDirecta { get; set; }
     }
 }

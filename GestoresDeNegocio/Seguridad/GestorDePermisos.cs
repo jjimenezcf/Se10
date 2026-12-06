@@ -68,6 +68,7 @@ namespace GestoresDeNegocio.Seguridad
             ServicioDeCaches.EliminarCache(nameof(GestorDeArbolDeMenu.LeerArbolDeMenu));
 
             ServicioDeCaches.EliminarCache(CacheDe.ModoAcceso_AlNegocio);
+            ServicioDeCaches.EliminarCache(CacheDe.Permisos_Caracteristica);
 
             ServicioDeCaches.EliminarCache(CacheDe.Ent_PuestosDeUnUsuario);
             ServicioDeCaches.EliminarCache(CacheDe.Ent_UsuariosDeUnPuesto);
@@ -109,6 +110,10 @@ namespace GestoresDeNegocio.Seguridad
             return permiso;
         }
 
+
+        // Permiso de una característica ("CARACTERISTICA: <descripción>", clase Caracteristica, tipo Acceso); lo crean los inicializadores
+        public static PermisoDtm CrearObtener(ContextoSe contexto, enumCaracteristica caracteristica)
+            => CrearObtener(contexto, caracteristica.Descripcion(), enumClaseDePermiso.Caracteristica);
 
         public static PermisoDtm ModificarPermisoDeDatos(ContextoSe contexto, enumNegocio negocio, int idPpermiso, string nombre, enumClaseDePermiso clase, enumModoDeAccesoDeDatos modoAcceso)
         {

@@ -18,6 +18,7 @@ EMPLEADO ──► PEDIDO ──► PROVEEDOR ──► ENTREGAS ──┬──
 ```
 
 Cada entrega genera su preasiento de gasto, tanto en un almacén como en la obra de un expediente.
+Lo que entra en un almacén sale después a la obra de un expediente con una **salida de obra**: ver *Proceso de salida de material a obra*.
 Para deshacerla hay dos caminos:
 
 - **Cancelar la entrega**, si fue un error y su preasiento aún **no está contabilizado**: se borra
@@ -103,6 +104,9 @@ pedido.
 El proveedor puede entregar todo de una vez o en varias entregas. Cada entrega de una línea es un
 registro en el grid de **Entregas** del pedido.
 
+Si la entrega va a un **almacén** sólo la registra (o la cancela) el **almacenero**, quien tiene la característica
+`CARACTERISTICA: Almacenero`: meter material en el almacén es su función. Las entregas a la obra de un expediente no la necesitan.
+
 | Acción | Qué hace |
 |---|---|
 | **Recepcionar línea** | Registra una entrega de la línea con la cantidad, precio, descuento, fecha y destino que se indiquen |
@@ -137,6 +141,8 @@ de su edición y genera su propio preasiento de gasto (paso 5).
 
 Desde el grid de entregas se puede **devolver** parte o toda una entrega. Las devoluciones se ven en
 el grid de **Devoluciones** del pedido.
+
+Devolver al proveedor lo que entró en un almacén (o cancelar esa devolución) también es cosa del **almacenero**.
 
 - Se puede devolver con el pedido **en recepción o cerrado**, y solo lo hace quien gestiona el pedido.
 - Una entrega admite varias devoluciones, pero entre todas no pueden superar lo entregado.

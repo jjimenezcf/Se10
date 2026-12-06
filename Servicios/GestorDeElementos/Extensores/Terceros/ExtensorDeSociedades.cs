@@ -508,9 +508,9 @@ namespace GestorDeElementos.Extensores
             // "-1" es la opción "Seleccionar..." de la lista: no se cambia la contabilidad
             if (Enum.TryParse<enumSistemaContable>(informacion.Contabilidad, out var sistema) && Enum.IsDefined(sistema))
             {
-                var digitos = sistema == enumSistemaContable.NCS
+                var digitos = !sistema.UsaDigitosVariables()
                     ? VariablesDePreasiento.DigitosDeNcs
-                    : informacion.Digitos > 0 ? informacion.Digitos : VariablesDePreasiento.DigitosPorDefectoDeContasol;
+                    : informacion.Digitos > 0 ? informacion.Digitos : sistema.DigitosPorDefecto();
                 sociedad.CambiarSistemaContable(contexto, sistema, digitos);
             }
         }
@@ -520,8 +520,8 @@ namespace GestorDeElementos.Extensores
         {
             if (sistema == enumSistemaContable.NCS && digitos != VariablesDePreasiento.DigitosDeNcs)
                 GestorDeErrores.Emitir($"En la contabilidad Ncs las cuentas son de '{VariablesDePreasiento.DigitosDeNcs}' dígitos");
-            if (sistema == enumSistemaContable.ContaSol && (digitos < 4 || digitos > 10))
-                GestorDeErrores.Emitir($"En la contabilidad ContaSol los dígitos de las cuentas han de estar entre 4 y 10");
+            if (sistema.UsaDigitosVariables() && (digitos < VariablesDePreasiento.MinimoDeDigitos || digitos > VariablesDePreasiento.MaximoDeDigitos))
+                GestorDeErrores.Emitir($"En la contabilidad {sistema} los dígitos de las cuentas han de estar entre {VariablesDePreasiento.MinimoDeDigitos} y {VariablesDePreasiento.MaximoDeDigitos}");
 
             var json = sociedad.JsonParaContabilizarEn(sistema, digitos);
             if (json is not null)

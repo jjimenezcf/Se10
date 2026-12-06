@@ -201,6 +201,12 @@ namespace GestorDeElementos
                 case enumNegocio.DevolucionVenta:
                     metadatos = MetadatosDeDevolucionesDeVenta();
                     break;
+                case enumNegocio.SalidaObra:
+                    metadatos = MetadatosDeSalidasDeObra();
+                    break;
+                case enumNegocio.DevolucionObra:
+                    metadatos = MetadatosDeDevolucionesDeObra();
+                    break;
                 case enumNegocio.Preasiento:
                     metadatos = MetadatosDePreasientos();
                     break;
@@ -430,6 +436,42 @@ namespace GestorDeElementos
             TipoEtapas = typeof(enumEtapasDeDevolucionDeVenta),
             EstadosDeLaEtapa = etapa => VariableDeDevolucionesDeVenta.Lista((enumEtapasDeDevolucionDeVenta)etapa),
             ListaDeEtapas = registro => ((DevolucionDeVentaDtm)registro).Lista(),
+            PlantillasPorTipoDtm = null
+        };
+
+        public static Metadatos MetadatosDeDevolucionesDeObra() => new Metadatos
+        {
+            TipoDto = typeof(TipoDeDevolucionDeObraDto),
+            TipoDtm = typeof(TipoDeDevolucionDeObraDtm),
+            EstadoDtm = typeof(EstadoDeUnaDevolucionDeObraDtm),
+            HitosDtm = typeof(HitosDeUnaDevolucionDeObraDtm),
+            ObservacionesDtm = typeof(ObservacionesDeUnaDevolucionDeObraDtm),
+            TrazaDtm = typeof(TrazasDeUnaDevolucionDeObraDtm),
+            ArchivadoresDtm = typeof(ArchivadoresDeUnaDevolucionDeObraDtm),
+            ArchivosDtm = typeof(ArchivosDeUnaDevolucionDeObraDtm),
+            DireccionesDtm = null,
+            TipoParametros = typeof(enumParametrosDeDevolucionesDeObra),
+            TipoEtapas = typeof(enumEtapasDeDevolucionDeObra),
+            EstadosDeLaEtapa = etapa => VariableDeDevolucionesDeObra.Lista((enumEtapasDeDevolucionDeObra)etapa),
+            ListaDeEtapas = registro => ((DevolucionDeObraDtm)registro).Lista(),
+            PlantillasPorTipoDtm = null
+        };
+
+        public static Metadatos MetadatosDeSalidasDeObra() => new Metadatos
+        {
+            TipoDto = typeof(TipoDeSalidaDeObraDto),
+            TipoDtm = typeof(TipoDeSalidaDeObraDtm),
+            EstadoDtm = typeof(EstadoDeUnaSalidaDeObraDtm),
+            HitosDtm = typeof(HitosDeUnaSalidaDeObraDtm),
+            ObservacionesDtm = typeof(ObservacionesDeUnaSalidaDeObraDtm),
+            TrazaDtm = typeof(TrazasDeUnaSalidaDeObraDtm),
+            ArchivadoresDtm = typeof(ArchivadoresDeUnaSalidaDeObraDtm),
+            ArchivosDtm = typeof(ArchivosDeUnaSalidaDeObraDtm),
+            DireccionesDtm = null,
+            TipoParametros = typeof(enumParametrosDeSalidasDeObra),
+            TipoEtapas = typeof(enumEtapasDeSalidaDeObra),
+            EstadosDeLaEtapa = etapa => VariableDeSalidasDeObra.Lista((enumEtapasDeSalidaDeObra)etapa),
+            ListaDeEtapas = registro => ((SalidaDeObraDtm)registro).Lista(),
             PlantillasPorTipoDtm = null
         };
 

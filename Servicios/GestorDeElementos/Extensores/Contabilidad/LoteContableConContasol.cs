@@ -269,12 +269,6 @@ namespace GestorDeElementos.Extensores.Contabilidad
             fila[columnaImporte] = Math.Round(importe, 2);
         }
 
-        private DateTime FechaDelAsiento(PreasientoDtm preasiento)
-        {
-            var fecha = FechaContable ?? preasiento.FechaContable;
-            return (RespetarFechacontable ? fecha : LoteContableConNcs.ObtenerFechaContableParaElTrimestre(fecha)).Date;
-        }
-
         private static int Diario(PreasientoDtm preasiento)
         {
             var diario = preasiento.CodigoDiario.Entero();
@@ -294,38 +288,8 @@ namespace GestorDeElementos.Extensores.Contabilidad
             return preasiento.Referencia.Left(30);
         }
 
-        // ContaSol exige que las cuentas tengan exactamente los dígitos de las cuentas auxiliares de la empresa: se alarga
-        // o se acorta el último bloque de ceros de la cuenta (4000000001 con 8 dígitos --> 40000001, 475101 --> 47510001)
-        private long Cuenta(string cuenta)
-        {
-            if (cuenta.IsNullOrEmpty() || !cuenta.All(char.IsDigit))
-                GestorDeErrores.Emitir($"La cuenta '{cuenta}' no es una cuenta contable válida para ContaSol");
-
-            if (cuenta.Length != Digitos)
-            {
-                var fin = cuenta.LastIndexOf('0');
-                if (fin < 0)
-                {
-                    if (cuenta.Length > Digitos)
-                        GestorDeErrores.Emitir($"La cuenta '{cuenta}' tiene más de {Digitos} dígitos y no se puede ajustar a las cuentas de ContaSol");
-                    cuenta = cuenta.PadRight(Digitos, '0');
-                }
-                else if (cuenta.Length < Digitos)
-                {
-                    cuenta = cuenta.Insert(fin, new string('0', Digitos - cuenta.Length));
-                }
-                else
-                {
-                    var inicio = fin;
-                    while (inicio > 0 && cuenta[inicio - 1] == '0') inicio--;
-                    var sobran = cuenta.Length - Digitos;
-                    if (sobran > fin - inicio + 1)
-                        GestorDeErrores.Emitir($"La cuenta '{cuenta}' no se puede ajustar a los {Digitos} dígitos de las cuentas de ContaSol");
-                    cuenta = cuenta.Remove(inicio, sobran);
-                }
-            }
-            return long.Parse(cuenta);
-        }
+        // ContaSol exige que las cuentas tengan exactamente los dígitos de las cuentas auxiliares de la empresa
+        private long Cuenta(string cuenta) => long.Parse(AjustarCuenta(cuenta, Digitos, enumSistemaContable.ContaSol));
 
         private void Guardar(string fichero, string[] columnas, List<object[]> filas)
         {

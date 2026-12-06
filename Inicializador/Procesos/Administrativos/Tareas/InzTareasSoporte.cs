@@ -33,6 +33,8 @@ namespace Inicializador.Procesos
                 DefinirEtapas(contexto);
                 if (!nombreDePuestoParaUrgencias.IsNullOrEmpty())
                     AccionesAlTransitar(contexto, nombreDePuestoParaUrgencias);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Tarea);
                 contexto.Commit(tran);
             }
             catch

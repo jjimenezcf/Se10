@@ -143,6 +143,10 @@ namespace MVCSistemaDeElementos.Descriptores
         DescriptorDeEdicion<ElementoDto>.IncluirMfIndividual(OpcionesMf, $"<li id='{DescriptorDeCrud<ElementoDto>.menuEdicion}.{evento}' accion-menu='{evento}' {AtributosHtml.Mf(claseOpcion, permisos, false)}>{texto}</li>");
 
 
+        // raya separadora en el menú de edición: si al ocultar opciones quedan dos seguidas, o una al principio o al final, no se ve
+        // (ver ApiDeMenuFlotante.AjustarRayas)
+        internal void IncluirMfSeparador() => OpcionesMf.Add("<hr>");
+
         internal static void IncluirMfIndividual(List<string> opcionesPorElemento, string opcionHtml)
         {
             opcionesPorElemento.Add(opcionHtml);

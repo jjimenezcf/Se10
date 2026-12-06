@@ -155,6 +155,8 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(LineaDeUnPedidoDtm linea, LineaDeUnPedidoDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(linea, elemento, parametros);
+            // el pedido de la línea, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = linea.DetalleDe<PedidoDtm>(Contexto).Expresion;
             elemento.Clase = linea.Clase(Contexto)?.ToString();
 
             // lo recibido (neto de devoluciones) y lo que queda por entregar; las entregas se ven en su grid

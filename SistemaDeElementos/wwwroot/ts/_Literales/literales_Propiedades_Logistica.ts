@@ -127,6 +127,15 @@ namespace ltrPropiedades {
                 Total: 'Total',
                 Servido: 'Servido',
                 Facturar: 'Facturar'
+            },
+            // propiedades de la modal de salida a obra (ver CrearSalidaDeObraDto)
+            SalidaAObra: {
+                IdAlmacen: 'IdAlmacen',
+                IdUnitario: 'IdUnitario',
+                Expediente: 'Expediente',
+                Fecha: 'Fecha',
+                Cantidad: 'Cantidad',
+                Coste: 'Coste'
             }
         },
         Regularizacion: {
@@ -156,8 +165,12 @@ namespace ltrPropiedades {
                 cantidad: 'cantidad',
                 precio: 'precio',
                 descuento: 'descuento',
+                stock: 'stock',
                 importe: 'importe',
-                cantidadDevuelta: 'cantidaddevuelta'
+                cantidadDevuelta: 'cantidaddevuelta',
+                // checks de la modal de crear (ver Logistica.Dsa_AlCambiarLineaServida)
+                darPorServido: 'darporservido',
+                darPorPrefacturado: 'darporprefacturado'
             },
             DevolverLinea: {
                 IdLineaDeVenta: 'IdLineaDeVenta',
@@ -185,6 +198,13 @@ namespace ltrPropiedades {
                 Precio: 'Precio',
                 Importe: 'Importe'
             },
+            // parámetros de epStockAFecha (ver VentasController y Logistica.Dsa_LeerStock)
+            StockAFecha: {
+                IdElemento: 'IdElemento',
+                IdUnitario: 'IdUnitario',
+                ServidoEl: 'ServidoEl'
+            },
+            ServidoEl: 'servidoel',
             // modal de "Cambiar datos" del menú de edición (ver CambiarDatosDeVentaDto) y lo que se lee del documento de venta editado
             CambiarDatos: {
                 IdElemento: 'IdElemento',
@@ -206,6 +226,82 @@ namespace ltrPropiedades {
                 precio: 'precio',
                 descuento: 'descuento',
                 importe: 'importe'
+            }
+        },
+        // salidas de obra (ver Logistica/SalidasDeObra.ts)
+        SalidaDeObra: {
+            EntregarlaEl: 'entregarlael',
+            esAlmacenero: 'esalmacenero',
+            // almacén elegido, para buscar sólo los expedientes de su sociedad (ver ltrDeUnExpediente.IdAlmacenDeLaSalida)
+            IdAlmacenDeLaSalida: 'IdAlmacenDeLaSalida',
+            Almacen: 'almacen',
+            linea: {
+                orden: 'orden',
+                unitario: 'unitario',
+                cantidad: 'cantidad',
+                precio: 'precio',
+                servida: 'servida',
+                servidaEl: 'servidael',
+                idUnitario: 'idunitario',
+                // checks de la modal de crear (ver Logistica.Dso_AlCambiarSolicitado)
+                darPorSolicitado: 'darporsolicitado',
+                darPorServido: 'darporservido',
+                cerrarDocumento: 'cerrardocumento',
+                stock: 'stock',
+                importe: 'importe',
+                devuelto: 'devuelto'
+            },
+            // parámetros de epStockYPrecio (ver SalidasDeObraController)
+            StockYPrecio: {
+                IdElemento: 'IdElemento',
+                IdUnitario: 'IdUnitario',
+                ServidaEl: 'ServidaEl'
+            },
+            ServicioParcial: {
+                IdLinea: 'IdLinea',
+                // restrictores de la modal de entrega parcial (ver ServicioParcialDto)
+                IdAlmacen: 'IdAlmacen',
+                IdExpediente: 'IdExpediente',
+                IdUnitario: 'IdUnitario',
+                Fecha: 'Fecha',
+                Stock: 'Stock',
+                Cantidad: 'Cantidad'
+            },
+            DevolverSobrante: {
+                IdLinea: 'IdLinea',
+                Fecha: 'Fecha',
+                Cantidad: 'Cantidad',
+                Precio: 'Precio'
+            },
+            Sobrante: {
+                Id: 'Id'
+            }
+        },
+        // devoluciones de obra (ver Logistica/DevolucionesDeObra.ts)
+        DevolucionDeObra: {
+            esAlmacenero: 'esalmacenero',
+            Almacen: 'almacen',
+            // línea sobre la que se ejecuta una acción (ver ltrDeUnaDevolucionDeObra.IdLinea)
+            IdLinea: 'IdLinea',
+            idExpediente: 'idexpediente',
+            devueltoEl: 'devueltoel',
+            linea: {
+                orden: 'orden',
+                unitario: 'unitario',
+                devueltaEl: 'devueltael',
+                cantidad: 'cantidad',
+                precio: 'precio',
+                enviado: 'enviado',
+                recibido: 'recibido',
+                cerrarDocumento: 'cerrardocumento',
+                recibida: 'recibida',
+                recibidaEl: 'recibidael'
+            },
+            // parámetros de epObtenerStockyPmp (ver DevolucionesDeObraController)
+            StockYPmp: {
+                IdExpediente: 'IdExpediente',
+                IdUnitario: 'IdUnitario',
+                DevueltaEl: 'DevueltaEl'
             }
         },
     };

@@ -105,9 +105,9 @@ namespace ModeloDeDto.Logistica
         public decimal? Cantidad { get; set; }
 
         [IUPropiedad(
-           Etiqueta = "Precio",
+           Etiqueta = "Tarifa",
            Tipo = typeof(decimal),
-           Ayuda = "precio de venta unitario sin iva, se propone el del material",
+           Ayuda = "precio de venta unitario sin iva, se propone la tarifa de venta del material",
            TipoDeControl = enumTipoControl.Editor,
            Alineada = enumAliniacion.derecha,
            OnBlur = "javascript:" + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Dsa_CalcularTotalDeLaVenta) + "()",

@@ -28,6 +28,8 @@ namespace Inicializador.Procesos
                 Estados(contexto);
                 Transiciones(contexto);
                 Tipos(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Registro);
                 contexto.Commit(tran);
             }
             catch

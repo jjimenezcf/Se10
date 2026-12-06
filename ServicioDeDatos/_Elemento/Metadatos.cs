@@ -87,6 +87,7 @@ namespace ServicioDeDatos.Elemento
         internal const string LINEA = nameof(LINEA);
         internal const string RECEPCION = nameof(RECEPCION);
         internal const string DEVOLUCION = nameof(DEVOLUCION);
+        internal const string SOBRANTE = nameof(SOBRANTE);
         internal const string APUNTE = nameof(APUNTE);
         internal const string PPT_CLIENTE = nameof(PPT_CLIENTE);
         public const string AVANCE = nameof(AVANCE);
@@ -253,6 +254,10 @@ namespace ServicioDeDatos.Elemento
         internal const string VENTA = nameof(VENTA);
         // ha de coincidir con enumNegocio.DevolucionVenta (sin guiones): ApiTipoDeElementoDtm.Negocio deduce el negocio de la tabla de tipo
         internal const string DEVOLUCIONVENTA = nameof(DEVOLUCIONVENTA);
+        // ha de coincidir con enumNegocio.SalidaObra (sin guiones): ApiTipoDeElementoDtm.Negocio deduce el negocio de la tabla de tipo
+        internal const string SALIDAOBRA = nameof(SALIDAOBRA);
+        // ha de coincidir con enumNegocio.DevolucionObra (sin guiones): ApiTipoDeElementoDtm.Negocio deduce el negocio de la tabla de tipo
+        internal const string DEVOLUCIONOBRA = nameof(DEVOLUCIONOBRA);
 
 
         internal const string AULA = nameof(AULA);
@@ -396,6 +401,9 @@ namespace ServicioDeDatos.Elemento
         internal const string CREADO_EL = nameof(CREADO_EL);
         internal const string SOLICITADO_EL = nameof(SOLICITADO_EL);
         internal const string SERVIDO_EL = nameof(SERVIDO_EL);
+        internal const string ENTREGARLA_EL = nameof(ENTREGARLA_EL);
+        internal const string SERVIDA_EL = nameof(SERVIDA_EL);
+        internal const string DEVUELTO_EL = nameof(DEVUELTO_EL);
         internal const string BLOQUEADO_EL = nameof(BLOQUEADO_EL);
         internal const string DESCARGADO_EL = nameof(DESCARGADO_EL);
         internal const string CADUCA_EL = nameof(CADUCA_EL);
@@ -664,12 +672,16 @@ namespace ServicioDeDatos.Elemento
         internal const string STOCK = nameof(STOCK);
         internal const string REALIZADO_EL = nameof(REALIZADO_EL);
         internal const string ID_MOVIMIENTO = nameof(ID_MOVIMIENTO);
+        internal const string ID_SEGUNDO_MOVIMIENTO = nameof(ID_SEGUNDO_MOVIMIENTO);
         internal const string ID_LINEA = nameof(ID_LINEA);
         internal const string ID_LINEA_RECEPCION = nameof(ID_LINEA_RECEPCION);
         internal const string ID_LINEA_DEVOLUCION = nameof(ID_LINEA_DEVOLUCION);
         internal const string ID_LINEA_INVENTARIO = nameof(ID_LINEA_INVENTARIO);
         internal const string ID_LINEA_VENTA = nameof(ID_LINEA_VENTA);
         internal const string ID_LINEA_DEVOLUCION_VENTA = nameof(ID_LINEA_DEVOLUCION_VENTA);
+        internal const string ID_LINEA_SALIDA_OBRA = nameof(ID_LINEA_SALIDA_OBRA);
+        internal const string ID_SOBRANTE_OBRA = nameof(ID_SOBRANTE_OBRA);
+        internal const string ID_LINEA_DEVOLUCION_OBRA = nameof(ID_LINEA_DEVOLUCION_OBRA);
         internal const string ID_IVA_R = nameof(ID_IVA_R);
         internal const string ID_IVA_S = nameof(ID_IVA_S);
         internal const string ID_IRPF = nameof(ID_IRPF);

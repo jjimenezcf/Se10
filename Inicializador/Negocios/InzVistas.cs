@@ -184,6 +184,12 @@ namespace SistemaDeElementos.Inicializador
             public static readonly string TipoDeDevolucionDeVenta = $"Tipos de {enumNegocio.DevolucionVenta.Singular().ToLower()}";
             public static readonly string MaestrosDeDevolucionesDeVenta = $"Maestros de {enumNegocio.DevolucionVenta.Plural().ToLower()}";
             public static readonly string DevolucionesDeVenta = enumNegocio.DevolucionVenta.Plural();
+            public static readonly string TipoDeSalidaDeObra = $"Tipos de {enumNegocio.SalidaObra.Singular().ToLower()}";
+            public static readonly string MaestrosDeSalidasDeObra = $"Maestros de {enumNegocio.SalidaObra.Plural().ToLower()}";
+            public static readonly string SalidasDeObra = enumNegocio.SalidaObra.Plural();
+            public static readonly string TipoDeDevolucionDeObra = $"Tipos de {enumNegocio.DevolucionObra.Singular().ToLower()}";
+            public static readonly string MaestrosDeDevolucionesDeObra = $"Maestros de {enumNegocio.DevolucionObra.Plural().ToLower()}";
+            public static readonly string DevolucionesDeObra = enumNegocio.DevolucionObra.Plural();
         }
 
 
@@ -421,6 +427,13 @@ namespace SistemaDeElementos.Inicializador
             gestor.CrearVistaSiNoExiste(enumVistas.Logistica.MaestrosDeDevolucionesDeVenta, enumControladoresLogistica.DevolucionesDeVenta, enumVistasLogisticas.MaestrosDeDevolucionesDeVenta, true, null);
             gestor.CrearVistaSiNoExiste(enumVistas.Logistica.TipoDeDevolucionDeVenta, enumControladoresNegocio.TiposDeElemento, enumVistasNegocio.CrudDeTipos(enumNegocio.DevolucionVenta), true, typeof(TipoDeDevolucionDeVentaDto).FullName);
             gestor.CrearVistaSiNoExiste(enumVistas.Logistica.DevolucionesDeVenta, enumControladoresLogistica.DevolucionesDeVenta, enumVistasLogisticas.CrudDevolucionesDeVenta, false, typeof(DevolucionDeVentaDto).FullName);
+
+            gestor.CrearVistaSiNoExiste(enumVistas.Logistica.MaestrosDeSalidasDeObra, enumControladoresLogistica.SalidasDeObra, enumVistasLogisticas.MaestrosDeSalidasDeObra, true, null);
+            gestor.CrearVistaSiNoExiste(enumVistas.Logistica.TipoDeSalidaDeObra, enumControladoresNegocio.TiposDeElemento, enumVistasNegocio.CrudDeTipos(enumNegocio.SalidaObra), true, typeof(TipoDeSalidaDeObraDto).FullName);
+            gestor.CrearVistaSiNoExiste(enumVistas.Logistica.SalidasDeObra, enumControladoresLogistica.SalidasDeObra, enumVistasLogisticas.CrudSalidasDeObra, false, typeof(SalidaDeObraDto).FullName);
+            gestor.CrearVistaSiNoExiste(enumVistas.Logistica.MaestrosDeDevolucionesDeObra, enumControladoresLogistica.DevolucionesDeObra, enumVistasLogisticas.MaestrosDeDevolucionesDeObra, true, null);
+            gestor.CrearVistaSiNoExiste(enumVistas.Logistica.TipoDeDevolucionDeObra, enumControladoresNegocio.TiposDeElemento, enumVistasNegocio.CrudDeTipos(enumNegocio.DevolucionObra), true, typeof(TipoDeDevolucionDeObraDto).FullName);
+            gestor.CrearVistaSiNoExiste(enumVistas.Logistica.DevolucionesDeObra, enumControladoresLogistica.DevolucionesDeObra, enumVistasLogisticas.CrudDevolucionesDeObra, false, typeof(DevolucionDeObraDto).FullName);
         }
 
         private static void CrearVistasDelModuloDeGastos(GestorDeVistaMvc gestor)

@@ -1164,16 +1164,25 @@ namespace MVCSistemaDeElementos.Controllers
                 case eventosDeMf.Comun_Mostrar_Visor_Al_iniciar:
                     negocio.Guardar_USU_Mostrar_Visor_Al_Iniciar(Contexto, parametros);
                     return null;
+                // sin negocio (grids de consulta) la posición de las columnas y la ordenación se guardan por la vista
                 case eventosDeMf.Comun_Disposicion_Del_Encolumnado:
-                    negocio.Guardar_USU_Disposicion_Del_Encolumnado(Contexto, parametros);
+                    if (negocio == enumNegocio.No_Definido) vista?.Guardar_USU_Disposicion_Del_Encolumnado(Contexto, parametros);
+                    else negocio.Guardar_USU_Disposicion_Del_Encolumnado(Contexto, parametros);
                     return null;
                 case eventosDeMf.Comun_Ordenacion_Del_Resultado:
-                    negocio.Guardar_USU_Ordenacion_Del_Resultado(Contexto, parametros);
+                    if (negocio == enumNegocio.No_Definido) vista?.Guardar_USU_Ordenacion_Del_Resultado(Contexto, parametros);
+                    else negocio.Guardar_USU_Ordenacion_Del_Resultado(Contexto, parametros);
                     return null;
                 case eventosDeMf.Comun_GuardarColumnasDelGrid:
-                    negocio.Guardar_USU_Colunas_Del_Grid(Contexto, parametros);
+                    if (negocio == enumNegocio.No_Definido) vista.Guardar_USU_Colunas_Del_Grid(Contexto, parametros);
+                    else negocio.Guardar_USU_Colunas_Del_Grid(Contexto, parametros);
                     return null;
                 case eventosDeMf.Comun_EliminarColumnasDelGrid:
+                    if (negocio == enumNegocio.No_Definido)
+                    {
+                        vista.EliminarColumnasDelGrid(Contexto);
+                        return null;
+                    }
                     negocio.EliminarParametroDeUsuario(Contexto, enumParametrosDeUsuario.USU_Colunas_Del_Grid);
                     negocio.EliminarParametroDeUsuario(Contexto, enumParametrosDeUsuario.USU_Tamano_Del_Encolumnado);
                     ServicioDeCaches.EliminarElementos(CacheDe.RenderCrud, $"{Contexto.DatosDeConexion.IdUsuario}-{ModoDescriptor.Mantenimiento}");

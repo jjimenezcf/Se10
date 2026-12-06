@@ -24,22 +24,26 @@ namespace ModeloDeDto.Logistica
         [IUPropiedad(Visible = false)]
         public string CandadoTitulo { get; set; }
 
-        [IUPropiedad(Etiqueta = "Tipo de movimiento", Ayuda = "tipo de movimiento de almacén", VisibleEnGrid = true, Obligatorio = false)]
+        // segunda columna del grid, que se ordena por ella (ver DescriptorDeMovimientosDeAlmacen); sólo la fecha, la hora es siempre 00:00
+        [IUPropiedad(Etiqueta = "Realizado el", Ayuda = "fecha en la que se realizó el movimiento", TipoDeControl = enumTipoControl.SelectorDeFecha, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Ordenar = true, TamanoFijo = "200px")]
+        public DateTime RealizadoEl { get; set; }
+
+        [IUPropiedad(Etiqueta = "Tipo de movimiento",Ayuda = "tipo de movimiento de almacén", VisibleEnGrid = true, Obligatorio = false)]
         public string TipoMovimiento { get; set; }
 
         [IUPropiedad(Etiqueta = "Material", Ayuda = "material del movimiento", VisibleEnGrid = true, Obligatorio = false, PorAnchoMnt = 20)]
         public string Unitario { get; set; }
 
-        [IUPropiedad(Etiqueta = "Cantidad", Ayuda = "cantidad del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Numero_6)]
+        [IUPropiedad(Etiqueta = "Cantidad", Ayuda = "cantidad del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Numero_6, TamanoFijo = "150px")]
         public decimal Cantidad { get; set; }
 
-        [IUPropiedad(Etiqueta = "Precio", Ayuda = "precio del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Moneda)]
+        [IUPropiedad(Etiqueta = "Precio", Ayuda = "precio del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Moneda, TamanoFijo = "150px")]
         public decimal Precio { get; set; }
 
-        [IUPropiedad(Etiqueta = "Stock", Ayuda = "stock resultante del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Numero_6)]
+        [IUPropiedad(Etiqueta = "Stock", Ayuda = "stock resultante del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Numero_6, TamanoFijo = "150px")]
         public decimal Stock { get; set; }
 
-        [IUPropiedad(Etiqueta = "Valor", Ayuda = "valor del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Moneda)]
+        [IUPropiedad(Etiqueta = "Valor", Ayuda = "valor del movimiento", TipoDeControl = enumTipoControl.Editor, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Formato = enumFormato.Moneda, TamanoFijo = "150px")]
         public decimal Valor { get; set; }
 
         // Documento (pedido, regularización...) que generó el movimiento, entrada o salida; al pulsarlo se navega a su edición
@@ -60,9 +64,5 @@ namespace ModeloDeDto.Logistica
             , TipoDeControl = enumTipoControl.Referencia
             , AccionRef = "javascript: " + nameof(enumNameSpaceTs.Logistica) + "." + nameof(enumFunctionTs.Mal_IrAlPreasiento) + "(numeroDeFila)")]
         public string Preasiento { get; set; }
-
-        // el grid se ordena por esta fecha (ver DescriptorDeMovimientosDeAlmacen)
-        [IUPropiedad(Etiqueta = "Realizado el", Ayuda = "fecha en la que se realizó el movimiento", TipoDeControl = enumTipoControl.SelectorDeFechaHora, Alineada = enumAliniacion.derecha, VisibleEnGrid = true, Obligatorio = false, Ordenar = true)]
-        public DateTime RealizadoEl { get; set; }
     }
 }

@@ -193,6 +193,8 @@ namespace GestorDeElementos
                 case enumNegocio.Regularizacion: return tipoDetalle == typeof(LineasDeUnaRegularizacionDtm);
                 case enumNegocio.Venta: return tipoDetalle == typeof(LineaDeUnaVentaDtm);
                 case enumNegocio.DevolucionVenta: return tipoDetalle == typeof(LineaDeUnaDevolucionDeVentaDtm);
+                case enumNegocio.SalidaObra: return tipoDetalle == typeof(LineaDeUnaSalidaDeObraDtm) || tipoDetalle == typeof(SobranteDeObraDtm);
+                case enumNegocio.DevolucionObra: return tipoDetalle == typeof(LineaDeUnaDevolucionDeObraDtm);
             }
             return false;
         }

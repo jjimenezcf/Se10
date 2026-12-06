@@ -154,6 +154,41 @@ namespace MVCSistemaDeElementos.Controllers
             return new JsonResult(r);
         }
 
+        // Stock de un material en el almacén del documento de venta a una fecha (la "Servido el" del documento o, si no la tiene, hoy): lo pide
+        // la modal de añadir línea al elegir el material (ver Logistica.Dsa_LeerStock)
+        public JsonResult epStockAFecha(string parametrosJson)
+        {
+            var r = new Resultado();
+            Contexto.IniciarTraza(GetType().Name + "_" + nameof(epStockAFecha));
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                var parametros = parametrosJson.ToDiccionarioDeParametros();
+                var idVenta = (int)parametros.LeerValor<long>(nameof(LineaDeUnaVentaDto.IdElemento), 0);
+                var idUnitario = (int)parametros.LeerValor<long>(nameof(LineaDeUnaVentaDto.IdUnitario), 0);
+                var fecha = (parametros.LeerValor<DateTime?>(nameof(VentaDto.ServidoEl), null) ?? DateTime.Today).Date;
+                if (idVenta == 0)
+                    GestorDeErrores.Emitir($"Ha de indicar el {enumNegocio.Venta.Singular(true)}");
+                if (idUnitario == 0)
+                    GestorDeErrores.Emitir("Ha de indicar el material");
+                if (ApiDePermisos.LeerModoDeAcceso(Contexto, enumNegocio.Venta, idVenta) == enumModoDeAccesoDeDatos.SinPermiso)
+                    GestorDeErrores.Emitir($"El usuario {Contexto.DatosDeConexion.Login} no tiene acceso al {enumNegocio.Venta.Singular(true)}");
+                var venta = Contexto.SeleccionarPorId<VentaDtm>(idVenta);
+                var ultimo = ExtensorDeAlmacenes.UltimoMovimientoHasta(Contexto, venta.IdAlmacen, idUnitario, fecha.AddDays(1).AddTicks(-1));
+                r.Datos = new { Stock = ultimo?.Stock ?? 0, Fecha = fecha };
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, "Error al leer el stock del almacén.");
+            }
+            finally
+            {
+                Contexto.CerrarTraza();
+            }
+            return new JsonResult(r);
+        }
+
         public IActionResult CrudVentas()
         {
             ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Contexto.Mapeador, HttpContext);

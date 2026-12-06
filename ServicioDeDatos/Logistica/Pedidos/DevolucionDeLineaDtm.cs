@@ -26,8 +26,12 @@ namespace ServicioDeDatos.Logistica
     // devoluciones y entre todas no pueden superar lo entregado. Se valora al precio y descuento de la entrega (ver ExtensorDeDevolucionesDePedido).
     // La de una entrega en un almacén se preasienta con su salida; la de una entrega en obra lleva su propio preasiento (IdPreasiento)
     [Table(Tablas.PEDIDO + "_" + nameof(Sufijo.LINEA) + "_" + nameof(Sufijo.DEVOLUCION), Schema = Esquemas.LOGISTICA)]
-    public class DevolucionDeEntregaDtm : RegistroDtm, IAuditoria, IUsaPreasiento
+    public class DevolucionDeEntregaDtm : RegistroDtm, IAuditoria, IUsaPreasiento, IMovimientoDeAlmacen
     {
+        // la salida del almacén de la devolución de una entrega en un almacén (ver IMovimientoDeAlmacen); null si fue a la obra de un expediente
+        public int? IdMovimientoDeAlmacen { get; set; }
+        public MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
+
         public int IdLineaDeRecepcion { get; set; }
         public RecepcionDeLineaDtm LineaDeRecepcion { get; set; }
 
@@ -65,6 +69,7 @@ namespace ServicioDeDatos.Logistica
             modelBuilder.Entity<DevolucionDeEntregaDtm>().Property(nameof(DevolucionDeEntregaDtm.Motivo)).HasColumnName(ICampos.MOTIVO).HasColumnType(IDominio.VARCHAR_2000).IsRequired(true);
 
             modelBuilder.Entity<DevolucionDeEntregaDtm>().Ignore(x => x.Referencia);
+            ApiDeRegistroDtm.DefinirCampoFk<DevolucionDeEntregaDtm>(modelBuilder, nameof(DevolucionDeEntregaDtm.MovimientoDeAlmacen), nameof(DevolucionDeEntregaDtm.IdMovimientoDeAlmacen), ICampos.ID_MOVIMIENTO, requerida: false, unico: false);
             ApiDeRegistroDtm.DefinirCampoFk<DevolucionDeEntregaDtm>(modelBuilder, nameof(DevolucionDeEntregaDtm.Preasiento), nameof(DevolucionDeEntregaDtm.IdPreasiento), ICampos.ID_PREASIENTO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<DevolucionDeEntregaDtm>(modelBuilder);

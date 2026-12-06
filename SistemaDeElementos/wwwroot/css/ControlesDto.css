@@ -2078,6 +2078,11 @@ a.deshabilitado {
     grid-template-columns: 100px 1fr 2fr 0px 0px !important;
 }
 
+/* Orden (1fr) + Material (2fr) + fecha (1fr) en la línea de una salida de obra */
+.fila-1fr-2fr-1fr {
+    grid-template-columns: 1fr 2fr 1fr !important;
+}
+
 .columna-con-block-no-flex {
     display: block !important;
     width: 100% !important;

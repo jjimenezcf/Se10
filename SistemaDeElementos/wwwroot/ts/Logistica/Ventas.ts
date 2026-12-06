@@ -369,12 +369,15 @@ namespace Logistica {
         // de forma síncrona y se recarga por ajax; en ese instante el grid está vacío por lo que no
         // sirve para calcular el siguiente orden. Se recuerda aquí el último orden propuesto.
         private _ultimoOrdenPropuesto: number = 0;
+        // documento al que corresponde: el editor se reutiliza al editar otro, que empieza sin orden propuesto (su primera línea, el incremento)
+        private _idDelUltimoOrdenPropuesto: number = 0;
+        private get IdDelEditado(): number { return Definido(this.ElementoEditado) ? Numero(this.ElementoEditado.Id) : 0; }
 
         public get UltimoOrdenPropuesto(): number {
-            return this._ultimoOrdenPropuesto;
+            return this._idDelUltimoOrdenPropuesto === this.IdDelEditado ? this._ultimoOrdenPropuesto : 0;
         }
         public set UltimoOrdenPropuesto(valor: number) {
-            this._ultimoOrdenPropuesto = valor;
+            this._ultimoOrdenPropuesto = valor; this._idDelUltimoOrdenPropuesto = this.IdDelEditado;
         }
 
         private get _estaSolicitado(): boolean {
@@ -387,6 +390,20 @@ namespace Logistica {
 
         public get EstaFacturado(): boolean {
             return EstaElEnumerado(this.Etapas, enumEtapasDeVenta, enumEtapasDeVenta.DSA_Etapa_Facturacion);
+        }
+
+        // Si la línea que se crea lleva "Dar por servido" o "Dar por prefacturado": se mira antes de la petición, porque al terminar la modal
+        // se blanquea, y tras ella se recargan los datos generales (ver Logistica.Dsa_TrasCrearLinea)
+        public CambiaDeEstadoAlCrearLaLinea: boolean = false;
+
+        public CrearRelacion(idModal: string): void {
+            const modal = document.getElementById(idModal) as HTMLDivElement;
+            if (modal === this.ModalDeCreacionDeLineas) {
+                const marcado = (propiedad: string) => { const check = ApiControl.BuscarCheck(modal, propiedad); return Definido(check) && check.checked; };
+                const propiedades = ltrPropiedades.Logistica.Venta.linea;
+                this.CambiaDeEstadoAlCrearLaLinea = marcado(propiedades.darPorServido) || marcado(propiedades.darPorPrefacturado);
+            }
+            super.CrearRelacion(idModal);
         }
 
         // Tras devolver una línea se recargan el grid de líneas, que muestra lo ya devuelto, y el de devoluciones
@@ -428,6 +445,8 @@ namespace Logistica {
         protected DespuesDeMapearElementoDevuelto(panel: HTMLDivElement, peticion: ApiDeAjax.DescriptorAjax): void {
             super.DespuesDeMapearElementoDevuelto(panel, peticion);
             this.AjustarCambiarDatos();
+            // hasta que se sirve, la fecha es la prevista: "Servir el"; servido o facturado, "Servido el"
+            Log_CambiarEtiqueta(panel, ltrPropiedades.Logistica.Venta.ServidoEl, this.EstaServido || this.EstaFacturado ? 'Servido el' : 'Servir el');
         }
 
         // "Cambiar datos" sólo en la etapa de solicitud, o en la de servicio si no tiene devoluciones (el servidor valida además la

@@ -56,6 +56,10 @@ Con el pedido **solicitado** o **en recepción**, en el apartado de **líneas**:
 La primera entrega pasa el pedido a **en recepción**. Si el destino es un almacén se crea la **entrada en el almacén** con su preasiento;
 si es la obra de un expediente, suma a sus gastos.
 
+Si la entrega va a un **almacén** (dar entrada a la compra en el almacén), o se cancela, sólo la puede registrar el **almacenero**: quien
+tiene la característica `CARACTERISTICA: Almacenero` (ver el manual del modelo de seguridad). Las entregas a la obra de un expediente
+las puede registrar cualquiera con permiso sobre el pedido.
+
 ### ...para corregir una entrega?
 
 Una entrega registrada sólo se consulta. Para cambiarla, **cancélela** desde el apartado **Entregas** (no puede tener devoluciones) y
@@ -66,6 +70,7 @@ vuelva a entregar la línea.
 Apartado **Entregas** → **Devolver entrega**: se propone lo que queda por devolver al precio y descuento de la entrega. Indique cantidad,
 fecha (entre la entrega y hoy, no anterior al último cierre contable) y **motivo** (obligatorio). Las devoluciones se ven en el apartado
 **Devoluciones**, se pueden cancelar (si salió del almacén se borra su salida) e **imprimir** (el pdf se anexa al pedido).
+Si la entrega estaba en un **almacén**, devolverla al proveedor (o cancelar la devolución) es cosa del **almacenero**.
 
 ### ...para corregir fechas, el proveedor u otros datos ya solicitado?
 

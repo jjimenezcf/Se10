@@ -20,14 +20,30 @@ Toda vista de gestión (por ejemplo "Gestión de facturas emitidas") tiene la mi
    rellénelos.
 3. Para volver a empezar use, en el menú de filtro, **Blanquear filtros**.
 
-### ¿Cómo guardo unos filtros que uso a menudo?
+### ¿Qué hay en el menú de filtro (el embudo)?
 
-En el menú de filtro: **Guardar filtros** les da un nombre y los guarda como plantilla de filtrado; **Eliminar filtros** borra una
-plantilla guardada. Sólo está en las vistas de un negocio.
+El embudo de la cabecera de la vista, a la derecha, abre el menú de filtro. Sólo está en las vistas de un negocio:
+
+- **Guardar filtros**: da un nombre a los filtros que tiene escritos (y al orden y las columnas del grid) y los guarda como plantilla
+  de filtrado de su usuario.
+- **Eliminar filtros**: borra una de sus plantillas.
+- **Blanquear filtros**: vacía todos los criterios de la zona de filtro.
+- Debajo de una raya, sus **plantillas guardadas**, ordenadas por nombre: al pulsar una se aplican sus filtros. Si no tiene ninguna,
+  no hay raya.
+
+Antes la opción *Columnas visibles* estaba en este menú; ahora se abre desde la cabecera del grid (vea la pregunta siguiente).
 
 ### ¿Cómo oculto o muestro columnas del grid?
 
-Menú de filtro → **Columnas visibles**: marque las columnas que quiere ver. Se recuerda para su usuario.
+- **Una columna**: pulse el ojo que hay encima de su título (*Ocultar columna*). Se oculta en el momento.
+- **Varias a la vez, o volver a mostrar las ocultas**: pulse el icono de columnas de la cabecera de la primera columna del grid, la de
+  selección (tres columnas, la última discontinua, con un ojo; al pasar por él dice *Mostrar o ocultar columnas*). Se abre el panel con
+  todas las columnas de la vista: marque las que quiere ver, desmarque las que no y pulse **Aceptar**.
+- Las columnas que deje visibles se recuerdan para su usuario en esa vista. Para volver a las de origen use **Resetar columnas** del
+  menú *Opciones* del pie del grid.
+
+El panel de columnas sólo está en las vistas de gestión de un negocio; en los grids de las ventanas de selección el icono no hace
+nada.
 
 ### ¿Cómo ordeno el grid?
 
@@ -107,7 +123,7 @@ exactamente uno.
 
 - Servidor: `DescriptorDeCrud<T>` crea `DescriptorDeMantenimiento<T>` (`Mnt`) con `ZonaDeMenu`, `ZonaDeFiltro` y `ZonaDeDatos`
   (grid). Añade *Crear* y *Editar* al menú, *Exportar datos* al contextual y, si la vista es de un negocio, *Guardar filtros*,
-  *Eliminar filtros*, *Blanquear filtros* y *Columnas visibles* al de filtro. El orden inicial sale del parámetro de usuario
+  *Eliminar filtros* y *Blanquear filtros* al de filtro (tras una raya, las plantillas de filtrado guardadas por el usuario, ordenadas). El panel de columnas visibles se abre desde el icono de la cabecera de la columna de selección (`Grid.cs`, `CrudMnt.AbrirPanelDeColumnas`). El orden inicial sale del parámetro de usuario
   `USU_Ordenacion_Del_Resultado` o, si no hay, de `CreadoEl` / `Referencia` / `Nombre`. Los permisos de crear, editar y borrar
   salen de los atributos del dto (`OpcionDeCrear`, `OpcionDeEditar`, `OpcionDeBorrar`) y de que el negocio esté activo.
 - Cliente: `Crud.CrudMnt` (ts/_Crud/CrudMantenimiento.ts) sobre `GridDeDatos`, con los eventos de `Crud.EventosDelMantenimiento`

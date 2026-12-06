@@ -47,5 +47,6 @@ Reabre un almacén cerrado. No ejecuta ninguna comprobación ni cambio propio: s
 ## Comportamiento común a todas las transiciones
 - Cada transición queda anotada en el historial (hitos) del almacén.
 - Solo pueden aplicarla los usuarios con permiso sobre la transición.
-- Las entradas y salidas de stock (compras, devoluciones, ventas, consumos, regularizaciones...) solo se admiten con el almacén abierto, salvo el stock inicial de un inventario, que exige el almacén en inventario.
+- Las entradas y salidas de stock (compras, devoluciones, ventas, salidas a obra y sobrantes de las salidas de obra, regularizaciones...) solo se admiten con el almacén abierto, salvo el stock inicial de un inventario, que exige el almacén en inventario.
+- Sólo se mueven **materiales** (unitarios cuya naturaleza es de la clase *Material*): los servicios no tienen existencias.
 - Además, pueden existir **acciones de transición** definidas por el parametrizador (se ven al pinchar la flecha en el visor de flujo del estado), que se ejecutan antes o después de las anteriores.

@@ -34,6 +34,7 @@ namespace GestoresDeNegocio.Contabilidad
                 .ForMember(dto => dto.Pedidos, x => x.Ignore())
                 .ForMember(dto => dto.Expedientes, x => x.Ignore())
                 .ForMember(dto => dto.EsElUltimoCierre, x => x.Ignore())
+                .ForMember(dto => dto.EsEstimacionDirecta, x => x.Ignore())
                 .ForMember(dto => dto.Desde, x => x.Ignore())
                 .ForMember(dto => dto.CerradoEl, x => x.MapFrom(dtm => dtm.FechaCreacion));
                 CreateMap<CierreContableDto, CierreContableDtm>()
@@ -287,6 +288,7 @@ namespace GestoresDeNegocio.Contabilidad
 
             elemento.EsElUltimoCierre = !TieneCierresPosteriores(Contexto, cierre);
             elemento.Desde = FechaDesdeDelCierre(Contexto, cierre);
+            elemento.EsEstimacionDirecta = Contexto.SeleccionarPorId<CircuitoDocDtm>(cierre.IdLote).IdTipo == VariablesDeCircuitosDoc.IdDelTipoCircuitoDocParaEstimacionDirecta(errorSiNoEstaDefinido: false);
 
             var asientosPorOrigen = cierre.AsientosPorOrigen(Contexto);
 

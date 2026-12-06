@@ -25,6 +25,8 @@ namespace Inicializador.Ventas
                 Tipos(contexto);
                 DefinirEtapas(contexto);
                 DefinirVariables(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.ParteDeTrabajo);
                 contexto.Commit(tran);
             }
             catch

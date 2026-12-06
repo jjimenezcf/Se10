@@ -29,6 +29,10 @@ namespace TestLogistica
         public int IdCliente { get; set; } = 255;
         public decimal CantidadAVender { get; set; } = 2;
         public decimal PrecioDeVenta { get; set; } = 18.75m;
+
+        // salidas de obra: expediente a cuya obra va el material; 0: el primero de la sociedad del almacén en una etapa en la que se le pueden
+        // asociar presupuestos o en ejecución
+        public int IdExpediente { get; set; } = 0;
     }
 
     public class LineaDePrueba

@@ -43,6 +43,8 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dtm => dtm.Expediente, dto => dto.Ignore())
                 .ForMember(dtm => dtm.IdPreasiento, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Preasiento, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Referencia, dto => dto.Ignore());
             }
         }
@@ -202,7 +204,8 @@ namespace GestoresDeNegocio.Logistica
 
             if (parametros.Modificando)
             {
-                if (parametros.AccionQueSeEjecuta == ltrEntregasDeUnPedido.Accion_GenerarPreasiento)
+                if (parametros.AccionQueSeEjecuta == ltrEntregasDeUnPedido.Accion_GenerarPreasiento
+                    || parametros.AccionQueSeEjecuta == ltrDeUnMovimientoDeAlmacen.Accion_EngancharMovimiento)
                     return;
                 Emitir("Una entrega no se modifica: cancélela y vuelva a entregar la línea");
             }
@@ -300,6 +303,8 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(RecepcionDeLineaDtm recepcion, EntregaDeUnPedidoDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(recepcion, elemento, parametros);
+            // el pedido, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = Contexto.SeleccionarPorId<PedidoDtm>(elemento.IdElemento).Expresion;
             elemento.CantidadDevuelta = recepcion.CantidadDevuelta(Contexto);
             // desde el expediente: lo no devuelto, con la misma fórmula que ExtensorDeExpedientes.Recepcionado
             if (parametros.Parametros.LeerValor(ltrEntregasDeUnPedido.ImporteNoDevuelto, false))

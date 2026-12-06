@@ -336,12 +336,23 @@ const ltrMenus = {
             },
             Inventario: {
                 PrepararRecuento: 'preparar-recuento',
-                VenderMaterial: 'vender-material'
+                VenderMaterial: 'vender-material',
+                SalidaAObra: 'salida-a-obra'
             },
             Ventas: {
                 DevolverLinea: 'devolver-linea-venta',
                 ModificarLineaServida: 'modificar-linea-servida',
                 CambiarDatos: 'cambiar-datos-venta'
+            },
+            // ver eventosDeMf.Dso_* en Enumerados.cs
+            SalidasDeObra: {
+                Servir: 'servir-salida-obra',
+                ServicioParcial: 'servicio-parcial-salida-obra',
+                DevolverSobrante: 'devolver-sobrante-obra'
+            },
+            // ver eventosDeMf.Ddo_* en Enumerados.cs
+            DevolucionesDeObra: {
+                Recibir: 'recibir-devolucion-obra'
             }
         },
         MaestrosTecnico: {
@@ -468,8 +479,5 @@ const ltrMenus = {
                 CrearPersona: 'cre-per'
             }
         }
-    },
-    MenuDeFiltrado: {
-        NumeroDeOpciones: '3'
     }
 };

@@ -157,6 +157,11 @@ namespace ModeloDeDto.Logistica
         ]
         public string CuentaDeDevoluciones { get; set; }
 
+        // Si sus movimientos se preasientan en la contabilidad general: no si su sociedad es un autónomo, que lleva estimación directa (ver
+        // ExtensorDeAlmacenes.UsaPreasientos). Con ella se oculta la columna Preasiento de los movimientos de almacén sin llamadas al servidor
+        [IUPropiedad(Etiqueta = "Usa preasientos", Visible = false)]
+        public bool UsaPreasientos { get; set; }
+
     }
 
 

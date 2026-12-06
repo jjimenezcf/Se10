@@ -134,7 +134,7 @@ namespace GestorDeElementos.Extensores
             var creados = 0;
             void Crear(LineasDeUnaRegularizacionDtm linea, enumTiposDeMovimiento tipo, decimal cantidad, decimal precio)
             {
-                new MovimientoDeAlmacenDtm
+                var movimiento = new MovimientoDeAlmacenDtm
                 {
                     IdAlmacen = regularizacion.IdAlmacen,
                     IdUnitario = linea.IdUnitario,
@@ -144,6 +144,9 @@ namespace GestorDeElementos.Extensores
                     RealizadoEl = linea.Fecha.Date,
                     IdLineaInventario = linea.Id
                 }.InsertarComoAdministrador(contexto);
+                // la línea queda enganchada a sus movimientos (ver IDosMovimientosDeAlmacen): el de cantidad se crea antes que el ajuste de
+                // precio, así va en el primero y el ajuste en el segundo (o en el primero si es el único)
+                linea.EngancharMovimientoLibre(contexto, movimiento);
                 creados++;
             }
 

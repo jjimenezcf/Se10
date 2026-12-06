@@ -2,11 +2,11 @@
 DECLARE @NombreBaseDatos NVARCHAR(128);
 DECLARE @SQL NVARCHAR(MAX);
 -- Ajusta este valor según tu migración inicial
-DECLARE @MigracionInicial NVARCHAR(150) = '20260818160748_InitialCreate'; 
+DECLARE @MigracionInicial NVARCHAR(150) = '20261204190421_InitialCreate'; 
 DECLARE @VersionEf NVARCHAR(150) = '10.0.7'; 
 
 -- Cursor para recorrer todas las bases de datos
-DECLARE db_cursor CURSOR FOR 
+DECLARE db_cursor CURSOR LOCAL STATIC FOR 
 SELECT name
 FROM sys.databases
 WHERE state_desc = 'ONLINE'

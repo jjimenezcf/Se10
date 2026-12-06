@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using GestorDeElementos.Extensores;
 using System.Linq;
 using AutoMapper;
 using Gestor.Errores;
@@ -148,6 +149,13 @@ namespace GestoresDeNegocio.Seguridad
             base.AntesDePersistir(registro, parametros);
         }
 
+
+        // las características del usuario se cachean (ver ExtensorDeCaracteristicas): se vacían al cambiar esta relación
+        protected override void EliminarCaches(PermisosDirectosDtm registro, ParametrosDeNegocio parametros)
+        {
+            base.EliminarCaches(registro, parametros);
+            ExtensorDeCaracteristicas.EliminarCacheDeCaracteristicas();
+        }
 
         protected override void DespuesDePersistir(PermisosDirectosDtm registro, ParametrosDeNegocio parametros)
         {

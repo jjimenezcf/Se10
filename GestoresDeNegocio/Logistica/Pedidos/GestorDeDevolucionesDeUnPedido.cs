@@ -48,6 +48,8 @@ namespace GestoresDeNegocio.Logistica
                 .ForMember(dtm => dtm.LineaDeRecepcion, dto => dto.Ignore())
                 .ForMember(dtm => dtm.IdPreasiento, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Preasiento, dto => dto.Ignore())
+                .ForMember(dtm => dtm.IdMovimientoDeAlmacen, dto => dto.Ignore())
+                .ForMember(dtm => dtm.MovimientoDeAlmacen, dto => dto.Ignore())
                 .ForMember(dtm => dtm.Referencia, dto => dto.Ignore());
             }
         }
@@ -149,7 +151,8 @@ namespace GestoresDeNegocio.Logistica
 
             if (parametros.Modificando)
             {
-                if (parametros.AccionQueSeEjecuta == ltrDevolucionesDeUnPedido.Accion_GenerarPreasiento)
+                if (parametros.AccionQueSeEjecuta == ltrDevolucionesDeUnPedido.Accion_GenerarPreasiento
+                    || parametros.AccionQueSeEjecuta == ltrDeUnMovimientoDeAlmacen.Accion_EngancharMovimiento)
                     return;
                 Emitir("Una devolución no se modifica: cancélela y vuelva a devolver la entrega");
             }
@@ -165,8 +168,12 @@ namespace GestoresDeNegocio.Logistica
                 devolucion.Preasentar(Contexto, recepcion, linea, pedido);
             }
 
-            if (parametros.Eliminando)
-                devolucion.ValidarCancelacion(Contexto, recepcion, linea)?.AnularSalidaPorDevolucion(Contexto);
+            // la devolución apunta a su salida: se desengancha antes de borrarla, y así la devolución que se cancela queda con su nueva versión
+            if (parametros.Eliminando && devolucion.ValidarCancelacion(Contexto, recepcion, linea) is MovimientoDeAlmacenDtm salida)
+            {
+                devolucion.DesengancharMovimiento(Contexto);
+                salida.AnularSalidaPorDevolucion(Contexto);
+            }
 
             parametros.Parametros[ltrDevolucionesDeUnPedido.Entrega] = recepcion;
             parametros.Parametros[ltrDevolucionesDeUnPedido.Linea] = linea;
@@ -179,6 +186,9 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDePersistir(DevolucionDeEntregaDtm devolucion, ParametrosDeNegocio parametros)
         {
             base.DespuesDePersistir(devolucion, parametros);
+            // las únicas modificaciones (grabar el preasiento, enganchar su salida) no tocan el pedido (ver AntesDePersistir)
+            if (parametros.Modificando)
+                return;
 
             var recepcion = (RecepcionDeLineaDtm)parametros.Parametros[ltrDevolucionesDeUnPedido.Entrega];
             var linea = (LineaDeUnPedidoDtm)parametros.Parametros[ltrDevolucionesDeUnPedido.Linea];
@@ -216,6 +226,8 @@ namespace GestoresDeNegocio.Logistica
         protected override void DespuesDeMapearElElemento(DevolucionDeEntregaDtm devolucion, DevolucionDeUnPedidoDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(devolucion, elemento, parametros);
+            // el pedido, "(referencia) nombre", en el restrictor de la edición
+            elemento.Elemento = Contexto.SeleccionarPorId<PedidoDtm>(elemento.IdElemento).Expresion;
             elemento.Importe = devolucion.Importe(devolucion.Recepcion(Contexto));
             elemento.Contabilizada = devolucion.DevolucionContabilizada(Contexto);
         }

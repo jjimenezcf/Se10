@@ -114,7 +114,8 @@ namespace GestorDeElementos.Extensores.Contabilidad
             }
         }
 
-        public void GenerarAsientosEd(List<FacturaEmtDtm> emitidas, List<FacturaRecDtm> recibidas, List<PagoDtm> pagos)
+        // Sin generarTerceros solo se genera el diario: el cierre contable junta en un fichero los terceros de todas las actividades
+        public void GenerarAsientosEd(List<FacturaEmtDtm> emitidas, List<FacturaRecDtm> recibidas, List<PagoDtm> pagos, bool generarTerceros = true)
         {
             if (emitidas.Count == 0 && recibidas.Count == 0 && pagos.Count == 0)
             {
@@ -138,6 +139,9 @@ namespace GestorDeElementos.Extensores.Contabilidad
                 xmlWriter.WriteEndElement();
                 xmlWriter.WriteEndDocument();
             }
+            if (!generarTerceros)
+                return;
+
             var clientes = emitidas.Select(emt => emt.Cliente(Contexto)).Distinct().ToList();
             var proveedores = recibidas.Select(rec => rec.Proveedor(Contexto)).Distinct().ToList();
             GenerarTerceros(proveedores, clientes);

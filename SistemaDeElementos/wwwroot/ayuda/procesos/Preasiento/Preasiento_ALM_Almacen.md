@@ -4,6 +4,25 @@ Un preasiento es el asiento contable que genera un documento (aquí, un **movimi
 
 Los cinco tipos de preasiento (*GAS: Pagos*, *GAS: Recibidas*, *ING: Emitidas*, *ING: Cobros* y *ALM: Almacén*) comparten el mismo flujo de estados.
 
+## Qué movimientos generan un preasiento de almacén
+
+Sólo si la sociedad usa preasientos de almacén (y no es autónomo). En todos, el unitario del movimiento ha de ser un **material**
+(naturaleza de la clase *Material*): los apuntes de existencias, al debe o al haber, son siempre de un material, y si no lo es el
+preasiento no se genera y se explica por qué.
+
+| Movimiento | Debe | Haber |
+|---|---|---|
+| Entrada de compra (recepción de un pedido) | Existencias (3xx) o, si el almacén usa la variación de existencias, compras (60x) / gasto de la naturaleza | Albaranes pendientes de factura del proveedor (4009) |
+| Devolución de compra | Albaranes pendientes (4009) | Existencias (3xx) o, con variación de existencias, devoluciones de compras (608) / gasto de la naturaleza |
+| Venta de material | Variación de existencias (61x) | Existencias (3xx) |
+| Devolución de venta | Existencias (3xx) | Variación de existencias (61x) |
+| **Salida a obra** (servir una línea de una salida de obra) | Cuenta de **consumo** del tipo del expediente (si no la tiene, la de gasto de la naturaleza del material) | Existencias (3xx) |
+| **Sobrante** que vuelve de la obra | Existencias (3xx) | Cuenta de consumo del tipo del expediente (o gasto de la naturaleza) |
+| Stock inicial, regularización, ajuste de precio | Existencias / variación según el signo | Variación / existencias |
+
+Salvo las compras y sus devoluciones, **ninguno se preasienta** si el almacén usa la variación de existencias: sus
+existencias se cuadran en el cierre contable. El referenciado del preasiento es el movimiento de almacén.
+
 Casi todas las transiciones son **del sistema**: las aplican el cierre contable y los propios documentos, no se ejecutan a mano. Las marcadas **(inactiva)** están definidas pero dadas de baja.
 
 ## Flujo

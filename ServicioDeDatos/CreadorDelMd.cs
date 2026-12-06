@@ -86,6 +86,10 @@ namespace ServicioDeDatos
 
             DefinirTablasDeDevolucionesDeVenta(modelBuilder);
 
+            DefinirTablasDeSalidasDeObra(modelBuilder);
+
+            DefinirTablasDeDevolucionesDeObra(modelBuilder);
+
             DefinirTablasDeGuarderias(modelBuilder);
 
         }
@@ -213,6 +217,45 @@ namespace ServicioDeDatos
             ModeloDeDevolucionDeVenta.Archivadores(modelBuilder);
 
             ModeloDeDevolucionDeVenta.DatosDeLineaDeUnaDevolucionDeVenta(modelBuilder);
+        }
+
+        private static void DefinirTablasDeSalidasDeObra(ModelBuilder modelBuilder)
+        {
+            ModeloDeSalidaDeObra.EstadosDeUnaSalidaDeObra(modelBuilder);
+            ModeloDeSalidaDeObra.TransicionesDeUnaSalidaDeObra(modelBuilder);
+            ModeloDeSalidaDeObra.AccionesDeUnaSalidaDeObra(modelBuilder);
+            ModeloDeSalidaDeObra.TipoDeSalidaDeObra(modelBuilder);
+
+            ModeloDeSalidaDeObra.SalidaDeObra(modelBuilder);
+            ModeloDeSalidaDeObra.Trazas(modelBuilder);
+            ModeloDeSalidaDeObra.Auditoria(modelBuilder);
+            ModeloDeSalidaDeObra.Archivos(modelBuilder);
+            ModeloDeSalidaDeObra.Observaciones(modelBuilder);
+            ModeloDeSalidaDeObra.Permisos(modelBuilder);
+            ModeloDeSalidaDeObra.Historia(modelBuilder);
+            ModeloDeSalidaDeObra.Archivadores(modelBuilder);
+
+            ModeloDeSalidaDeObra.DatosDeLineaDeUnaSalidaDeObra(modelBuilder);
+            ModeloDeSalidaDeObra.DatosDeSobranteDeObra(modelBuilder);
+        }
+
+        private static void DefinirTablasDeDevolucionesDeObra(ModelBuilder modelBuilder)
+        {
+            ModeloDeDevolucionDeObra.EstadosDeUnaDevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.TransicionesDeUnaDevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.AccionesDeUnaDevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.TipoDeDevolucionDeObra(modelBuilder);
+
+            ModeloDeDevolucionDeObra.DevolucionDeObra(modelBuilder);
+            ModeloDeDevolucionDeObra.Trazas(modelBuilder);
+            ModeloDeDevolucionDeObra.Auditoria(modelBuilder);
+            ModeloDeDevolucionDeObra.Archivos(modelBuilder);
+            ModeloDeDevolucionDeObra.Observaciones(modelBuilder);
+            ModeloDeDevolucionDeObra.Permisos(modelBuilder);
+            ModeloDeDevolucionDeObra.Historia(modelBuilder);
+            ModeloDeDevolucionDeObra.Archivadores(modelBuilder);
+
+            ModeloDeDevolucionDeObra.DatosDeLineaDeUnaDevolucionDeObra(modelBuilder);
         }
 
         private static void DefinirEsquemaDeSeguridad(ModelBuilder modelBuilder)

@@ -259,6 +259,8 @@ namespace GestorDeElementos.Extensores
                     RealizadoEl = fecha,
                     IdLineaDeVenta = linea.Id
                 }.InsertarComoAdministrador(contexto);
+                // creada y barrida, la línea queda enganchada a su salida (ver IMovimientoDeAlmacen)
+                linea.EngancharMovimiento(contexto, movimiento);
                 salidas.Add($"Línea {linea.Orden}: {movimiento.Referencia(contexto)}, cantidad {linea.Cantidad:0.####}, valorada a {movimiento.Precio:N4}");
             }
 

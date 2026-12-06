@@ -101,8 +101,11 @@ namespace GestorDeElementos.Extensores
                 IdLineaDeRecepcion = recepcion.Id
             };
 
-            // el gestor toma el semáforo, calcula el inventario, preasienta y barre los posteriores
-            return movimiento.InsertarComoAdministrador(contexto);
+            // el gestor toma el semáforo, calcula el inventario, preasienta y barre los posteriores; luego la entrega queda enganchada a
+            // su entrada (ver IMovimientoDeAlmacen)
+            movimiento = movimiento.InsertarComoAdministrador(contexto);
+            recepcion.EngancharMovimiento(contexto, movimiento);
+            return movimiento;
         }
 
         // Las recepciones se registran con el pedido en recepción: si está solicitado se transita a recepción, anotando como fecha de
@@ -274,6 +277,9 @@ namespace GestorDeElementos.Extensores
             if (contabilizado is not null)
                 Emitir($"No se puede cancelar la entrega de la línea {linea.Orden}: el preasiento '{contabilizado.Referencia}' de su entrada de compra está {enumEtapasDePreasiento.SPR_Etapa_Contabilizado.Nombre()} (está en un lote contable)");
 
+            // la entrega apunta a su entrada: se desengancha antes de borrarla, y así la entrega que se está cancelando queda con su
+            // nueva versión
+            recepcion.DesengancharMovimiento(contexto);
             movimiento.EliminarComoAdministrador(contexto, accionEjecutada: ltrDeUnMovimientoDeAlmacen.Accion_AnularEntradaDeCompra);
         }
 

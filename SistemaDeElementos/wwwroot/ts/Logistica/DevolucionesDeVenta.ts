@@ -61,12 +61,15 @@ namespace Logistica {
 
         // ver CrudEdicionVenta.UltimoOrdenPropuesto: al seguir creando, el grid se recarga por ajax y no sirve para calcular el orden
         private _ultimoOrdenPropuesto: number = 0;
+        // documento al que corresponde: el editor se reutiliza al editar otro, que empieza sin orden propuesto (su primera línea, el incremento)
+        private _idDelUltimoOrdenPropuesto: number = 0;
+        private get IdDelEditado(): number { return Definido(this.ElementoEditado) ? Numero(this.ElementoEditado.Id) : 0; }
 
         public get UltimoOrdenPropuesto(): number {
-            return this._ultimoOrdenPropuesto;
+            return this._idDelUltimoOrdenPropuesto === this.IdDelEditado ? this._ultimoOrdenPropuesto : 0;
         }
         public set UltimoOrdenPropuesto(valor: number) {
-            this._ultimoOrdenPropuesto = valor;
+            this._ultimoOrdenPropuesto = valor; this._idDelUltimoOrdenPropuesto = this.IdDelEditado;
         }
 
         private get _estaEnTramitacion(): boolean {

@@ -161,6 +161,7 @@ const ltrEventos = {
         MostrarModalConDireccion: 'mostrar-modal-con-direccion',
         TeclaPulsada: 'tecla-pulsada',
         OcultarMostrarColumnas: 'ocultar-mostrar-columnas',
+        AbrirPanelDeColumnas: 'abrir-panel-de-columnas',
         OpcionMenuFlotante: 'opcion-menu-flotante'
     },
     Creacion: {

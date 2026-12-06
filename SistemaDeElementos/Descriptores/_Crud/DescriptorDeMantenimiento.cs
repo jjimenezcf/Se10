@@ -104,10 +104,17 @@ namespace MVCSistemaDeElementos.Descriptores
 
                 IncluirMfDeFiltro($"<li id='{DescriptorDeCrud<TElemento>.menuDeFiltro}.{eventosDeMf.Comun_BlanquearFiltros}' accion-menu='{eventosDeMf.Comun_BlanquearFiltros}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Blanquear filtros</li>");
 
-                Crud.modalesParaPedirDatos.Add(new ModalParaOcultarColumnas(Crud, eventosDeMf.Comun_OcultarColumnas, $"Mostrar las columnas marcadas"));
-                IncluirMfDeFiltro($"<li id='{DescriptorDeCrud<TElemento>.menuDeFiltro}.{eventosDeMf.Comun_OcultarColumnas}' accion-menu='{eventosDeMf.Comun_OcultarColumnas}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Columnas visibles</li>");
+                // el panel de columnas visibles se abre desde el icono de la cabecera de la columna de selección del grid (ver Grid.cs y
+                // CrudMnt.AbrirPanelDeColumnas), no desde este menú. Tras estas opciones fijas van, tras una raya, las plantillas de
+                // filtrado del usuario (ver ApiDeFiltro.IncluirPlantillaDeFiltrado)
+                IncluirModalDeColumnas();
             }
+            else if (Crud.EsConsultaDeGrid)
+                IncluirModalDeColumnas();
         }
+
+        private void IncluirModalDeColumnas() =>
+            Crud.modalesParaPedirDatos.Add(new ModalParaOcultarColumnas(Crud, eventosDeMf.Comun_OcultarColumnas, $"Mostrar las columnas marcadas"));
 
         internal void IncluirMfContextual(string opcionHtml)
         {
@@ -195,9 +202,14 @@ namespace MVCSistemaDeElementos.Descriptores
         private string RenderCuerpoCabecera(string htmlMenu)
         {
             List<OrdenDeColumna> ordenacion = new List<OrdenDeColumna> { };
-            if (Crud.Negocio != enumNegocio.No_Definido && (!Datos?.EsHistorial ?? false) && !Crud.EsModal)
+            if ((!Datos?.EsHistorial ?? false) && !Crud.EsModal)
             {
-                JObject ordenacionJobject = (JObject)Crud.Negocio.LeerParametroDeUsuario<JObject>(Crud.Contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado);
+                // sin negocio, en los grids de consulta, la ordenación se guarda por la vista
+                JObject ordenacionJobject = Crud.Negocio != enumNegocio.No_Definido
+                    ? (JObject)Crud.Negocio.LeerParametroDeUsuario<JObject>(Crud.Contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado)
+                    : Crud.EsConsultaDeGrid
+                        ? (JObject)Crud.VistaDtm.LeerParametroDeVistaPorUsuario<JObject>(Crud.Contexto, enumParametrosDeUsuario.USU_Ordenacion_Del_Resultado)
+                        : new JObject();
                 if (ordenacionJobject.HasValues)
                     ordenacion = ordenacionJobject[ltrParametrosDeUsuarios.ordenacion].ToObject<List<OrdenDeColumna>>();
             }

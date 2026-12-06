@@ -6,7 +6,9 @@ Se abre con **Editar** desde el menú de la vista con uno o varios elementos sel
   del elemento y los iconos de *Plegar todos los apartados*, *Desplegar todos los apartados* y *Mostrar u ocultar el visor*.
 - **Datos principales** del elemento.
 - **Ampliaciones**: apartados plegables con más información (líneas, cobros, enlaces, direcciones, observaciones, archivos...). Lo que
-  deja plegado o desplegado se recuerda.
+  deja plegado o desplegado se recuerda. Al añadir o editar una línea (o cualquier detalle) de una ampliación, el primer dato de la
+  modal es el elemento al que pertenece, "(referencia) nombre", con el nombre de su negocio como etiqueta (p. ej. *Documento de venta*,
+  *Pedido*, *Salida de obra*).
 - **Visor de archivos**: a la derecha, los archivos asociados al elemento.
 
 ### ¿Cómo modifico un elemento?

@@ -504,11 +504,47 @@ namespace Utilidades
         Dsa_Tras_Blanquear_Unitario,
         Dsa_CalcularImportesDeLinea,
         Dsa_InicializarModalParaCrearLineas,
+        Dsa_AlCambiarLineaServida,
+        Dsa_AlCambiarLineaPrefacturada,
+        Dsa_TrasCrearLinea,
         Dsa_DevolverLinea,
         Dsa_CalcularImporteADevolver,
         Dsa_CalcularImporteServido,
         Dsa_AceptarDevolucion,
         Dsa_CancelarDevolucion,
+
+        // salidas de obra (ver Logistica/SalidasDeObra.ts)
+        Dso_Tras_Seleccionar_Almacen,
+        Dso_Tras_Blanquear_Almacen,
+        Dso_InicializarModalParaCrearLineas,
+        Dso_ServirLinea,
+        Dso_ServicioParcial,
+        Dso_RecalcularStock,
+        Dso_LeerStockYPrecio,
+        Dso_AlCambiarSolicitado,
+        Dso_AlCambiarServido,
+        Dso_AlCambiarCerrado,
+        Dso_AlSalirDeServidaEl,
+        Dso_TrasCrearLinea,
+        Dso_AnularSalida,
+        Dso_DevolverLinea,
+        Dso_AnularSobrante,
+        Dso_FiltrosPorClaseDeUnitario,
+        Dso_FiltrosDeExpediente,
+
+        // devoluciones de obra (ver Logistica/DevolucionesDeObra.ts)
+        Ddo_Tras_Seleccionar_Almacen,
+        Ddo_Tras_Blanquear_Almacen,
+        Ddo_InicializarModalParaCrearLineas,
+        Ddo_RecibirLinea,
+        Ddo_AnularRecepcion,
+        Ddo_FiltrosPorClaseDeUnitario,
+        Ddo_FiltrosDeExpediente,
+        Ddo_LeerStockYPmp,
+        Ddo_AlCambiarEnviado,
+        Ddo_AlCambiarRecibido,
+        Ddo_AlCambiarCerrado,
+        Ddo_TrasCrearLinea,
 
         Ddv_Tras_Seleccionar_Venta,
         Ddv_Tras_Blanquear_Venta,
@@ -521,6 +557,9 @@ namespace Utilidades
         Mal_IrAlPreasiento,
 
         Inv_IrAlUnitario,
+        // salida a obra desde el inventario (CrearSalidaDeObraDto, ver Logistica/Inventario.ts)
+        Inv_FiltrosDeExpediente,
+        Inv_RecalcularCosteDeLaSalida,
 
         Neg_ProcesarOpcionDeMenuLista,
 
@@ -587,6 +626,8 @@ namespace Utilidades
         public const string FilaPulsada = "fila-pulsada";
         public const string TeclaPulsada = "tecla-pulsada";
         public const string OcultarMostrarColumnas = "ocultar-mostrar-columnas";
+        // abre el panel para elegir las columnas visibles del grid (el icono de la cabecera de la columna de selección)
+        public const string AbrirPanelDeColumnas = "abrir-panel-de-columnas";
         public const string OrdenarPor = "ordenar-por";
         public const string MostrarOcultarVisorDeDetalle = "mostrar-ocultar-visor-detalle";
         public const string MostrarModalConDireccion = "mostrar-modal-con-direccion";
@@ -1031,9 +1072,25 @@ namespace Utilidades
         public const string Dsa_ModificarLineaServida = "modificar-linea-servida";
         public const string Dsa_CambiarDatos = "cambiar-datos-venta";
 
+        // salidas de obra: "Imprimir seleccionado" imprime el documento de salida (ver SalidasDeObraController.ProcesarOpcionMf)
+        public const string Dso_ModalDeImprimir = ModalDeImprimir;
+        // "Servir" del menú de edición: sirve todas las líneas pendientes y cierra el documento (ver ExtensorDeSalidasDeObra.ServirTodo)
+        public const string Dso_Servir = "servir-salida-obra";
+        // modal de entrega parcial de una línea (ServicioParcialDto, ver Logistica.Dso_ServicioParcial)
+        public const string Dso_ServicioParcial = "servicio-parcial-salida-obra";
+        // modal de devolución de sobrante de una línea servida (DevolverSobranteDto, ver Logistica.Dso_DevolverLinea)
+        public const string Dso_DevolverSobrante = "devolver-sobrante-obra";
+
+        // devoluciones de obra: "Imprimir seleccionado" imprime el documento de devolución (ver DevolucionesDeObraController.ProcesarOpcionMf)
+        public const string Ddo_ModalDeImprimir = ModalDeImprimir;
+        // "Recibir" del menú de edición: recibe todas las líneas pendientes y cierra el documento (ver ExtensorDeDevolucionesDeObra.RecibirTodo)
+        public const string Ddo_Recibir = "recibir-devolucion-obra";
+
         public const string Ral_ImportarRecuento = "importar-recuento";
         public const string Ral_PrepararRecuento = "preparar-recuento";
         public const string Ral_VenderMaterial = "vender-material";
+        // salida a obra del material de la fila del inventario (CrearSalidaDeObraDto, ver SalidasDeObraController.epCrearSalidaDeObra)
+        public const string Ral_SalidaAObra = "salida-a-obra";
         public const string Ral_AplicarRecuento = "aplicar-recuento";
 
         // opciones del menú de un almacén que navegan a otros mantenimientos con el almacén fijado (ver DescriptorDeAlmacenes)
@@ -1311,7 +1368,8 @@ namespace Utilidades
         fila_2fr_0px_1fr_1fr,
         fila_2fr_0px_1fr_1fr_0px_0px,
         fila_100px_1fr_2fr_0px_0px,
-        fila_2fr_0px_2fr_0px
+        fila_2fr_0px_2fr_0px,
+        fila_1fr_2fr_1fr
     }
 
     public enum enumCssHistorial

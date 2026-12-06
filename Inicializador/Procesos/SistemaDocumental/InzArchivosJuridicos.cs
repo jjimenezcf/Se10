@@ -37,6 +37,8 @@ namespace Inicializador.SistemaDocumental
             {
                 TiposDeArchivadores(contexto);
                 RolesDeArchivadoresJuridicos(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, Utilidades.enumNegocio.Archivador);
                 contexto.Commit(tran);
             }
             catch

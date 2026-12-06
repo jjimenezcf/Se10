@@ -43,6 +43,8 @@ namespace Utilidades
                 case enumNegocio.Regularizacion: return enMinusculas ? "regularizaciones" : "Regularizaciones";
                 case enumNegocio.Venta: return enMinusculas ? "documentos de venta" : "Documentos de venta";
                 case enumNegocio.DevolucionVenta: return enMinusculas ? "devoluciones de venta" : "Devoluciones de venta";
+                case enumNegocio.SalidaObra: return enMinusculas ? "salidas de obra" : "Salidas de obra";
+                case enumNegocio.DevolucionObra: return enMinusculas ? "devoluciones de obra" : "Devoluciones de obra";
                 case enumNegocio.Preasiento: return enMinusculas ? "preasientos" : "Preasientos";
                 case enumNegocio.CierreContable: return enMinusculas ? "cierres contables" : "Cierres contables";
                 case enumNegocio.RemesaPag: return enMinusculas ? "remesas de pagos" : "Remesas de pagos";
@@ -97,6 +99,8 @@ namespace Utilidades
                 case enumNegocio.Regularizacion: return $"de la {negocio.Singular(enMinusculas)}";
                 case enumNegocio.Venta: return $"del {negocio.Singular(enMinusculas)}";
                 case enumNegocio.DevolucionVenta: return $"de la {negocio.Singular(enMinusculas)}";
+                case enumNegocio.SalidaObra: return $"de la {negocio.Singular(enMinusculas)}";
+                case enumNegocio.DevolucionObra: return $"de la {negocio.Singular(enMinusculas)}";
                 case enumNegocio.Preasiento: return $"del {negocio.Singular(enMinusculas)}";
                 case enumNegocio.CierreContable: return $"del {negocio.Singular(enMinusculas)}";
                 case enumNegocio.RemesaPag: return $"de la {negocio.Singular(enMinusculas)}";
@@ -154,6 +158,8 @@ namespace Utilidades
                 case enumNegocio.Regularizacion: return enumControladoresLogistica.Regularizaciones.ToString();
                 case enumNegocio.Venta: return enumControladoresLogistica.Ventas.ToString();
                 case enumNegocio.DevolucionVenta: return enumControladoresLogistica.DevolucionesDeVenta.ToString();
+                case enumNegocio.SalidaObra: return enumControladoresLogistica.SalidasDeObra.ToString();
+                case enumNegocio.DevolucionObra: return enumControladoresLogistica.DevolucionesDeObra.ToString();
                 case enumNegocio.Preasiento: return enumControladoresContables.Preasientos.ToString();
                 case enumNegocio.CierreContable: return enumControladoresContables.CierresContables.ToString();
                 case enumNegocio.Infante: return enumControladoresGuarderias.Infantes.ToString();
@@ -329,7 +335,11 @@ namespace Utilidades
         [Description("Documento de venta")]
         Venta,
         [Description("Devolución de venta")]
-        DevolucionVenta
+        DevolucionVenta,
+        [Description("Salida de obra")]
+        SalidaObra,
+        [Description("Devolución de obra")]
+        DevolucionObra
     }
 
     public enum enumMenuDeConfiguaracion

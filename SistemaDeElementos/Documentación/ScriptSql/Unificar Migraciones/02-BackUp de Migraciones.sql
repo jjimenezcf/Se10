@@ -3,7 +3,7 @@ DECLARE @NombreBaseDatos NVARCHAR(128);
 DECLARE @SQL NVARCHAR(MAX);
 
 
-DECLARE db_cursor CURSOR FOR
+DECLARE db_cursor CURSOR LOCAL STATIC FOR
 SELECT name
 FROM sys.databases
 WHERE state_desc = 'ONLINE'

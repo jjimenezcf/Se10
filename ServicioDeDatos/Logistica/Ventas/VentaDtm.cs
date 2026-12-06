@@ -19,6 +19,9 @@ namespace ServicioDeDatos.Logistica
         public const string FiltroPorUnitario = nameof(FiltroPorUnitario);
         // rango de la base imponible (lo vendido en sus líneas con su descuento, sin iva)
         public const string FiltroPorImporte = nameof(FiltroPorImporte);
+        // checks "Dar por servido" y "Dar por prefacturado" de la modal de crear una línea (ver GestorDeLineasDeUnaVenta)
+        public const string ServirAlCrear = nameof(ServirAlCrear);
+        public const string PrefacturarAlCrear = nameof(PrefacturarAlCrear);
     }
 
     [Table(Tablas.VENTA, Schema = Esquemas.LOGISTICA)]

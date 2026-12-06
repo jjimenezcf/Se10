@@ -61,6 +61,7 @@ namespace TestLogistica
             ValidarLaPrefactura();
             CancelarLaPrefactura();
             DevolverASolicitado();
+            CrearUnaLineaConLosChecks();
         }
 
         //------------------------------------------------------------------------------------------------------------ tipo de prefactura
@@ -121,6 +122,8 @@ namespace TestLogistica
             _salida = salidas[0];
             _informe.Comprobar(_salida.Cantidad == _config.CantidadAVender, $"salen {_config.CantidadAVender}", $"salen {_salida.Cantidad}");
             _informe.Comprobar(_salida.RealizadoEl.Date == DateTime.Today, "con fecha de hoy");
+            var lineaServida = _contexto.SeleccionarPorId<LineaDeUnaVentaDtm>((int)_salida.IdLineaDeVenta, usarLaCache: false);
+            _informe.Comprobar(lineaServida.IdMovimientoDeAlmacen == _salida.Id, "la línea apunta a su salida del almacén", $"apunta a {lineaServida.IdMovimientoDeAlmacen}");
             _informe.Comprobar(Stock() == _stockAntesDeVender - _config.CantidadAVender, $"el stock baja a {_stockAntesDeVender - _config.CantidadAVender:0.####}", $"es {Stock():0.####}");
 
             if (_conVariacion)
@@ -215,6 +218,7 @@ namespace TestLogistica
             _informe.Comprobar(_venta.EstaEnLaEtapa(enumEtapasDeVenta.DSA_Etapa_Solicitud), "el documento de venta está solicitado", $"está en '{_venta.Estado(_contexto).Nombre}'");
             _informe.Comprobar(_venta.ServidoEl is null, "ya no está servido");
             _informe.Comprobar(_venta.SalidasDelAlmacen(_contexto).Count == 0, "no tiene salidas del almacén");
+            _informe.Comprobar(_venta.Detalles<LineaDeUnaVentaDtm>(_contexto, usarLaCache: false).All(l => l.IdMovimientoDeAlmacen is null), "sus líneas ya no apuntan a ningún movimiento");
             _informe.Comprobar(Stock() == _stockAntesDeVender, $"el stock vuelve a {_stockAntesDeVender:0.####}", $"es {Stock():0.####}");
 
             if (_salida?.IdPreasiento is int idPreasiento)
@@ -223,6 +227,40 @@ namespace TestLogistica
                 _informe.Comprobar(preasiento.Estado(_contexto).Cancelado, $"el preasiento {preasiento.Referencia} de la salida está cancelado",
                     $"está en '{preasiento.Estado(_contexto).Nombre}'");
             }
+        }
+
+        //------------------------------------------------------------------------------------------------------------ checks al crear una línea
+        // Con el documento de venta en solicitud, la línea se crea con los checks de la modal "Dar por servido" y "Dar por prefacturado" (ver
+        // GestorDeLineasDeUnaVenta): prefacturado sin servido da error; con los dos el documento pasa a servicio (sale del almacén) y de ahí a
+        // facturación (se crea la prefactura)
+        private void CrearUnaLineaConLosChecks()
+        {
+            _informe.Paso("Crear una línea con los checks 'Dar por servido' y 'Dar por prefacturado'");
+            try
+            {
+                AnadirLaLinea(servir: false, prefacturar: true);
+                _informe.Comprobar(false, "dar por prefacturado sin servir: da error", "no ha dado error");
+            }
+            catch (Exception e)
+            {
+                var mensaje = e.GetBaseException().Message + " " + e.Message;
+                _informe.Comprobar(mensaje.Contains("sin servirlo", StringComparison.CurrentCultureIgnoreCase), "dar por prefacturado sin servir: da el error esperado", $"error inesperado: {e.Message}");
+                _informe.Dato(e.Message);
+            }
+
+            var stockAntes = Stock();
+            AnadirLaLinea(servir: true, prefacturar: true);
+            _venta = Releer(_venta);
+            _informe.Comprobar(_venta.EstaEnLaEtapa(enumEtapasDeVenta.DSA_Etapa_Facturacion), "el documento de venta está facturado", $"está en '{_venta.Estado(_contexto).Nombre}'");
+            _informe.Comprobar(_venta.IdFacturaEmt is not null, "el documento de venta apunta a su prefactura");
+            var cantidad = _contexto.Set<LineaDeUnaVentaDtm>().Where(l => l.IdElemento == _venta.Id).Sum(l => l.Cantidad);
+            _informe.Comprobar(Stock() == stockAntes - cantidad, $"el stock baja a {stockAntes - cantidad:0.####} (sus {cantidad:0.####} salen del almacén)", $"es {Stock():0.####}");
+        }
+
+        private void AnadirLaLinea(bool servir, bool prefacturar)
+        {
+            var checks = new Dictionary<string, object> { { ltrDeUnaVenta.ServirAlCrear, servir }, { ltrDeUnaVenta.PrefacturarAlCrear, prefacturar } };
+            new LineaDeUnaVentaDtm { IdElemento = _venta.Id, Orden = 20, IdUnitario = _unitario.Id, Cantidad = 1, Precio = _config.PrecioDeVenta }.Insertar(_contexto, checks);
         }
 
         //------------------------------------------------------------------------------------------------------------ apoyo

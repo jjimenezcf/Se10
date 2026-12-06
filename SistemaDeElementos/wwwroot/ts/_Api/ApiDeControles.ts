@@ -2021,12 +2021,10 @@ namespace ApiDeFiltro {
 
     export function IncluirPlantillaDeFiltrado(plantilla: any) {
         let menu = document.getElementById(ltrMenus.menu.filtro) as HTMLUListElement;
-
-        if (menu.children.length === Numero(ltrMenus.MenuDeFiltrado.NumeroDeOpciones)) menu.appendChild(document.createElement('hr'));
-
         let id = `${ltrPropiedades.Negocio.PlantillaDeFiltrado.Plantilla}_${ObtenerPropiedad(plantilla, literal.id)}`;
         let titulo = ObtenerPropiedad(plantilla, ltrPropiedades.Negocio.PlantillaDeFiltrado.Plantilla);
-        ApiDeMenuFlotante.IncluirOpcionPosteriorALaPosicion(menu, Numero(ltrMenus.MenuDeFiltrado.NumeroDeOpciones) + 1, id, titulo, ltrMenus.enumOrigen.crud, enumCssOpcionMenu.DeVista);
+        // tras las opciones fijas del menú (guardar, eliminar y blanquear filtros) una raya y, ordenadas, las plantillas del usuario
+        ApiDeMenuFlotante.IncluirOpcionTrasLaRaya(menu, id, titulo, ltrMenus.enumOrigen.crud, enumCssOpcionMenu.DeVista);
     }
 
     function mapearFiltroEnEditor(filtro: Tipos.Filtro, control: HTMLInputElement) {

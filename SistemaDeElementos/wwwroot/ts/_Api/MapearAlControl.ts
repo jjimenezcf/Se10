@@ -207,7 +207,9 @@
             const url = SustituirPropiedades(accion, objeto);
             // si alguna propiedad de la url no tiene valor (p.e. el justificante de un apunte que no tiene archivo) queda sin sustituir,
             // [Propiedad], y la url no es válida: la referencia se deshabilita hasta que se vuelva a mapear con valores
-            const urlIncompleta = /\[[^\]]+\]/.test(url);
+            // los corchetes de los filtros o restrictores de la url (?filtros=[IdCg=[Id]=[Expresion]] queda [IdCg=5=CG]) llevan '=': no
+            // son una propiedad sin sustituir
+            const urlIncompleta = /\[[^\[\]=]+\]/.test(url);
             if (urlIncompleta) {
                 ref.removeAttribute('href');
                 ref.setAttribute('aria-disabled', 'true');
@@ -390,6 +392,20 @@
 
     export function FijarEnListaDeValores(lista: HTMLSelectElement, opcion: string): boolean {
         return SeleccionarOpcion(lista, opcion);
+    }
+
+    // Restrictor (p.e. el almacén al navegar desde él) que en el panel de creación o edición se elige con una lista de elementos que lo
+    // guarda en esa propiedad (p.e. IdAlmacen del pedido): se selecciona en ella, cargándola si aún no lo está. Devuelve si la hay
+    export function RestrictorEnListaDeElementos(panel: HTMLDivElement, propiedad: string, id: number): boolean {
+        const listas = panel.querySelectorAll<HTMLSelectElement>(`select[${atControl.tipo}="${ltrTipoControl.ListaDeElementos}"]`);
+        for (let i = 0; i < listas.length; i++) {
+            const guardarEn = listas[i].getAttribute(atListas.guardarEn);
+            if (!IsNullOrEmpty(guardarEn) && guardarEn.toLowerCase() === propiedad.toLowerCase()) {
+                ListaDeElementos(listas[i], new Array<ClausulaDeFiltrado>(), id);
+                return true;
+            }
+        }
+        return false;
     }
 
     export function FijarEnListaDeElementos(lista: HTMLSelectElement, id: number): boolean {

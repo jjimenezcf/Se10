@@ -70,6 +70,11 @@ namespace MVCSistemaDeElementos.Descriptores
             modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(CrearVentaDto), eventosDeMf.Ral_VenderMaterial, "Venta de material"));
             Mnt.IncluirMfContextual($"<li id='{menuContextual}.{eventosDeMf.Ral_VenderMaterial}' accion-menu='{eventosDeMf.Ral_VenderMaterial}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Venta de material</li>");
 
+            // saca el material de la fila seleccionada a la obra de un expediente: la modal se abre con su almacén, su material y su coste (ver
+            // Inventario.ts) y al aceptar crea la salida de obra, la sirve y la cierra (ver SalidasDeObraController.epCrearSalidaDeObra)
+            modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(CrearSalidaDeObraDto), eventosDeMf.Ral_SalidaAObra, "Salida a obra"));
+            Mnt.IncluirMfContextual($"<li id='{menuContextual}.{eventosDeMf.Ral_SalidaAObra}' accion-menu='{eventosDeMf.Ral_SalidaAObra}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Salida a obra</li>");
+
             // genera el Excel para el recuento del almacén filtrado (la modal se abre con el almacén seleccionado, ver Inventario.ts)
             modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(PrepararRecuentoDto), eventosDeMf.Ral_PrepararRecuento, "Preparar recuento"));
             Mnt.IncluirMfContextual($"<li id='{menuContextual}.{eventosDeMf.Ral_PrepararRecuento}' accion-menu='{eventosDeMf.Ral_PrepararRecuento}' {AtributosHtml.Mf(enumCssOpcionMenu.DeVista, enumModoDeAccesoDeDatos.Consultor, false)}>Preparar recuento</li>");

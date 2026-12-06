@@ -103,6 +103,19 @@ namespace GestoresDeNegocio.Negocio
             return leido[0];
         }
 
+        // Desactiva la transición del negocio con ese nombre si existe (si no, no hace nada): la usan los inicializadores para retirar
+        // transiciones de versiones anteriores sin crearlas en las bases de datos nuevas; no se borran porque pueden estar en los hitos
+        public static void DesactivarTransicionSiExiste(ContextoSe contexto, enumNegocio negocio, string nombre)
+        {
+            var gestor = Gestor(contexto, negocio);
+            var leidas = gestor.LeerRegistros(0, -1, new List<ClausulaDeFiltrado> { new ClausulaDeFiltrado(nameof(INombre.Nombre), enumCriteriosDeFiltrado.igual, nombre) });
+            foreach (var transicion in leidas.Where(t => t.Activo))
+            {
+                transicion.Activo = false;
+                gestor.PersistirRegistro(transicion, new ParametrosDeNegocio(enumTipoOperacion.Modificar));
+            }
+        }
+
         public static List<TransicionDtm> TransicionesDesde(ContextoSe contexto, enumNegocio negocio, int idEstado, bool activo = false, bool? delSistema = null)
         {
             var gestor = Gestor(contexto, negocio);

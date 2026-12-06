@@ -25,6 +25,8 @@ namespace Inicializador.ContratosCmp
                 DefinirVariables(contexto);
                 Acciones(contexto);
                 Tipos(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Contrato);
                 contexto.Commit(tran);
             }
             catch

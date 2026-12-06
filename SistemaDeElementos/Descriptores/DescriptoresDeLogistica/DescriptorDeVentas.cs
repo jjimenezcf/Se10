@@ -175,7 +175,7 @@ namespace MVCSistemaDeElementos.Descriptores
             //Definimos el grid de detalles del documento de venta
             var columnas = new DescriptorDeColumnas("lineasDeUnaVenta");
             columnas.Add(titulo: nameof(LineaDeUnaVentaDto.Orden), alineacion: enumAliniacion.derecha, tamano: 100);
-            columnas.Add(titulo: nameof(LineaDeUnaVentaDto.Unitario));
+            columnas.Add(titulo: "Material", propiedad: nameof(LineaDeUnaVentaDto.Unitario));
             columnas.Add(titulo: nameof(LineaDeUnaVentaDto.Cantidad), tamano: 150, formato: enumFormato.Numero_6);
             columnas.Add(titulo: nameof(LineaDeUnaVentaDto.Precio), formato: enumFormato.Moneda, tamano: 150);
             columnas.Add(titulo: nameof(LineaDeUnaVentaDto.Descuento), formato: enumFormato.Porcentaje, tamano: 100);
@@ -203,6 +203,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
             var modalDeCreacion = expansor.DescriptorDeCrearRelaciones(Editor.Crud.Contexto, typeof(LineaDeUnaVentaDto), typeof(LineasDeUnaVentaController), nameof(LineaDeUnaVentaDto.IdElemento), "Añadir línea");
             modalDeCreacion.AccionTrasAbrirModal = $"javascript: {RutaBase}.{enumFunctionTs.Dsa_InicializarModalParaCrearLineas}({ExtensorDeVentas.IncrementarOrdenEn(Contexto)})";
+            // con "Dar por servido" o "Dar por prefacturado" el documento de venta cambia de estado al crear la línea: se recarga (ver Logistica.Dsa_TrasCrearLinea)
+            modalDeCreacion.AccionTrasCrear = $"javascript: {RutaBase}.{enumFunctionTs.Dsa_TrasCrearLinea}()";
 
             expansor.DescriptorDeEditarRelaciones(Editor.Crud.Contexto, typeof(LineaDeUnaVentaDto), typeof(LineasDeUnaVentaController), "Editar línea", soloConsulta: false);
         }

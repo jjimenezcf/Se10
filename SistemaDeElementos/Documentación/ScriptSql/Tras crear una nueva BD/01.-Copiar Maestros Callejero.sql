@@ -30,12 +30,29 @@ BEGIN
             WHERE NOT EXISTS (SELECT 1 FROM CALLEJERO.CODIGO_POSTAL d WHERE d.CP = o.CP);';
         EXEC sp_executesql @sql;
 
-        -- TIPO_VIA
+        -- TIPO_VIA (no se copia si ya existe la sigla, que es única, o el nombre con otra sigla; si el origen
+        -- tiene un nombre repetido se toma el que más calles usa)
         SET @sql = N'
+            ;WITH Origen AS (
+                SELECT t.SIGLA, ENTORNO.CapitalizarFrase(t.NOMBRE) AS NOMBRE,
+                       ROW_NUMBER() OVER (PARTITION BY ENTORNO.CapitalizarFrase(t.NOMBRE)
+                                          ORDER BY (SELECT COUNT(*) FROM ' + @origen + N'.CALLEJERO.CALLE c WHERE c.ID_TIPO_DE_VIA = t.ID) DESC, t.ID) AS RN
+                FROM ' + @origen + N'.CALLEJERO.TIPO_VIA t
+            )
             INSERT INTO CALLEJERO.TIPO_VIA (SIGLA, NOMBRE)
-            SELECT o.SIGLA, ENTORNO.CapitalizarFrase(o.NOMBRE)
+            SELECT o.SIGLA, o.NOMBRE
+            FROM Origen o
+            WHERE o.RN = 1
+              AND NOT EXISTS (SELECT 1 FROM CALLEJERO.TIPO_VIA d WHERE d.SIGLA = o.SIGLA)
+              AND NOT EXISTS (SELECT 1 FROM CALLEJERO.TIPO_VIA d WHERE d.NOMBRE = o.NOMBRE);';
+        EXEC sp_executesql @sql;
+
+        -- Aviso de los tipos de vía que no se han podido crear porque su sigla la usa otro nombre
+        SET @sql = N'
+            SELECT o.SIGLA, o.NOMBRE AS NombreEnOrigen, d.NOMBRE AS NombreConEsaSiglaEnDestino
             FROM ' + @origen + N'.CALLEJERO.TIPO_VIA o
-            WHERE NOT EXISTS (SELECT 1 FROM CALLEJERO.TIPO_VIA d WHERE d.SIGLA = o.SIGLA);';
+            INNER JOIN CALLEJERO.TIPO_VIA d ON d.SIGLA = o.SIGLA
+            WHERE NOT EXISTS (SELECT 1 FROM CALLEJERO.TIPO_VIA x WHERE x.NOMBRE = ENTORNO.CapitalizarFrase(o.NOMBRE));';
         EXEC sp_executesql @sql;
 
         -- PAIS (CODIGO e ISO2 son ambos únicos en la tabla)

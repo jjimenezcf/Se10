@@ -68,6 +68,27 @@ namespace MVCSistemaDeElementos.Controllers
             return base.ProcesarOpcionMf(negocio, opcion, parametros);
         }
 
+        // Si el usuario conectado gestiona el almacén filtrado y es almacenero: sólo entonces se activan las opciones del menú del inventario
+        // (venta de material, salida a obra y preparar recuento, ver Inventario.ts); el servidor lo vuelve a validar en cada una
+        public JsonResult epGestionaElAlmacen(string parametrosJson)
+        {
+            var r = new Resultado();
+            Dictionary<string, object> parametros = parametrosJson.ToDiccionarioDeParametros();
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                var idAlmacen = (int)parametros.LeerValor<long>(ltrParametrosEp.id, 0);
+                r.Datos = idAlmacen > 0 && Contexto.SeleccionarPorId<AlmacenDtm>(idAlmacen).EsGestorYAlmacenero(Contexto);
+                r.ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor.Render();
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, "No se ha podido comprobar si gestiona el almacén.");
+            }
+            return new JsonResult(r);
+        }
+
         // Somete el trabajo que genera el Excel del recuento del almacén
         public JsonResult epPrepararRecuento(string parametrosJson)
         {
@@ -87,6 +108,7 @@ namespace MVCSistemaDeElementos.Controllers
                 if (!Enum.GetNames<enumRegularizacionAlm>().Contains(clase) || !Enum.TryParse<enumRegularizacionAlm>(clase, out var claseDeRegularizacion))
                     throw new Exception($"Debe indicar la clase de regularización para la que se prepara el Excel: {string.Join(", ", Enum.GetNames<enumRegularizacionAlm>())}");
 
+                Contexto.SeleccionarPorId<AlmacenDtm>(idAlmacen).ValidarQueEsGestorYAlmacenero(Contexto, "preparar el recuento del almacén");
                 var trabajo = TrabajosParaRegularizaciones.SometerPrepararRecuento(Contexto, idAlmacen, referencia, nombre, claseDeRegularizacion);
 
                 r.Consola = "Se ha sometido la preparación del recuento, se le enviará el Excel por correo cuando finalice";
@@ -114,6 +136,7 @@ namespace MVCSistemaDeElementos.Controllers
                 var idMovimiento = (int)parametros.LeerValor<long>(ltrParametrosEp.id);
                 var movimiento = Contexto.SeleccionarPorId<MovimientoDeAlmacenDtm>(idMovimiento);
                 var almacen = movimiento.Almacen(Contexto);
+                almacen.ValidarQueEsGestorYAlmacenero(Contexto, "vender material del almacén");
                 var unitario = movimiento.Unitario(Contexto);
                 r.Datos = new CrearVentaDto
                 {
@@ -131,6 +154,43 @@ namespace MVCSistemaDeElementos.Controllers
             catch (Exception e)
             {
                 ApiController.PrepararError(e, r, "No se pueden obtener los datos para vender el material.");
+            }
+            return new JsonResult(r);
+        }
+
+        // Datos con los que se abre la modal de salida a obra (CrearSalidaDeObraDto) para la fila del inventario (su id es el de su último
+        // movimiento, del que se toman el almacén y el material), y el coste (precio medio del material en el almacén) a la fecha: la indicada
+        // al cambiarla en la modal o, al abrirla, hoy
+        public JsonResult epDatosParaSalidaAObra(string parametrosJson)
+        {
+            var r = new Resultado();
+            Dictionary<string, object> parametros = parametrosJson.ToDiccionarioDeParametros();
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+
+                var idMovimiento = (int)parametros.LeerValor<long>(ltrParametrosEp.id);
+                var movimiento = Contexto.SeleccionarPorId<MovimientoDeAlmacenDtm>(idMovimiento);
+                var almacen = movimiento.Almacen(Contexto);
+                almacen.ValidarQueEsGestorYAlmacenero(Contexto, "sacar material del almacén a la obra");
+                var unitario = movimiento.Unitario(Contexto);
+                var fecha = (parametros.LeerValor<DateTime?>(nameof(CrearSalidaDeObraDto.Fecha), null) ?? DateTime.Today).Date;
+                r.Datos = new CrearSalidaDeObraDto
+                {
+                    IdAlmacen = almacen.Id,
+                    Almacen = almacen.Expresion,
+                    IdUnitario = unitario.Id,
+                    Unitario = unitario.Expresion,
+                    Fecha = fecha,
+                    Coste = ExtensorDeSalidasDeObra.CosteEnElAlmacen(Contexto, almacen.Id, unitario.Id, fecha)
+                };
+                r.Consola = "Datos para la salida a obra obtenidos correctamente";
+                r.ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor.Render();
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, "No se pueden obtener los datos para sacar el material a la obra.");
             }
             return new JsonResult(r);
         }

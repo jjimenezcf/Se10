@@ -11,7 +11,7 @@ namespace ServicioDeDatos.Logistica
 {
 
     [Table(Tablas.VENTA + "_" + nameof(Sufijo.LINEA), Schema = Esquemas.LOGISTICA)]
-    public class LineaDeUnaVentaDtm : RegistroDtm, IDetalle, IAuditoria
+    public class LineaDeUnaVentaDtm : RegistroDtm, IDetalle, IAuditoria, IMovimientoDeAlmacen
     {
         public int IdElemento { get; set; }
         public VentaDtm Elemento { get; set; }
@@ -24,6 +24,10 @@ namespace ServicioDeDatos.Logistica
         public decimal Cantidad { get; set; }
         public decimal Precio { get; set; }
         public decimal? Descuento { get; set; }
+
+        // salida del almacen de la linea (ver IMovimientoDeAlmacen): null mientras no se sirve
+        public int? IdMovimientoDeAlmacen { get; set; }
+        public MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
 
         public decimal ImporteSinDto => Precio * Cantidad;
         public decimal ImporteDeDto => ImporteSinDto * (Descuento == null ? 0m : (decimal)Descuento / 100);
@@ -62,6 +66,7 @@ namespace ServicioDeDatos.Logistica
             modelBuilder.Entity<LineaDeUnaVentaDtm>().Property(nameof(LineaDeUnaVentaDtm.Cantidad)).HasColumnName(ICampos.CANTIDAD).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaVentaDtm>().Property(nameof(LineaDeUnaVentaDtm.Precio)).HasColumnName(ICampos.PRECIO).HasColumnType(IDominio.DECIMAL).IsRequired(true);
             modelBuilder.Entity<LineaDeUnaVentaDtm>().Property(nameof(LineaDeUnaVentaDtm.Descuento)).HasColumnName(ICampos.DESCUENTO).HasColumnType(IDominio.PORCENTAJE_MENOR_100).IsRequired(false);
+            ApiDeRegistroDtm.DefinirCampoFk<LineaDeUnaVentaDtm>(modelBuilder, nameof(LineaDeUnaVentaDtm.MovimientoDeAlmacen), nameof(LineaDeUnaVentaDtm.IdMovimientoDeAlmacen), ICampos.ID_MOVIMIENTO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<LineaDeUnaVentaDtm>(modelBuilder);
         }

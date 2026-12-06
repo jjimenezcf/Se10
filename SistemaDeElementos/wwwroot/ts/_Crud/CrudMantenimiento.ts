@@ -1040,7 +1040,9 @@
         }
 
         public async GuardarOrdenacionDelResultado() {
-            if (!this.EsCrud || !Definido(this.EnumeradoDeNegocio) || this.EnumeradoDeNegocio == enumNegocio.No_Definido)
+            // sin negocio (grids de consulta) se guarda por la vista, si la hay
+            const sinNegocio = !Definido(this.EnumeradoDeNegocio) || this.EnumeradoDeNegocio == enumNegocio.No_Definido;
+            if (!this.EsCrud || (sinNegocio && !(this.IdVista > 0)))
                 return;
 
             const params2 = {
@@ -2490,6 +2492,12 @@
         }
 
 
+        // Icono de la cabecera de la columna de selección del grid: abre el panel para elegir las columnas visibles (en el servidor esta
+        // opción no hace nada, ver BaseController.ProcesarOpcionMf); al abrirse se cumplimenta en ModalDeOcultarColumnas_TrasAbrir
+        public AbrirPanelDeColumnas(): void {
+            ApiPanel.AbrirModalDeDatos(`${this.IdCrud}-${ltrMenus.eventosDeMf.Parametrizacion.Negocio.Comun_OcultarColumnas}`);
+        }
+
         public ModalDeOcultarColumnas_TrasAbrir(modal: HTMLDivElement): void {
 
             var encolumnado = ApiDeGrid.Encolumnado(this.FilaCabecara);
@@ -2504,7 +2512,7 @@
 
 
         protected ModalDeOcultarColumnas_GuardarColumnasDelGrid(modal: HTMLDivElement): void {
-            if (this.IdNegocio == 0 || EsDispositvoMovil())
+            if (EsDispositvoMovil())
                 return null;
 
             let parametros: Array<Parametro> = new Array<Parametro>();
@@ -2513,7 +2521,8 @@
             let datosParaGuardar = ApiDeGrid.VisibilidadDeColumnas(modal);
             parametros.push(new Parametro(Ajax.Param.datosPeticion, datosParaGuardar));
 
-            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.GuardarColumnasDelGrid, parametros, datosDeEntrada)
+            // sin negocio (grids de consulta) las columnas se guardan por la vista
+            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.GuardarColumnasDelGrid, parametros, datosDeEntrada, this.IdVista)
                 .then((peticion) => {
                     this.DespuesDeGuardarColumnasDelGrid(peticion);
                 })
@@ -2541,13 +2550,10 @@
         }
 
         public ModalDeOcultarColumnas_Resetear(): void {
-            if (this.IdNegocio == 0)
-                return null;
-
             let parametros: Array<Parametro> = new Array<Parametro>();
             let datosDeEntrada: Array<Parametro> = new Array<Parametro>();
 
-            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.EliminarColumnasDelGrid, parametros, datosDeEntrada)
+            ApiDePeticiones.ProcesarPeticion(this, this.Controlador, this.IdNegocio, ltrMenus.eventosDeMf.Comun.EliminarColumnasDelGrid, parametros, datosDeEntrada, this.IdVista)
                 .then((peticion) => {
                     PonerCapa();
                     window.location.reload();
@@ -3785,8 +3791,8 @@
             let menu = document.getElementById(ltrMenus.menu.filtro) as HTMLUListElement;
             let id = `${ltrPropiedades.Negocio.PlantillaDeFiltrado.Plantilla}_${ObtenerPropiedad(peticion.resultado.datos, literal.id)}`;
             ApiDeMenuFlotante.QuitarOpcion(menu, id);
-
-            if (menu.children.length === Numero(ltrMenus.MenuDeFiltrado.NumeroDeOpciones) + 1)
+            // sin plantillas no queda nada tras la raya: se quita
+            if (Definido(menu.lastElementChild) && menu.lastElementChild.tagName === 'HR')
                 ApiDeMenuFlotante.QuitarUltimoHr(menu);
         }
 

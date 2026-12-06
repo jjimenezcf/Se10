@@ -66,6 +66,12 @@ namespace Utilidades
         public static readonly string Permisos_CgPorNegocio = nameof(Permisos_CgPorNegocio);
         public static readonly string Permisos_CgPorPermisos = nameof(Permisos_CgPorPermisos);
 
+        // características del usuario (ver ExtensorDeCaracteristicas): índice IdUsuario, valor la lista de ids de sus permisos de la clase
+        // Caracteristica. Se vacía al cambiar los roles o los permisos directos de un puesto, los permisos de un rol o los puestos de un usuario
+        public static readonly string Permisos_Caracteristica = nameof(Permisos_Caracteristica);
+        // id del permiso de cada característica: índice el nombre del permiso ("CARACTERISTICA: Almacenero")
+        public static readonly string Permisos_PermisoDeCaracteristica = nameof(Permisos_PermisoDeCaracteristica);
+
         public static readonly string Ent_PuestosDeUnUsuario = nameof(Ent_PuestosDeUnUsuario);
         public static readonly string Ent_UsuariosDeUnPuesto = nameof(Ent_UsuariosDeUnPuesto);
         public static readonly string Ent_FlujodeAutorizacion = nameof(Ent_FlujodeAutorizacion);
@@ -210,6 +216,9 @@ namespace Utilidades
 
         public static readonly string Alm_TiposDeMovimiento = nameof(Alm_TiposDeMovimiento);
         public static readonly string Alm_Movimiento_Recepcion = nameof(Alm_Movimiento_Recepcion);
+
+        // por id de línea de una salida de obra: si tiene su movimiento de salida del almacén (ver ExtensorDeSalidasDeObra.Servida)
+        public static readonly string Dso_Servida = nameof(Dso_Servida);
 
 
 

@@ -569,8 +569,9 @@
     }
 
     //------------------------------------------------------------------------ información contable: dígitos según la contabilidad
-    // Ncs: 11 dígitos y bloqueado; ContaSol: editable entre 4 y 10 (los de la sociedad o 8); sin contabilidad: vacío y bloqueado
-    let digitosDeContaSolDeLaSociedad: number = 0;
+    // Ncs: 11 dígitos y bloqueado; ContaSol y Odoo: editable entre 4 y 10 (los de la sociedad o 8 y 6); sin contabilidad: vacío y bloqueado
+    let contabilidadDeLaSociedad: string = null;
+    let digitosDeLaSociedad: number = 0;
 
     function AmpliacionDeInformacionContable(): HTMLDivElement {
         return crudDeSociedad.crudDeEdicion.DivDeAmpliacion(ltrAmpliaciones.sociedades.informacionContable);
@@ -580,7 +581,8 @@
         let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
         let contabilidad = ApiControl.BuscarListaDeValores(ampliacion, informacion.Contabilidad).value;
         let digitos = Numero(ApiControl.BuscarEditor(ampliacion, informacion.Digitos).value);
-        digitosDeContaSolDeLaSociedad = contabilidad === informacion.ContaSol && DigitosDeContaSolValidos(digitos) ? digitos : 0;
+        contabilidadDeLaSociedad = contabilidad;
+        digitosDeLaSociedad = UsaDigitosVariables(contabilidad) && DigitosValidos(digitos) ? digitos : 0;
         AjustarDigitos(ampliacion, false);
     }
 
@@ -591,13 +593,14 @@
     export function Sociedad_Tras_Salir_De_Digitos() {
         let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
         let ampliacion = AmpliacionDeInformacionContable();
-        if (ApiControl.BuscarListaDeValores(ampliacion, informacion.Contabilidad).value !== informacion.ContaSol)
+        let contabilidad = ApiControl.BuscarListaDeValores(ampliacion, informacion.Contabilidad).value;
+        if (!UsaDigitosVariables(contabilidad))
             return;
 
         let digitos = ApiControl.BuscarEditor(ampliacion, informacion.Digitos);
-        if (!DigitosDeContaSolValidos(Numero(digitos.value))) {
-            MensajesSe.Error('Información contable', `En la contabilidad ContaSol los dígitos de las cuentas han de estar entre ${informacion.MinimoDeDigitosDeContaSol} y ${informacion.MaximoDeDigitosDeContaSol}`);
-            digitos.value = DigitosPropuestosDeContaSol().toString();
+        if (!DigitosValidos(Numero(digitos.value))) {
+            MensajesSe.Error('Información contable', `En la contabilidad ${contabilidad} los dígitos de las cuentas han de estar entre ${informacion.MinimoDeDigitos} y ${informacion.MaximoDeDigitos}`);
+            digitos.value = DigitosPropuestos(contabilidad).toString();
         }
     }
 
@@ -614,9 +617,9 @@
             digitos.value = informacion.DigitosDeNcs.toString();
             digitos.readOnly = true;
         }
-        else if (lista.value === informacion.ContaSol) {
-            if (proponerValor || !DigitosDeContaSolValidos(Numero(digitos.value)))
-                digitos.value = DigitosPropuestosDeContaSol().toString();
+        else if (UsaDigitosVariables(lista.value)) {
+            if (proponerValor || !DigitosValidos(Numero(digitos.value)))
+                digitos.value = DigitosPropuestos(lista.value).toString();
             digitos.readOnly = !editable;
         }
         else {
@@ -658,13 +661,22 @@
             .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
     }
 
-    function DigitosPropuestosDeContaSol(): number {
-        return digitosDeContaSolDeLaSociedad > 0 ? digitosDeContaSolDeLaSociedad : ltrPropiedades.Terceros.Sociedad.InformacionContable.DigitosPorDefectoDeContaSol;
+    function UsaDigitosVariables(contabilidad: string): boolean {
+        let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
+        return contabilidad === informacion.ContaSol || contabilidad === informacion.Odoo;
     }
 
-    function DigitosDeContaSolValidos(digitos: number): boolean {
+    // los de la sociedad si ya contabilizaba en esa contabilidad; si no, los de por defecto de la contabilidad
+    function DigitosPropuestos(contabilidad: string): number {
         let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
-        return Number.isInteger(digitos) && digitos >= informacion.MinimoDeDigitosDeContaSol && digitos <= informacion.MaximoDeDigitosDeContaSol;
+        if (contabilidad === contabilidadDeLaSociedad && digitosDeLaSociedad > 0)
+            return digitosDeLaSociedad;
+        return contabilidad === informacion.Odoo ? informacion.DigitosPorDefectoDeOdoo : informacion.DigitosPorDefectoDeContaSol;
+    }
+
+    function DigitosValidos(digitos: number): boolean {
+        let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
+        return Number.isInteger(digitos) && digitos >= informacion.MinimoDeDigitos && digitos <= informacion.MaximoDeDigitos;
     }
 
     export function Sociedad_RecargarGridDeArchivos() {

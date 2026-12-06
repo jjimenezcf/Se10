@@ -70,6 +70,8 @@ namespace Inicializador.ContratosVnt
                 DefinirVariables(contexto);
                 Acciones(contexto);
                 Tipos(contexto);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Contrato);
                 contexto.Commit(tran);
             }
             catch
@@ -403,6 +405,8 @@ namespace Inicializador.ContratosVnt
                     var nuevo = ExtensorDeArchivadores.CrearArchivador(contexto, enumNegocio.Contrato, contexto.SeleccionarPorId<ContratoDtm>(registro.Id), "contractual", tipoDeArchivador.Id);
                     GestorDeVinculos.Vincular(contexto, enumNegocio.Contrato, enumNegocio.Archivador, registro.Id, nuevo.Id);
                 }
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Contrato);
                 contexto.Commit(tran);
             }
             catch

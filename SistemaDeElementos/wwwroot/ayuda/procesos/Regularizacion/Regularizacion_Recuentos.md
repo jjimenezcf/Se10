@@ -46,5 +46,6 @@ Cancela el recuento y vuelve a la preparación.
 ## Comportamiento común a todas las transiciones
 - Cada transición queda anotada en el historial (hitos) de la regularización.
 - Solo pueden aplicarla los usuarios con permiso sobre la transición.
+- Sólo el **almacenero** (característica `CARACTERISTICA: Almacenero`) crea, modifica o borra la regularización y sus líneas, aplica sus transiciones y prepara, importa o aplica el recuento: los movimientos de stock inicial, regularización y ajuste de precio sólo los genera él.
 - Mientras la regularización está en curso el almacén no se puede cerrar ni cancelar.
 - Además, pueden existir **acciones de transición** definidas por el parametrizador (se ven al pinchar la flecha en el visor de flujo del estado), que se ejecutan antes o después de las anteriores.

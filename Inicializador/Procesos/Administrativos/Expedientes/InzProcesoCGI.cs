@@ -55,6 +55,8 @@ namespace Inicializador.Expedientes
                 Tipos(contexto);
                 Acciones(contexto);
                 CrearRol(contexto, enumModoDeAccesoDeDatos.Gestor);
+                // roles de gestor y consultor de cada tipo (ver InzRolesDelTipo)
+                InzRolesDelTipo.CrearRolesDeLosTipos(contexto, enumNegocio.Expediente);
                 contexto.Commit(tran);
             }
             catch

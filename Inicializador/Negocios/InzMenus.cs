@@ -379,6 +379,8 @@ namespace SistemaDeElementos.Inicializador
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.Pedido, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDePedido, enumVistas.Logistica.MaestrosDePedidos, orden: 10);
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.Venta, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeVenta, enumVistas.Logistica.MaestrosDeVentas, orden: 12);
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.DevolucionVenta, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeDevolucionDeVenta, enumVistas.Logistica.MaestrosDeDevolucionesDeVenta, orden: 13);
+            MenusDeConfiguracionDeProceso(gestor, enumNegocio.SalidaObra, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeSalidaDeObra, enumVistas.Logistica.MaestrosDeSalidasDeObra, orden: 14);
+            MenusDeConfiguracionDeProceso(gestor, enumNegocio.DevolucionObra, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeDevolucionDeObra, enumVistas.Logistica.MaestrosDeDevolucionesDeObra, orden: 14);
             MenusDeConfiguracionDeProceso(gestor, enumNegocio.Regularizacion, padre: $"{ModuloDeLogistica}.{Configuracion}", enumVistas.Logistica.TipoDeRegularizacion, enumVistas.Logistica.MaestrosDeRegularizaciones, orden: 15);
 
             GestorDeMenus.CrearMenuSiNoExiste(gestor
@@ -402,11 +404,26 @@ namespace SistemaDeElementos.Inicializador
                 , descripcion: $"Gestión de {enumNegocio.DevolucionVenta.Plural().ToLower()}"
                 , icono: enumNegocio.DevolucionVenta.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.DevolucionesDeVenta, orden: 47);
 
-            // Regularizaciones va detrás de las devoluciones de venta (como en la configuración) y por delante de los movimientos de almacén.
+            // Las salidas de obra (material del almacén a la obra de un expediente) van detrás de las devoluciones de venta, con el mismo orden
+            // que las regularizaciones
+            GestorDeMenus.CrearMenuSiNoExiste(gestor
+                , nombre: enumVistas.Logistica.SalidasDeObra
+                , descripcion: $"Gestión de {enumNegocio.SalidaObra.Plural().ToLower()}"
+                , icono: enumNegocio.SalidaObra.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.SalidasDeObra, orden: 48);
+
+            // Las devoluciones de obra (material de la obra de un expediente que vuelve al almacén) van detrás de las salidas de obra y por
+            // delante de las regularizaciones
+            GestorDeMenus.CrearMenuSiNoExiste(gestor
+                , nombre: enumVistas.Logistica.DevolucionesDeObra
+                , descripcion: $"Gestión de {enumNegocio.DevolucionObra.Plural().ToLower()}"
+                , icono: enumNegocio.DevolucionObra.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.DevolucionesDeObra, orden: 49);
+
+            // Regularizaciones va detrás de las devoluciones de obra y por delante de los movimientos de almacén (el orden de un menú que ya
+            // existe se actualiza al inicializar)
             GestorDeMenus.CrearMenuSiNoExiste(gestor
                 , nombre: enumVistas.Logistica.Regularizaciones
                 , descripcion: $"Gestión de {enumNegocio.Regularizacion.Plural()}"
-                , icono: enumNegocio.Regularizacion.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.Regularizaciones, orden: 48);
+                , icono: enumNegocio.Regularizacion.Icono(), padre: ModuloDeLogistica, vista: enumVistas.Logistica.Regularizaciones, orden: 50);
 
             GestorDeMenus.CrearMenuSiNoExiste(gestor
                 , nombre: enumVistas.Logistica.MovimientosDeAlmacen

@@ -224,17 +224,37 @@ const Ajax = {
             Inventario: {
                 ObtenerUrlAlUnitario: 'epObtenerUrlAlUnitario',
                 PrepararRecuento: 'epPrepararRecuento',
-                DatosParaVender: 'epDatosParaVender'
+                DatosParaVender: 'epDatosParaVender',
+                DatosParaSalidaAObra: 'epDatosParaSalidaAObra',
+                GestionaElAlmacen: 'epGestionaElAlmacen'
             },
             Ventas: {
                 CrearVenta: 'epCrearVenta',
                 ModificarLineaServida: 'epModificarLineaServida',
-                CambiarDatos: 'epCambiarDatos'
+                CambiarDatos: 'epCambiarDatos',
+                StockAFecha: 'epStockAFecha'
             },
             DevolucionesDeVenta: {
                 DevolverLineaDeVenta: 'epDevolverLineaDeVenta',
                 AceptarDevolucion: 'epAceptarDevolucion',
                 CancelarDevolucion: 'epCancelarDevolucion'
+            },
+            SalidasDeObra: {
+                Servir: 'epServir',
+                ServirLinea: 'epServirLinea',
+                DatosServicioParcial: 'epDatosServicioParcial',
+                StockYPrecio: 'epStockYPrecio',
+                ServicioParcial: 'epServicioParcial',
+                AnularSalida: 'epAnularSalida',
+                DevolverSobrante: 'epDevolverSobrante',
+                AnularSobrante: 'epAnularSobrante',
+                CrearSalidaDeObra: 'epCrearSalidaDeObra'
+            },
+            DevolucionesDeObra: {
+                Recibir: 'epRecibir',
+                RecibirLinea: 'epRecibirLinea',
+                AnularRecepcion: 'epAnularRecepcion',
+                ObtenerStockyPmp: 'epObtenerStockyPmp'
             }
         },
         Contabilidad: {
@@ -542,6 +562,7 @@ const ltrUrls = {
         Archivadores: 'Archivadores/CrudArchivadores',
         Carpetas: 'Carpetas/CrudCarpetas',
         LotesContables: 'CircuitosDoc/CrudLotesContables',
+        EstimacionesDirectas: 'CircuitosDoc/CrudEstimacionesDirectas',
     },
     Administracion: {
         Tareas: 'Tareas/CrudTareas',
@@ -565,6 +586,8 @@ const ltrUrls = {
     Logistica: {
         Pedidos: 'Pedidos/CrudPedidos',
         Ventas: 'Ventas/CrudVentas',
+        SalidasDeObra: 'SalidasDeObra/CrudSalidasDeObra',
+        DevolucionesDeObra: 'DevolucionesDeObra/CrudDevolucionesDeObra',
         Regularizaciones: 'Regularizaciones/CrudRegularizaciones',
         Inventario: 'Inventario/CrudInventario',
         MovimientosDeAlmacen: 'MovimientosDeAlmacen/CrudMovimientosDeAlmacen'

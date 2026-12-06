@@ -11,8 +11,14 @@ namespace ServicioDeDatos.Logistica
 {
 
     [Table(Tablas.REGULARIZACION + "_" + nameof(Sufijo.LINEA), Schema = Esquemas.LOGISTICA)]
-    public class LineasDeUnaRegularizacionDtm : RegistroDtm, IDetalle, IAuditoria
+    public class LineasDeUnaRegularizacionDtm : RegistroDtm, IDetalle, IAuditoria, IDosMovimientosDeAlmacen
     {
+        // los movimientos que genera al aplicar el recuento (ver IDosMovimientosDeAlmacen): el de cantidad y el ajuste de precio
+        public int? IdMovimientoDeAlmacen { get; set; }
+        public MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
+        public int? IdSegundoMovimiento { get; set; }
+        public MovimientoDeAlmacenDtm SegundoMovimiento { get; set; }
+
         public int IdElemento { get; set; }
         public RegularizacionDtm Elemento { get; set; }
         IElementoDtm IDetalle.Elemento => Elemento;
@@ -59,6 +65,9 @@ namespace ServicioDeDatos.Logistica
             modelBuilder.Entity<LineasDeUnaRegularizacionDtm>().Property(nameof(LineasDeUnaRegularizacionDtm.Precio)).HasColumnName(ICampos.PRECIO).HasColumnType(IDominio.DECIMAL).IsRequired(true);
 
             modelBuilder.Entity<LineasDeUnaRegularizacionDtm>().HasIndex(x => new { x.IdElemento, x.IdUnitario }).HasDatabaseName($"I_{ApiDeRegistroDtm.NombreDeTabla(typeof(LineasDeUnaRegularizacionDtm))}_{ICampos.ID_ELEMENTO}_{ICampos.ID_UNITARIO}").IsUnique();
+
+            ApiDeRegistroDtm.DefinirCampoFk<LineasDeUnaRegularizacionDtm>(modelBuilder, nameof(LineasDeUnaRegularizacionDtm.MovimientoDeAlmacen), nameof(LineasDeUnaRegularizacionDtm.IdMovimientoDeAlmacen), ICampos.ID_MOVIMIENTO, requerida: false, unico: false);
+            ApiDeRegistroDtm.DefinirCampoFk<LineasDeUnaRegularizacionDtm>(modelBuilder, nameof(LineasDeUnaRegularizacionDtm.SegundoMovimiento), nameof(LineasDeUnaRegularizacionDtm.IdSegundoMovimiento), ICampos.ID_SEGUNDO_MOVIMIENTO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<LineasDeUnaRegularizacionDtm>(modelBuilder);
         }

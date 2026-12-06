@@ -31,8 +31,12 @@ namespace ServicioDeDatos.Logistica
     // La entrega en un almacén se preasienta con su movimiento de compra; la de la obra lleva su propio preasiento (IdPreasiento), del
     // negocio de pedidos (ver ExtensorDePreasientos.Preasentar de la entrega)
     [Table(Tablas.PEDIDO + "_" + nameof(Sufijo.LINEA) + "_" + nameof(Sufijo.RECEPCION), Schema = Esquemas.LOGISTICA)]
-    public class RecepcionDeLineaDtm : RegistroDtm, IAuditoria, IUsaPreasiento
+    public class RecepcionDeLineaDtm : RegistroDtm, IAuditoria, IUsaPreasiento, IMovimientoDeAlmacen
     {
+        // la entrada de compra de la entrega en un almacén (ver IMovimientoDeAlmacen); null si va a la obra de un expediente
+        public int? IdMovimientoDeAlmacen { get; set; }
+        public MovimientoDeAlmacenDtm MovimientoDeAlmacen { get; set; }
+
         public int IdLinea { get; set; }
         public LineaDeUnPedidoDtm Linea { get; set; }
 
@@ -89,6 +93,7 @@ namespace ServicioDeDatos.Logistica
 
             ApiDeRegistroDtm.DefinirCampoFk<RecepcionDeLineaDtm>(modelBuilder, nameof(RecepcionDeLineaDtm.Expediente), nameof(RecepcionDeLineaDtm.IdExpediente), ICampos.ID_EXPEDIENTE, requerida: false, unico: false);
             ApiDeRegistroDtm.DefinirCampoFk<RecepcionDeLineaDtm>(modelBuilder, nameof(RecepcionDeLineaDtm.Almacen), nameof(RecepcionDeLineaDtm.IdAlmacen), ICampos.ID_ALMACEN, requerida: false, unico: false);
+            ApiDeRegistroDtm.DefinirCampoFk<RecepcionDeLineaDtm>(modelBuilder, nameof(RecepcionDeLineaDtm.MovimientoDeAlmacen), nameof(RecepcionDeLineaDtm.IdMovimientoDeAlmacen), ICampos.ID_MOVIMIENTO, requerida: false, unico: false);
             ApiDeRegistroDtm.DefinirCampoFk<RecepcionDeLineaDtm>(modelBuilder, nameof(RecepcionDeLineaDtm.Preasiento), nameof(RecepcionDeLineaDtm.IdPreasiento), ICampos.ID_PREASIENTO, requerida: false, unico: false);
 
             ApiDeElementoDtm.DefinirCamposDeAuditoria<RecepcionDeLineaDtm>(modelBuilder);

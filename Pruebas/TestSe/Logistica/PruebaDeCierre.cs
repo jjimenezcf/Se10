@@ -45,6 +45,10 @@ namespace TestLogistica
             if (!informe.Comprobar(ayer >= desde, $"el último cierre de la sociedad ({desde:dd/MM/yyyy}) permite comprar el {ayer:dd/MM/yyyy}"))
                 return;
 
+            // preasientos que ya había antes de la prueba: el cierre también intenta contabilizar los pendientes de la BD, y si alguno de ellos
+            // falla (datos antiguos de la BD de pruebas) no es un error de la prueba (ver ErrorDeUnPreasientoAnterior)
+            var preasientosAnteriores = contexto.Set<PreasientoDtm>().Select(p => p.Referencia).ToHashSet();
+
             var compras = new PruebaDeCompras(_config, _conVariacion, fechaDeLaCompra: ayer);
             compras.Ejecutar(contexto, informe);
             var almacen = compras.Almacen;
@@ -63,8 +67,19 @@ namespace TestLogistica
             var resultado = EjecutorDeTrabajos.Ejecutar(contexto, trabajo);
             foreach (var traza in resultado.Trazas)
                 informe.Dato(traza);
+            var descartados = 0;
             foreach (var error in resultado.Errores)
-                informe.Comprobar(false, "error del trabajo", error);
+            {
+                if (ErrorDeUnPreasientoAnterior(error, preasientosAnteriores))
+                {
+                    informe.Dato($"descartado, preasiento anterior a la prueba: {error}");
+                    descartados++;
+                }
+                else
+                    informe.Comprobar(false, "error del trabajo", error);
+            }
+            if (descartados > 0)
+                informe.Dato($"{descartados} error(es) de preasientos que ya estaban en la BD antes de la prueba: no cuentan");
 
             var cierre = contexto.Set<CierreContableDtm>().Where(c => c.IdSociedad == sociedad.Id && c.CerradaEl == hoy).OrderByDescending(c => c.Id).FirstOrDefault();
             if (!informe.Comprobar(cierre is not null, $"cierre registrado hasta el {hoy:dd/MM/yyyy}", Ultima(resultado)))
@@ -123,5 +138,16 @@ namespace TestLogistica
         // el trabajo termina sin error y sin cierre si no hay nada que cerrar o la fecha no es válida: lo dice su última traza
         private static string Ultima(EjecutorDeTrabajos.Resultado resultado) =>
             resultado.Trazas.Count == 0 ? "el trabajo no ha dejado trazas" : $"última traza del trabajo: {resultado.Trazas.Last()}";
+
+        // El trabajo anota los fallos al contabilizar como "preasiento {referencia}: ..." (ver ExportacionesDePreasientos): es de un preasiento
+        // anterior si su referencia es una de las que había antes de la prueba
+        private static bool ErrorDeUnPreasientoAnterior(string error, System.Collections.Generic.HashSet<string> anteriores)
+        {
+            const string prefijo = "preasiento ";
+            if (string.IsNullOrEmpty(error) || !error.StartsWith(prefijo, StringComparison.CurrentCultureIgnoreCase))
+                return false;
+            var referencia = error.Substring(prefijo.Length).Split(new[] { ' ', ':', ',' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            return referencia is not null && anteriores.Contains(referencia);
+        }
     }
 }

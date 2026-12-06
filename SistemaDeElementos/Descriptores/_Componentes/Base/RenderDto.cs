@@ -346,7 +346,24 @@ namespace MVCSistemaDeElementos.Descriptores
                 otros.Add("clases", enumCssControles.EtiquetaDerecha.Render());
             otros.Add(nameof(IUPropiedadAttribute.Ayuda), descriptorControl.Atributos.Ayuda.Replace("[Negocio]", tabla.Negocio.ConArticulo()));
 
-            return ControlHtml.RenderEtiqueta(descriptorControl.IdHtml, $"{tabla.IdHtml}_{i}_{j}_lbl_{descriptorControl.Atributos.Posicion}", descriptorControl.Atributos.Etiqueta, otros);
+            return ControlHtml.RenderEtiqueta(descriptorControl.IdHtml, $"{tabla.IdHtml}_{i}_{j}_lbl_{descriptorControl.Atributos.Posicion}", EtiquetaDelControl(tabla, descriptorControl), otros);
+        }
+
+        // El restrictor con el elemento al que pertenece un detalle (IdElemento de EsUnDetalleDto, con la etiqueta genérica "Elemento") se
+        // titula con el negocio del elemento: el del expansor desde el que se abre la modal de crear o editar el detalle (p. ej. "Documento de
+        // venta" en las líneas de un documento de venta). Si no se sabe el negocio se deja la etiqueta del Dto
+        private static string EtiquetaDelControl(DescriptorDeTabla tabla, DescriptorDeControlDeLaTabla descriptorControl)
+        {
+            var etiqueta = descriptorControl.Atributos.Etiqueta;
+            if (descriptorControl.Atributos.TipoDeControl != enumTipoControl.RestrictorDeEdicion
+                || descriptorControl.propiedad != nameof(EsUnDetalleDto.IdElemento).ToLower()
+                || etiqueta != "Elemento"
+                || tabla.Padre is not DescriptorDeExpansor expansor
+                || expansor.IdNegocio == 0)
+                return etiqueta;
+
+            var negocio = NegociosDeSe.ToEnumerado(expansor.IdNegocio);
+            return negocio == enumNegocio.No_Definido ? etiqueta : negocio.Singular();
         }
 
         //

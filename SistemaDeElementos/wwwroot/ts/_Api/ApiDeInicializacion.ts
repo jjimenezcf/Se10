@@ -31,7 +31,8 @@
     }
 
     export function InicializarEditores(panel: HTMLDivElement): void {
-        let editores: NodeListOf<HTMLInputElement> = panel.querySelectorAll(`input[${atControl.tipo}='${ltrTipoControl.Editor}']`) as NodeListOf<HTMLInputElement>;
+        // también los filtros de texto (FiltroConEditor: observación, archivo, estados... de las modales de filtrado)
+        let editores: NodeListOf<HTMLInputElement> = panel.querySelectorAll(`input[${atControl.tipo}='${ltrTipoControl.Editor}'], input[${atControl.tipo}='${ltrTipoControl.ConEditor}']`) as NodeListOf<HTMLInputElement>;
         for (var i = 0; i < editores.length; i++) {
             var editor = editores[i] as HTMLInputElement;
             if (editor.hasAttribute(atControl.valorPorDefecto))

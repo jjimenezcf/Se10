@@ -184,6 +184,10 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<TrazasDeUnaVentaDtm>().Cast<TrazaDtm>();
                 case enumNegocio.DevolucionVenta:
                     return contexto.Set<TrazasDeUnaDevolucionDeVentaDtm>().Cast<TrazaDtm>();
+                case enumNegocio.SalidaObra:
+                    return contexto.Set<TrazasDeUnaSalidaDeObraDtm>().Cast<TrazaDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<TrazasDeUnaDevolucionDeObraDtm>().Cast<TrazaDtm>();
             }
 
             throw new Exception($"Se debe indicar como obtener las trazas del negocio: {negocio}");

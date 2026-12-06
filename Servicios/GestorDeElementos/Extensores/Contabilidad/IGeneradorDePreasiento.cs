@@ -4,6 +4,8 @@ using ServicioDeDatos.Terceros;
 using System;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
+using Gestor.Errores;
 using Utilidades;
 
 namespace GestorDeElementos.Extensores.Contabilidad
@@ -17,6 +19,41 @@ namespace GestorDeElementos.Extensores.Contabilidad
 
         public bool RespetarFechacontable { get; set; }
 
+        // ContaSol y Odoo exigen que las cuentas tengan exactamente los dígitos de su plan: se alarga o se acorta el último bloque
+        // de ceros de la cuenta (4000000001 con 8 dígitos --> 40000001, 475101 --> 47510001)
+        protected static string AjustarCuenta(string cuenta, int digitos, enumSistemaContable sistema)
+        {
+            if (cuenta.IsNullOrEmpty() || !cuenta.All(char.IsDigit))
+                GestorDeErrores.Emitir($"La cuenta '{cuenta}' no es una cuenta contable válida para {sistema}");
+
+            if (cuenta.Length == digitos)
+                return cuenta;
+
+            var fin = cuenta.LastIndexOf('0');
+            if (fin < 0)
+            {
+                if (cuenta.Length > digitos)
+                    GestorDeErrores.Emitir($"La cuenta '{cuenta}' tiene más de {digitos} dígitos y no se puede ajustar a las cuentas de {sistema}");
+                return cuenta.PadRight(digitos, '0');
+            }
+
+            if (cuenta.Length < digitos)
+                return cuenta.Insert(fin, new string('0', digitos - cuenta.Length));
+
+            var inicio = fin;
+            while (inicio > 0 && cuenta[inicio - 1] == '0') inicio--;
+            var sobran = cuenta.Length - digitos;
+            if (sobran > fin - inicio + 1)
+                GestorDeErrores.Emitir($"La cuenta '{cuenta}' no se puede ajustar a los {digitos} dígitos de las cuentas de {sistema}");
+            return cuenta.Remove(inicio, sobran);
+        }
+
+        // Fecha con la que se contabiliza el preasiento: la indicada para el lote o la del preasiento, o la del trimestre si no se respeta
+        protected DateTime FechaDelAsiento(PreasientoDtm preasiento)
+        {
+            var fecha = FechaContable ?? preasiento.FechaContable;
+            return (RespetarFechacontable ? fecha : LoteContableConNcs.ObtenerFechaContableParaElTrimestre(fecha)).Date;
+        }
     }
 
     public abstract class GeneradorBaseNcs : GeneradorDePreasiento

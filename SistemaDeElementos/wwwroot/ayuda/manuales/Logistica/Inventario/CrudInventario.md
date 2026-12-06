@@ -28,13 +28,26 @@ Pulsando el material se abre su ficha.
 ### ...para vender un material desde el inventario?
 
 Seleccione la fila del material y, en el menú contextual, **Venta de material**. Se proponen el almacén, el material, la fecha de hoy y
-el precio de venta del material. Indique:
+la **Tarifa** (el precio de venta del material). Indique:
 
 - **Cliente**, **Fecha** (no posterior a hoy ni anterior al último cierre contable) y **Cantidad** (como mucho el stock a esa fecha).
 - **Servido**: tras crear el documento de venta lo sirve (sale del almacén).
 - **Facturar**: además crea la prefactura (marcarlo marca *Servido*; desmarcar *Servido* desmarca *Facturar*).
 
 Se crea el **documento de venta** con su línea y se abre en otra pestaña (o la prefactura, si se ha facturado). El inventario se recarga.
+
+### ...para sacar un material a la obra de un expediente desde el inventario?
+
+Seleccione la fila del material y, en el menú contextual, **Salida a obra** (sólo el almacenero). Se proponen el almacén, el material y
+la fecha de hoy. Indique:
+
+- **Expediente**: a qué obra va (sólo los de la sociedad del almacén, en una etapa en la que se le puedan asociar presupuestos o en
+  ejecución).
+- **Fecha de salida** (no posterior a hoy y posterior al último cierre contable) y **Cantidad** (como mucho el stock a esa fecha).
+- **Coste** es informativo: el precio medio del material en el almacén a esa fecha, que es al que sale. Se recalcula al cambiar la fecha.
+
+Se crea la **salida de obra** con su línea, se sirve (sale del almacén, con su preasiento si procede) y queda cerrada; se abre en otra
+pestaña y el inventario se recarga.
 
 ### ...para preparar un recuento?
 

@@ -1,6 +1,8 @@
--- Ejecutar contra cada una de las 8 BD de negocio (empezando por SE_JHM).
--- Orden: 1) crea los 3 PA de este fichero, 2) lanza los EXEC del final.
+-- Ejecutar contra cada una de las 8 BD de negocio, con copia de seguridad previa: las calles fusionadas se borran.
+-- Orden: 1) crea los 4 PA de este fichero, 2) lanza los EXEC del final EN ESE ORDEN.
 -- Es seguro relanzarlo: cada PA es idempotente (si no encuentra duplicados/pares, no hace nada).
+-- Calles con el mismo nombre en un municipio pero distinto tipo de vía (Calle Mayor / Plaza Mayor) son calles
+-- distintas y NO se fusionan. La única excepción es Carril -> Carretera.
 
 CREATE OR ALTER PROCEDURE CALLEJERO.UnificarTiposDeVia
 AS
@@ -100,7 +102,7 @@ BEGIN
       AND NOT EXISTS (SELECT 1 FROM CALLEJERO.CALLE_ZONA d WHERE d.ID_CALLE = @IdDestino AND d.ID_ZONA = o.ID_ZONA);
     DELETE FROM CALLEJERO.CALLE_ZONA WHERE ID_CALLE = @IdOrigen;
 
-    -- Las 19 tablas de direcciones (sin restricciones de unicidad sobre ID_CALLE, repunte directo)
+    -- Las 20 tablas de direcciones (sin restricciones de unicidad sobre ID_CALLE, repunte directo)
     UPDATE TERCEROS.ABOGADO_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
     UPDATE TERCEROS.INTERLOCUTOR_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
     UPDATE TERCEROS.PERSONA_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
@@ -119,6 +121,7 @@ BEGIN
     UPDATE VENTA.FACTURA_EMT_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
     UPDATE VENTA.PARTE_TR_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
     UPDATE TAREA.TAREA_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
+    UPDATE LOGISTICA.ALMACEN_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
     UPDATE VENTA.PLANIFICACION_VENTA_DIRECCION SET ID_CALLE = @IdDestino WHERE ID_CALLE = @IdOrigen;
 
     DELETE FROM CALLEJERO.CALLE WHERE ID = @IdOrigen;
@@ -174,13 +177,23 @@ BEGIN
     BEGIN TRY
         BEGIN TRANSACTION;
 
-        -- Ganador por cada (ID_MUNICIPIO, NOMBRE) duplicado: el ID más bajo (el más antiguo)
+        -- Duplicada = mismo municipio, mismo NOMBRE de tipo de vía (aunque sean registros distintos de TIPO_VIA)
+        -- y mismo nombre. Sobrevive la que cuelga del tipo de vía con más calles (el que ganará en
+        -- UnificarTiposDeVia) y, a igualdad, la de ID más bajo.
         DECLARE @Pares TABLE (IdOrigen INT PRIMARY KEY, IdDestino INT);
 
-        ;WITH Grupos AS (
-            SELECT ID,
-                   MIN(ID) OVER (PARTITION BY ID_MUNICIPIO, NOMBRE) AS IdGanador
+        ;WITH Uso AS (
+            SELECT ID_TIPO_DE_VIA, COUNT(*) AS NumCalles
             FROM CALLEJERO.CALLE
+            GROUP BY ID_TIPO_DE_VIA
+        ),
+        Grupos AS (
+            SELECT c.ID,
+                   FIRST_VALUE(c.ID) OVER (PARTITION BY c.ID_MUNICIPIO, t.NOMBRE, c.NOMBRE
+                                           ORDER BY u.NumCalles DESC, t.ID ASC, c.ID ASC) AS IdGanador
+            FROM CALLEJERO.CALLE c
+            INNER JOIN CALLEJERO.TIPO_VIA t ON t.ID = c.ID_TIPO_DE_VIA
+            INNER JOIN Uso u ON u.ID_TIPO_DE_VIA = t.ID
         )
         INSERT INTO @Pares (IdOrigen, IdDestino)
         SELECT ID, IdGanador
@@ -207,17 +220,29 @@ BEGIN
 END
 GO
 
--- ================== EJECUCIÓN (contra SE_JHM) ==================
+-- ================== EJECUCIÓN ==================
+-- Primero las calles repetidas: así UnificarTiposDeVia puede mover el resto al tipo ganador sin colisiones
+EXEC CALLEJERO.UnificarCallesDuplicadas;
 EXEC CALLEJERO.UnificarTiposDeVia;
 EXEC CALLEJERO.UnificarCarrilEnCarretera;
-EXEC CALLEJERO.UnificarCallesDuplicadas;
 
-SELECT Repeticiones, COUNT(*) AS NumGrupos
-FROM (
-    SELECT ID_MUNICIPIO, NOMBRE, COUNT(*) AS Repeticiones
-    FROM CALLEJERO.CALLE
-    GROUP BY ID_MUNICIPIO, NOMBRE
-    HAVING COUNT(*) > 1
-) x
-GROUP BY Repeticiones
-ORDER BY Repeticiones;
+-- Debe salir vacío: tipos de vía repetidos
+SELECT NOMBRE, COUNT(*) AS Repeticiones
+FROM CALLEJERO.TIPO_VIA
+GROUP BY NOMBRE
+HAVING COUNT(*) > 1;
+
+-- Debe salir vacío: calles repetidas
+SELECT c.ID_MUNICIPIO, t.NOMBRE AS TipoDeVia, c.NOMBRE, COUNT(*) AS Repeticiones
+FROM CALLEJERO.CALLE c
+INNER JOIN CALLEJERO.TIPO_VIA t ON t.ID = c.ID_TIPO_DE_VIA
+GROUP BY c.ID_MUNICIPIO, t.NOMBRE, c.NOMBRE
+HAVING COUNT(*) > 1;
+
+-- Informativo: mismo nombre en un municipio con distinto tipo de vía (se conservan)
+SELECT c.ID_MUNICIPIO, c.NOMBRE, STRING_AGG(CAST(t.NOMBRE AS NVARCHAR(MAX)), ', ') AS TiposDeVia
+FROM CALLEJERO.CALLE c
+INNER JOIN CALLEJERO.TIPO_VIA t ON t.ID = c.ID_TIPO_DE_VIA
+GROUP BY c.ID_MUNICIPIO, c.NOMBRE
+HAVING COUNT(*) > 1
+ORDER BY c.ID_MUNICIPIO, c.NOMBRE;

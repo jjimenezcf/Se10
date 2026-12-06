@@ -11,6 +11,17 @@ cuentas de los **preasientos**.
 Todas sus líneas de base han de tener naturaleza, y la naturaleza su **cuenta de gasto** (facturas recibidas) o **de ingreso** (emitidas).
 Si falta la cuenta, el preasiento no se genera.
 
+### ...para que un unitario se pueda mover en un almacén?
+
+Su naturaleza ha de ser de la clase **Material**: sólo los materiales entran y salen de los almacenes (compras a almacén, ventas,
+salidas de obra, regularizaciones) y tienen apuntes de existencias en los preasientos de almacén. Los servicios y la mano de obra no.
+
+### ¿Por qué no me deja cambiar la clase de una naturaleza?
+
+Una naturaleza de la clase **Material** no puede pasar a otra clase si alguno de sus unitarios tiene **movimientos de almacén**: el
+mensaje indica algunos de esos unitarios. Si de verdad hay que cambiarla, cree una naturaleza nueva para lo que no es material y
+asígnesela a los unitarios que correspondan. El cambio contrario (de otra clase a Material) sí se permite.
+
 ---
 
 #### Detalle técnico

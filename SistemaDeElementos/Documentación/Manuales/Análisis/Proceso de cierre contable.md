@@ -9,8 +9,8 @@ se indican los puntos abiertos.
 
 ```
 DOCUMENTOS ──► PREASIENTOS ──► CIERRE CONTABLE ──► LOTE CONTABLE ──► CONTABILIDAD
-(facturas,     (SPR: Pendiente)  (sociedad, desde    (ficheros NCS     (NCS / ContaSol)
- cobros,                          último cierre       o ContaSol)
+(facturas,     (SPR: Pendiente)  (sociedad, desde    (ficheros NCS     (NCS / ContaSol / Odoo)
+ cobros,                          último cierre       ContaSol, Odoo)
  pagos,                           hasta fecha)        preasientos:
  almacén)                                             SPR: Contabilizado
 ```
@@ -20,7 +20,7 @@ flowchart LR
     D[Documentos de la sociedad<br/>facturas, cobros, pagos, almacén] -- según parámetros SPR_Generar_Preasiento_De_xxx --> P[Preasientos<br/>SPR: Pendiente]
     P --> C[Cierre contable<br/>desde el último cierre<br/>hasta la fecha elegida]
     C --> L[Lote contable<br/>LPR: Pendiente]
-    L -- ficheros generados según SPR_Contabilizar_En --> X[(Contabilidad<br/>NCS / ContaSol)]
+    L -- ficheros generados según SPR_Contabilizar_En --> X[(Contabilidad<br/>NCS / ContaSol / Odoo)]
     C -- preasientos traspasados --> PC[Preasientos<br/>SPR: Contabilizado]
     L -- Eliminar cierre --> A[Lote LPR: No contabilizado<br/>preasientos desvinculados<br/>vuelven a SPR: Pendiente]
 ```
@@ -45,15 +45,11 @@ devuelve a pendientes de contabilizar.
 En la modal *Crear cierre* solo se ofrecen las sociedades (filtro `FiltroParaSociedadesACerrar`):
 
 - **gestionadas** (tienen al menos un centro gestor),
-- que **no son de autónomos** (su NIF no es de persona física),
 - y de las que el usuario conectado es **interventor**.
 
-**Los autónomos no hacen cierres contables.** Tributan en **estimación directa** y su sistema, por
-ahora, es el de **NCS**: se contabilizan desde las *estimaciones directas* (circuito documental del
-tipo `CAD_Tipo_Para_Estimacion_Directa`, método `EstimacionDirectaEnNcs`), no mediante preasientos.
-Tampoco se cierran las sociedades configuradas en `SPR_Contabilizar_En` con el método de estimación
-directa de NCS (`EsDeEstimacionDirecta`); para todas ellas la *Información contable* de la sociedad no
-está disponible.
+Las de **autónomos** (NIF de persona física) también se cierran, pero **por estimación directa**: no
+usan preasientos, y el cierre genera su estimación directa (apartado 6 ter). Para ellos la *Información
+contable* de la sociedad no está disponible.
 
 ## 4. La parametrización: cómo se generan los preasientos y dónde se contabilizan
 
@@ -68,8 +64,8 @@ contable* (editable si el usuario puede parametrizar, es gestor de la sociedad y
 |---|---|---|
 | CG documental | `SPR_Sociedad_CG_Documental` | Centro gestor de la sociedad donde se crean sus lotes contables |
 | Último cierre | — (se lee del último `CierreContable`) | Solo informativo: fecha hasta la que está cerrada |
-| Contabilizar en | `SPR_Contabilizar_En` | Sistema contable: **NCS** (`ContabilizarEnNcs`) o **ContaSol** (`ContabilizarEnContasol`) |
-| Dígitos | `SPR_Contabilizar_En.Digitos` | Dígitos de las cuentas auxiliares: NCS siempre 11; ContaSol entre 4 y 10 (8 por defecto) |
+| Contabilizar en | `SPR_Contabilizar_En` | Sistema contable: **NCS** (`ContabilizarEnNcs`) , **ContaSol** (`ContabilizarEnContasol`) u **Odoo** (`ContabilizarEnOdoo`) |
+| Dígitos | `SPR_Contabilizar_En.Digitos` | Dígitos de las cuentas auxiliares: NCS siempre 11; ContaSol y Odoo entre 4 y 10 (8 y 6 por defecto) |
 | Plan contable | `SPR_Plan_Contable` | Identificador del plan contable de la sociedad en la contabilidad |
 | Preasientos de emitidas / recibidas / cobros / pagos / almacén | `SPR_Generar_Preasiento_De_FacturaEmitida`, `_FacturaRecibida`, `_Cobro`, `_Pago`, `_Almacen` | Qué documentos de la sociedad generan preasientos (almacén, por defecto no) |
 | Relanzar la activación de preasientos | — | Vuelve a someter *Activar preasientos de la sociedad* si la última activación terminó con errores |
@@ -118,8 +114,8 @@ Desde *Cierres contables* → *Crear cierre*, el usuario indica:
 | Sociedad | Una de las que se pueden cerrar (apartado 3) |
 | Último cierre | Informativo; si nunca se ha cerrado, el **1 de enero del año en curso** |
 | Cerrar hasta | Posterior al último cierre y **no posterior a hoy**; su año es el **ejercicio** que se cierra |
-| Contabilizar en | NCS o ContaSol; si cambia respecto a lo configurado, se actualiza `SPR_Contabilizar_En` |
-| Dígitos | NCS 11 (bloqueado); ContaSol los de la sociedad o 8 |
+| Contabilizar en | NCS, ContaSol u Odoo; si cambia respecto a lo configurado, se actualiza `SPR_Contabilizar_En` |
+| Dígitos | NCS 11 (bloqueado); ContaSol y Odoo los de la sociedad o 8 y 6 |
 
 Antes de someter el trabajo se valida (`SometerCrearCierreContable`):
 
@@ -130,7 +126,7 @@ Antes de someter el trabajo se valida (`SometerCrearCierreContable`):
    cierre (incluido) hasta *Cerrar hasta* (no incluido).
 5. **No quedan pendientes de ejercicios anteriores**: si los hay, hay que darlos por contabilizados o
    cerrar antes ese ejercicio.
-6. Para ContaSol, la sociedad tiene definidas las cuentas de tesorería.
+6. Para ContaSol y Odoo, la sociedad tiene definidas las cuentas de tesorería.
 
 Si todo es correcto se somete el trabajo **Crear cierre contable** a la cola de trabajos.
 
@@ -157,6 +153,8 @@ Al ejecutarse (`TrabajosContables.CrearCierreContable`):
      **vincula los preasientos** y le anexa, bloqueados, los ficheros para la contabilidad:
      - **NCS**: el diario XML y las cuentas de terceros;
      - **ContaSol**: un zip con los ficheros de importación (APU, IVS, IVR, PRO y CLI);
+     - **Odoo**: un zip con los ficheros para su importador estándar (clientes, proveedores, facturas y
+       asientos; ver apartado 6 bis);
    - marca los proveedores y clientes como **migrados** al plan contable de la sociedad;
    - deja en el lote una observación con el enlace al trabajo que lo generó.
 6. **Registra el cierre** (`RegistrarCierre`): sociedad, lote y `CerradaEl` = fecha *hasta*.
@@ -165,10 +163,10 @@ Al ejecutarse (`TrabajosContables.CrearCierreContable`):
 
 ### Paso 4. Traspaso a la contabilidad
 
-- El usuario descarga los ficheros del lote y los importa en NCS o ContaSol.
+- El usuario descarga los ficheros del lote y los importa en NCS, ContaSol u Odoo.
 - Cuando lo ha traspasado, ejecuta en el lote la transición **LPR: Contabilizar** (de *Pendiente* a
   *Contabilizado*).
-- Mientras el lote está abierto se puede **regenerar** (ContaSol) si hubiera que volver a importar.
+- Mientras el lote está abierto se puede **regenerar** (ContaSol y Odoo) si hubiera que volver a importar.
 
 ### Paso 5. Qué queda bloqueado tras el cierre
 
@@ -196,8 +194,106 @@ que somete el trabajo **Eliminar cierre contable**:
      anterior (o el 1 de enero si no hay ninguno).
 3. Los preasientos quedan otra vez **pendientes de contabilizar** y entrarán en el próximo cierre.
 
-> Si el lote ya se había importado en la contabilidad, eliminar el cierre **no borra nada en NCS ni en
-> ContaSol**: hay que deshacer allí el asiento a mano.
+> Si el lote ya se había importado en la contabilidad, eliminar el cierre **no borra nada en NCS,
+> ContaSol ni Odoo**: hay que deshacer allí el asiento a mano.
+
+## 6 bis. El lote de Odoo
+
+Como cada cliente puede tener una versión distinta de Odoo, el lote no usa su API: genera ficheros
+`.xlsx` para su importador estándar (*Importar registros*), que es igual en todas las versiones. El
+zip (`LoteContableConOdoo`) trae un `LEEME.txt` con el orden de importación:
+
+| Fichero | Se importa en | Qué lleva |
+|---|---|---|
+| `Clientes.xlsx` | Contactos | Clientes del lote: nombre, NIF (con prefijo de país) y cuenta a cobrar |
+| `Proveedores.xlsx` | Contactos | Proveedores del lote: nombre, NIF y cuenta a pagar |
+| `Facturas.xlsx` | Contabilidad › Facturas | Facturas emitidas y recibidas, con una línea por base y sus impuestos |
+| `Asientos.xlsx` | Contabilidad › Asientos contables | Cobros, pagos, almacén, expedientes... con sus apuntes al debe o al haber |
+
+**En qué se diferencia de ContaSol**
+
+- **Terceros.** Odoo no usa subcuentas: las de clientes, proveedores y acreedores se agrupan en la
+  cuenta del grupo (sus tres primeros dígitos con los dígitos del plan: `4300000012` → `430000`) y el
+  tercero va en el apunte. Un cliente y un proveedor con el mismo NIF son el mismo contacto de Odoo; van
+  en ficheros separados para que cada uno fije solo su cuenta.
+- **IVA.** Las facturas se importan como facturas de Odoo (no como asientos) para que salgan en sus
+  libros de IVA y modelos. Cada base lleva el impuesto de Odoo de su IVA y, si hay retención, el de la
+  retención (que en Odoo se aplica a todas las líneas, por eso su base ha de ser la de la factura).
+  **Odoo calcula las cuotas**: puede haber diferencias de céntimos si redondea de otra forma.
+- **Rectificativas.** Van como abonos (`out_refund` / `in_refund`) con los importes en positivo.
+- **Numeración.** Las emitidas conservan su número (el declarado en Verifactu); las recibidas llevan el
+  número del proveedor en la referencia y Odoo les pone el suyo.
+- **Reimportar.** Todos los registros llevan identificador externo (`se10_preasiento_<id>`,
+  `se10_apunte_<id>`, `se10_tercero_<NIF>`): volver a importar un lote regenerado actualiza los borradores
+  en lugar de duplicarlos. Lo ya validado en Odoo no se puede modificar.
+
+**Parámetros**
+
+| Parámetro | Para qué sirve |
+|---|---|
+| `SPR_Contabilizar_En` | `{"IdSociedad": n, "Metodo": "ContabilizarEnOdoo", "Nombre": "Contabilidad Odoo", "Digitos": 6}`; se pone desde la *Información contable* de la sociedad o al crear el cierre |
+| `SPR_RegenerarLote_Para` | `{"IdSociedad": n, "Metodo": "RegenerarLoteOdoo", ...}` para poder regenerar sus lotes |
+| `SPR_Impuestos_De_Odoo` | Nombre del impuesto de Odoo de cada IVA (`IvaSoportado` / `IvaRepercutido` con su `IdIva`) y de cada retención (`RetencionSoportada` / `RetencionRepercutida` con su `Porcentaje`). Obligatorio para las facturas; los nombres han de ser únicos en Odoo |
+| `SPR_Diarios_De_Odoo` | Opcional: diario de Odoo (nombre o código) de cada tipo de preasiento; si no se indica, Odoo usa el de por defecto |
+
+**El impuesto de IVA según el ámbito de la operación.** Un mismo IVA de Se10 puede corresponder a impuestos distintos de Odoo según la operación (un 21 % nacional no es el mismo impuesto que una adquisición intracomunitaria del 21 %). Por eso cada fila de IVA de `SPR_Impuestos_De_Odoo` lleva además un `Ambito`, que se deduce de la factura con el mismo criterio que el tipo de operación de NCS:
+
+| Ámbito | Cuándo | En NCS |
+|---|---|---|
+| `Nacional` (si no se indica) | El resto de casos | IV01 |
+| `IntracomunitariaBienes` | Dirección fiscal intracomunitaria y la factura es de materiales | IV02 recibidas / IV04 emitidas |
+| `IntracomunitariaServicios` | Dirección fiscal intracomunitaria y la factura es de servicios | IV20 / IV19 |
+| `Extracomunitaria` | Dirección fiscal extracomunitaria | IV03 / IV05 |
+
+```json
+[
+ {"Clase":"IvaSoportado","IdIva":1,"Impuesto":"IVA 21% (Bienes)"},
+ {"Clase":"IvaSoportado","IdIva":1,"Ambito":"IntracomunitariaBienes","Impuesto":"IVA 21% Adquisición Intracomunitaria. Bienes"},
+ {"Clase":"IvaSoportado","IdIva":1,"Ambito":"IntracomunitariaServicios","Impuesto":"IVA 21% Adquisición Intracomunitaria. Servicios"},
+ {"Clase":"IvaSoportado","IdIva":5,"Impuesto":"IVA 21% ISP"},
+ {"Clase":"RetencionSoportada","Porcentaje":15,"Impuesto":"Retenciones IRPF 15%"}
+]
+```
+
+- Los nombres son de ejemplo: dependen de la versión de Odoo y de su plan contable.
+- La inversión del sujeto pasivo no necesita ámbito: es una clase de IVA de Se10 con su propio `IdIva`, que se relaciona con el impuesto ISP de Odoo (que genera el soportado y el repercutido).
+- Si una factura no nacional no tiene fila para su ámbito el lote da error; no se usa la nacional, porque declararía mal la operación en Odoo.
+- Las retenciones no tienen ámbito: se eligen sólo por su porcentaje.
+- Como en NCS, si es de materiales se decide por factura, no por línea: una intracomunitaria que mezcle bienes y servicios se trata entera como de bienes.
+- La emisión y la recepción de facturas no cambian: el ámbito sale de datos que ya tienen (dirección fiscal y naturalezas).
+
+## 6 ter. El cierre de un autónomo: estimación directa
+
+Un autónomo tributa en **estimación directa** y no genera preasientos. Al elegirlo en la modal *Crear
+cierre*, la contabilidad queda fija en **Contabilidad Ncs** (de momento la estimación directa solo se
+genera para NCS) y el trabajo *Crear cierre contable*, en lugar de traspasar preasientos:
+
+1. **Toma, por cada actividad de estimación directa del autónomo**, sus facturas emitidas, recibidas y
+   pagos **del ejercicio de la fecha de cierre, con fecha anterior a ella** (no incluida, como los
+   preasientos) y que **no están en ninguna estimación**, o solo en estimaciones canceladas. Lo ya
+   estimado no se vuelve a coger, así que el cierre recoge todo lo pendiente hasta esa fecha.
+2. Genera **un único circuito de estimación directa** (`CAD_Tipo_Para_Estimacion_Directa`) con:
+   - **un diario de NCS por actividad** (`DiarioEOS_<empresa>_<ejercicio>_<actividad>.xml`; las
+     actividades sin nada que estimar no lo generan),
+   - **un fichero con los terceros** de todas las actividades, sin repetir.
+3. Vincula al circuito las facturas y pagos estimados y **registra el cierre** con ese circuito como lote.
+
+Todo va en una transacción: si falla una actividad no se genera nada. Si no hay nada que estimar no se
+puede someter el cierre.
+
+**Eliminar el cierre** de un autónomo cancela su estimación directa: sus facturas y pagos se
+desvinculan y vuelven a estar pendientes de estimar. Como en las sociedades, solo se puede eliminar el
+último cierre. Si se anula la estimación desde su mantenimiento, también se elimina su cierre (con la
+misma condición de ser el último).
+
+En la consulta de cierres, los de autónomos cuentan **facturas emitidas, recibidas y pagos estimados**
+(no preasientos), y el enlace al lote abre el mantenimiento de *Estimaciones directas*.
+
+> La acción *Generar estimación directa* del mantenimiento de estimaciones sigue existiendo: genera un
+> circuito por actividad con todo lo pendiente del ejercicio, **sin registrar cierre**. Para tener lo
+> cerrado en un solo sitio conviene usar siempre el cierre contable. Los lotes generados antes desde el
+> mantenimiento se pueden registrar como cierres con el script
+> `Documentación/ScriptSql/Registrar cierres de estimaciones directas.sql`.
 
 ## 7. Estados
 
@@ -243,11 +339,11 @@ Se puede filtrar por sociedad, fecha de cierre y lote.
 | Sociedades que se pueden cerrar | `FiltrosDeSociedades.FiltrarPorSociedadesACerrar` |
 | Validaciones, semáforo, ajuste de fechas, alta y baja del cierre | `GestorDeCierresContables` |
 | Trabajos *Crear cierre contable* y *Eliminar cierre contable* | `TrabajosContables` |
-| Selección de preasientos y generación del lote NCS / ContaSol | `ExportacionesDePreasientos`, `LoteContableConNcs`, `LoteContableConContasol` |
+| Selección de preasientos y generación del lote NCS / ContaSol / Odoo | `ExportacionesDePreasientos`, `LoteContableConNcs`, `LoteContableConContasol`, `LoteContableConOdoo` |
 | Devolver los preasientos a pendiente al cancelar el lote | `ExtensoresDeCircuitosDoc.TrasCancelarCad`, `ExtensorDePreasientos.AnularContabilizacion` |
 | Información contable de la sociedad | `InformacionContableDeSociedadDto`, `ExtensorDeSociedades.InformacionContable` / `PersistirInformacionContable` |
 | Activación de preasientos de una sociedad | `TrabajosContables.ActivarPreasientosDeLaSociedad`, `ActivacionDePreasientos` |
-| Estimación directa de autónomos (NCS) | `ExportacionesDePreasientos.EstimacionDirectaEnNcs` |
+| Estimación directa de autónomos (NCS) | `ExportacionesDePreasientos.EstimacionDirectaEnNcs` (mantenimiento) y `EstimacionDirectaDelCierre` (cierre contable), `EstimacionDirectaNcs` |
 
 ## 10. Puntos a revisar
 
@@ -262,5 +358,8 @@ Se puede filtrar por sociedad, fecha de cierre y lote.
    que deshacer los asientos en la contabilidad externa; se podría pedir confirmación expresa.
 4. **Cambio de sistema contable en el cierre.** Elegir otro sistema en la modal cambia
    `SPR_Contabilizar_En` de la sociedad para siempre, no solo para ese cierre.
-5. **Autónomos en otros sistemas.** Hoy la estimación directa solo está en NCS; si se añadiera otro
-   sistema habría que parametrizar el método de estimación directa por sociedad.
+5. **Autónomos en otros sistemas.** Hoy la estimación directa solo está en NCS; para ContaSol habría
+   que escribir su generador y ofrecerlo en la modal del cierre.
+6. **Estimación directa entre ejercicios.** El cierre de un autónomo solo estima el ejercicio de la
+   fecha de cierre: lo que quedase sin estimar de ejercicios anteriores no entra. Habría que avisar, o
+   impedir el cierre, si quedan facturas o pagos de ejercicios anteriores sin estimar.

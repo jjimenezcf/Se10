@@ -89,6 +89,10 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<ArchivadoresDeUnaVentaDtm>();
                 case enumNegocio.DevolucionVenta:
                     return contexto.Set<ArchivadoresDeUnaDevolucionDeVentaDtm>();
+                case enumNegocio.SalidaObra:
+                    return contexto.Set<ArchivadoresDeUnaSalidaDeObraDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<ArchivadoresDeUnaDevolucionDeObraDtm>();
                 case enumNegocio.Gasto:
                     return contexto.Set<ArchivadoresDeUnGastoDtm>();
             }
@@ -160,6 +164,10 @@ namespace GestorDeElementos.Extensores
                     return contexto.Set<ArchivosDeUnaVentaDtm>();
                 case enumNegocio.DevolucionVenta:
                     return contexto.Set<ArchivosDeUnaDevolucionDeVentaDtm>();
+                case enumNegocio.SalidaObra:
+                    return contexto.Set<ArchivosDeUnaSalidaDeObraDtm>();
+                case enumNegocio.DevolucionObra:
+                    return contexto.Set<ArchivosDeUnaDevolucionDeObraDtm>();
                 case enumNegocio.Almacen:
                     return contexto.Set<ArchivosDeUnAlmacenDtm>();
             }

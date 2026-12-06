@@ -37,6 +37,7 @@ namespace SistemaDeElementos.Inicializador
                 var gestor = GestorDePermisosDeUnRol.Gestor(contexto, contexto.Mapeador);
                 foreach (var (ruta, vistas) in RolesFuncionales())
                     CrearRolSiNoExiste(contexto, gestor, ruta, vistas);
+                DefinirCaracteristicas(contexto);
                 contexto.Commit(tran);
             }
             catch
@@ -49,6 +50,15 @@ namespace SistemaDeElementos.Inicializador
                 contexto.CerrarTraza();
                 contexto.DatosDeConexion.CreandoModelo = false;
             }
+        }
+
+        // Permisos de las características ("CARACTERISTICA: <descripción>", clase Caracteristica, tipo Acceso), uno por cada valor de
+        // enumCaracteristica: así están disponibles para asignarlos a roles o como permisos directos de un puesto desde que se inicializa el
+        // entorno. No se crea ningún rol para ellos: cada instalación decide en qué roles van (p.ej. el del almacenero)
+        public static void DefinirCaracteristicas(ContextoSe contexto)
+        {
+            foreach (var caracteristica in System.Enum.GetValues<enumCaracteristica>())
+                GestorDePermisos.CrearObtener(contexto, caracteristica);
         }
 
         // si el rol ya existe no se toca: sus permisos pueden haberse ajustado a mano
@@ -147,11 +157,13 @@ namespace SistemaDeElementos.Inicializador
             ConfiguracionDeProceso(ModuloDeVentas, enumNegocio.RemesaFae.MenuConfiguaracion(), enumVistas.Ventas.TipoDeRemesaFae),
 
             // Logística
-            Rol(Ruta(ModuloDeLogistica), enumVistas.Logistica.Almacenes, enumVistas.Logistica.Pedidos, enumVistas.Logistica.Ventas, enumVistas.Logistica.DevolucionesDeVenta, enumVistas.Logistica.Regularizaciones, enumVistas.Logistica.MovimientosDeAlmacen, enumVistas.Logistica.Inventario),
+            Rol(Ruta(ModuloDeLogistica), enumVistas.Logistica.Almacenes, enumVistas.Logistica.Pedidos, enumVistas.Logistica.Ventas, enumVistas.Logistica.DevolucionesDeVenta, enumVistas.Logistica.SalidasDeObra, enumVistas.Logistica.DevolucionesDeObra, enumVistas.Logistica.Regularizaciones, enumVistas.Logistica.MovimientosDeAlmacen, enumVistas.Logistica.Inventario),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Almacen.MenuConfiguaracion(), enumVistas.Logistica.TipoDeAlmacen),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Pedido.MenuConfiguaracion(), enumVistas.Logistica.TipoDePedido),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Venta.MenuConfiguaracion(), enumVistas.Logistica.TipoDeVenta),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.DevolucionVenta.MenuConfiguaracion(), enumVistas.Logistica.TipoDeDevolucionDeVenta),
+            ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.SalidaObra.MenuConfiguaracion(), enumVistas.Logistica.TipoDeSalidaDeObra),
+            ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.DevolucionObra.MenuConfiguaracion(), enumVistas.Logistica.TipoDeDevolucionDeObra),
             ConfiguracionDeProceso(ModuloDeLogistica, enumNegocio.Regularizacion.MenuConfiguaracion(), enumVistas.Logistica.TipoDeRegularizacion),
 
             // Gastos

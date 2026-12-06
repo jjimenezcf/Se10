@@ -23,7 +23,7 @@ flowchart LR
 | Pieza | Tabla | Qué es |
 |---|---|---|
 | **Permiso** | `SEGURIDAD.PERMISO` | Llave que protege **un** objeto en **un** modo de acceso. Tiene una *clase* (qué protege) y un *tipo* (en qué modo). Los crea el sistema automáticamente al crear el objeto: no se dan de alta a mano. |
-| **Clase de permiso** | `SEGURIDAD.CLASE_PERMISO` | Qué tipo de objeto protege: `Vista`, `Negocio`, `Tipo`, `CentroGestor`, `Estado`, `Transicion`, `Elemento`, `Agenda`, `Certificado`, `Buzon`, `Plantilla`, `Exportacion` (existen también `Menu` y `Funcion`, sin uso hoy). |
+| **Clase de permiso** | `SEGURIDAD.CLASE_PERMISO` | Qué tipo de objeto protege: `Vista`, `Negocio`, `Tipo`, `CentroGestor`, `Estado`, `Transicion`, `Elemento`, `Agenda`, `Certificado`, `Buzon`, `Plantilla`, `Exportacion`, `Caracteristica` (existen también `Menu` y `Funcion`, sin uso hoy). |
 | **Tipo de permiso** | `SEGURIDAD.TIPO_PERMISO` | El modo de acceso que da: `Administrador`, `Interventor`, `Gestor`, `Consultor` (seguridad de datos) o `Acceso` (seguridad funcional). |
 | **Rol** | `SEGURIDAD.ROL` | Agrupa permisos que van juntos (p.ej. "Gestor de pedidos"). Un permiso puede estar en varios roles. |
 | **Puesto de trabajo** | `SEGURIDAD.PUESTO` | Lo que se asigna a los usuarios. Pertenece a un **centro gestor** (se muestra como `CG: Nombre`). Recibe permisos de dos formas: por sus **roles** y por **permisos directos** (`PERMISO_DIRECTOS`), para casos sueltos como un buzón concreto. |
@@ -48,6 +48,7 @@ El nombre permite saber qué protege cada permiso al montar los roles:
 | Elemento | `<NEGOCIO>.ELEMENTO (<modo>): <referencia>` | |
 | Agenda | `AGENDA (<modo>): <agenda>` | consultor, gestor e interventor |
 | Plantilla | `<NEGOCIO>.PLANTILLA: <plantilla>` | |
+| Característica | `CARACTERISTICA: <característica>` | `CARACTERISTICA: Almacenero` |
 
 ## Modos de acceso a los datos
 
@@ -144,6 +145,44 @@ Para aplicar una transición manual el usuario necesita su permiso `<NEGOCIO>.TR
 
 Al otorgar el permiso de un negocio en un CG se otorga también en **todos sus CG dependientes** (`PermisosPorCgSql.Otorgar`). Dar acceso a un CG padre da acceso a toda su rama.
 
+### 2.6 Características: lo que puede hacer un usuario por su función
+
+Algunas reglas de negocio no dependen del tipo, del CG ni del estado del registro, sino de **la función de la persona** que lo trabaja.
+Por ejemplo, en una salida de obra cualquiera con acceso puede cumplimentar el pedido de material, pero sólo el almacenero puede
+servirlo; y sólo él da entrada en el almacén a una compra, la devuelve al proveedor o regulariza el stock. Para eso están los permisos
+de la clase **Caracteristica** (tipo `Acceso`):
+
+| Característica | Permiso | Qué habilita |
+|---|---|---|
+| Almacenero | `CARACTERISTICA: Almacenero` | Todo lo que mueve el stock de un almacén. En las **compras**: dar entrada en el almacén a una entrega (recepcionar una línea con destino almacén o *Dar por entregado*), devolver al proveedor lo entregado en el almacén y cancelar esas entregas o devoluciones (las entregas a la obra de un expediente no la necesitan). En las **regularizaciones** (inventario inicial, recuentos y ajustes de precio): crearlas, modificarlas o borrarlas, cambiar sus líneas, aplicar sus transiciones y preparar, importar o aplicar el recuento. En las **salidas de obra**: servir (todo, una línea o parte), añadir o cambiar líneas una vez solicitada la salida o mientras se sirve, anular salidas y devolver o anular sobrantes. Un almacenero puede servir una salida aún en cumplimentación; quien no lo es la envía al almacén con *DSO: Solicitar*. |
+
+- **Cómo se crean**: al inicializar el entorno (`InzRolesFuncionales.DefinirCaracteristicas`, junto a los roles AFB) se crea el
+  permiso de cada valor de `enumCaracteristica`; los maestros del negocio que la usa también lo aseguran (p.ej. *Maestros de salidas de
+  obra* con `CARACTERISTICA: Almacenero`). No se dan de alta a mano ni se crea ningún rol para ellas: cada instalación decide en qué
+  roles van.
+- **La característica no da acceso al almacén**: es global (no va por CG). Todo movimiento de un almacén (entrada o devolución de una
+  compra, movimientos de un recuento, servir a obra o devolver un sobrante, salida por venta, y anularlos) exige **gestionar ese
+  almacén**, sea o no almacenero, según el modo de acceso estándar: permiso de gestor de su CG (`CENTROGESTOR (Gestor): Almacenes - <CG>`)
+  junto con el de gestor de su tipo (`ALMACEN.TIPO (Gestor): <tipo>`) y su estado, o permiso de gestor sobre el almacén concreto
+  (`ALMACEN.ELEMENTO (Gestor): <almacén>`). Así, con dos almaceneros, uno con el CG1 y otro con el CG2, cada uno sólo mueve el stock
+  de los almacenes que gestiona (`ExtensorDeAlmacenes.ValidarQueEsGestor`, llamado desde `GestorDeMovimientosDeAlmacen`).
+- **Cómo se asignan**: como cualquier otro permiso. Lo habitual es meterlo en un **rol** (p.ej. "Almacenero de Murcia") y dar el rol a
+  los **puestos** de los almaceneros; también se puede dar como **permiso directo** de un puesto. El usuario la tiene si alguno de sus
+  puestos la tiene. Los administradores las tienen todas.
+- **Cómo se comprueban**: en el servidor, con `contexto.TieneLaCaracteristica(enumCaracteristica.X)` (`ExtensorDeCaracteristicas`),
+  que mira los permisos efectivos del usuario (`USUARIO_PERMISO`). Como esa vista se calcula al vuelo, **no hace falta esperar al
+  trabajo de generar seguridad**. Lo leído se guarda en la caché `CacheDe.Permisos_Caracteristica` (índice el id del usuario, valor la
+  lista de ids de sus permisos de característica), que se vacía al dar o quitar **roles o permisos directos a un puesto**, **permisos a
+  un rol** o **puestos a un usuario** (y con el vaciado general de cachés de permisos): el cambio se nota en la siguiente petición. La
+  interfaz sólo desactiva los iconos y opciones: quien decide es el servidor, que explica por qué no se puede.
+- **Lo que no sustituyen**: la característica se suma a la seguridad de datos, no la reemplaza. El almacenero necesita además el tipo y
+  el CG de las salidas de obra en modo gestor y los permisos de los estados en los que trabaja (*DSO: Solicitado* y *DSO: Sirviendo*)
+  para poder añadir líneas o servir en ellos.
+- **Añadir una característica nueva**: un valor más en `enumCaracteristica` (`ServicioDeDatos/Seguridad/Enumerados.cs`) con su
+  `Description` y comprobarla en el gestor o extensor donde aplique la regla. Su permiso lo crea sola la inicialización del entorno (recorre
+  `enumCaracteristica`); si el negocio la necesita antes, sus maestros pueden asegurarlo con `GestorDePermisos.CrearObtener(contexto,
+  enumCaracteristica.X)`.
+
 ## 3. Cómo se calcula: permisos materializados y trabajos
 
 Para que las consultas sean rápidas, la seguridad de datos no se calcula sobre la marcha a partir de puestos y roles: se **materializa por usuario** en estas tablas, que son las que consultan `ApiDePermisos` y `FiltrarPorSeguridad`:
@@ -216,6 +255,9 @@ Con los permisos de **estado** y **transición** se reparte un mismo tipo entre 
 
 Un usuario sin el permiso del estado ve el registro en consulta aunque sea gestor del tipo y del CG.
 
+Cuando una acción que no es una transición (servir, devolver...) la ha de hacer sólo una función concreta, se usa una **característica**
+(ver 2.6): por ejemplo, en las salidas de obra el rol del almacenero lleva, además de sus estados y transiciones, `CARACTERISTICA: Almacenero`.
+
 ### Procedimiento para definir la seguridad de una instalación
 
 1. **Inventario de negocios**: qué negocios se usan, con qué **tipos**, qué **flujos** (ver `ayuda/procesos/<Negocio>/*.md`) y en qué **CG**.
@@ -238,5 +280,6 @@ Un usuario sin el permiso del estado ve el registro en consulta aunque sea gesto
 | Acceso a vistas | `ApiController.PrepararCrud`, `GestorDeVistaMvc.TienePermisos` |
 | Menú por usuario | `ModeloDeDatos/BD/ENTORNO/Functions/ARBOL_MENU_POR_USUARIO.sql` |
 | Permisos efectivos del usuario | `ModeloDeDatos/BD/ENTORNO/Views/USUARIO_PERMISO.sql` |
+| Características del usuario y su caché | `Servicios/GestorDeElementos/Extensores/Seguridad/ExtensorDeCaracteristicas.cs`, `enumCaracteristica` en `ServicioDeDatos/Seguridad/Enumerados.cs` |
 | Creación y nombre de los permisos | `GestoresDeNegocio/Seguridad/GestorDePermisos.cs` |
 | Trabajos de cálculo de la seguridad | `GestoresDeNegocio/Entorno/TrabajosDeEntorno.cs` y los `GenerarSeguridad*` de `GestorDeNegocios`, `GestorDeTiposDeElemento`, `GestorDeCentrosGestores`, `GestorDeEstados`, `GestorDeTransiciones`, `GestorDePemisosDelElemento` |

@@ -34,6 +34,11 @@ namespace ServicioDeDatos.Expediente
         public const string SelectorParaUnaFacturaRec = nameof(SelectorParaUnaFacturaRec);
         public const string SelectorParaFiltrarFacturasRec = nameof(SelectorParaFiltrarFacturasRec);
         public const string SelectorParaUnPedido = nameof(SelectorParaUnPedido);
+        // selector del expediente de una salida de almacén (salida de obra): restrictor fijo con las etapas en las que se le puede servir, la
+        // búsqueda por el texto escrito (buscarPor) y el almacén elegido (IdAlmacenDeLaSalida, obligatorio): sólo expedientes de su sociedad
+        public const string SelectorParaSalidaDeAlmacen = nameof(SelectorParaSalidaDeAlmacen);
+        public const string FiltraParaSalidaDeAlmacen = nameof(FiltraParaSalidaDeAlmacen);
+        public const string IdAlmacenDeLaSalida = nameof(IdAlmacenDeLaSalida);
 
         public const string ExpedieteNoJuridico = nameof(ExpedieteNoJuridico);
     }
