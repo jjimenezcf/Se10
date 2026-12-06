@@ -145,7 +145,7 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
 
   En JSON la barra invertida se escribe doble (`\\`). El ejemplo de arriba usa `SQLEXPRESS`; si tu equipo tiene la instancia por defecto, cámbialo a `localhost` o la conexión fallará.
 - Las secciones de correo (`ServidorDeCorreo`, `DatosIniciales` completa) están descritas en el `README.md`; son opcionales para arrancar.
-- Para que Git no suba tu fichero por error: `git update-index --assume-unchanged SistemaDeElementos\appsettings.json` (ver `appsettings-ignorar.bat`).
+- `SistemaDeElementos/appsettings.json` ya está en `.gitignore`, así que Git no lo subirá. No ejecutes `git update-index --assume-unchanged` ni `appsettings-ignorar.bat`: el fichero no está versionado y el comando da error.
 
 No hace falta crear la base de datos a mano: en el **primer arranque** la aplicación crea la BD, aplica las migraciones y carga los datos iniciales si no detecta datos previos. El usuario de SQL Server debe poder crear bases de datos (por ejemplo `dbcreator`, o autenticación integrada de Windows con tu usuario).
 
@@ -182,9 +182,18 @@ jlink --version
 
 ### 4.2 Librerías DSS 6.4 → `lib\`
 
-1. Descarga el paquete *DSS demo bundle 6.4* desde  
-   https://ec.europa.eu/digital-building-blocks/DSS/webapp-demo/downloads  
-   y descomprímelo (por ejemplo en `C:\Temp\dss-demo-bundle-6.4`).
+1. Descarga el paquete *DSS demo bundle 6.4* (~600 MB) del repositorio de artefactos de la Comisión Europea y descomprímelo en `C:\Temp\dss-demo-bundle-6.4`:
+
+```powershell
+mkdir C:\Temp -Force | Out-Null
+cd C:\Temp
+curl.exe -L -o dss-demo-bundle-6.4.zip https://ec.europa.eu/digital-building-blocks/artifact/repository/esignaturedss/eu/europa/ec/joinup/sd-dss/dss-demo-bundle/6.4/dss-demo-bundle-6.4.zip
+mkdir dss-demo-bundle-6.4 -Force | Out-Null
+tar -xf dss-demo-bundle-6.4.zip -C dss-demo-bundle-6.4
+```
+
+   La antigua página `.../DSS/webapp-demo/downloads` ya no existe (da error 404). Si este enlace cambia, las versiones están en  
+   https://ec.europa.eu/digital-building-blocks/artifact/service/rest/repository/browse/esignaturedss/eu/europa/ec/joinup/sd-dss/dss-demo-bundle/
 2. Ejecuta el script que copia las librerías necesarias, indicándole la carpeta donde descomprimiste el paquete:
 
 ```powershell
