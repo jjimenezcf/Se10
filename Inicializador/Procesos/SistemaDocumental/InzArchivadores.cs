@@ -1,3 +1,4 @@
+using GestorDeElementos.Extensores;
 using GestoresDeNegocio.SistemaDocumental;
 using ServicioDeDatos;
 using ServicioDeDatos.Negocio;
@@ -37,8 +38,9 @@ namespace Inicializador.SistemaDocumental
             GestorDeTiposDeArchivadores.DefinirTipoPapelera(contexto);
 
             // se crean con su valor por defecto sólo si no existen: si en un cliente se cambian, se respeta su valor
-            enumNegocio.Archivador.Parametro(enumParametrosDeArchivadores.ARC_Papelera_Habilitada, crearParametro: true, valorPorDefecto: true);
-            enumNegocio.Archivador.Parametro(enumParametrosDeArchivadores.ARC_Meses_En_Papelera, crearParametro: true, valorPorDefecto: 6);
+            // (con el contexto: ParametroDeNegocioSql usa otra conexión y, con una BD nueva, se bloquea contra la transacción en curso)
+            enumNegocio.Archivador.LeerCrearParametro(contexto, enumParametrosDeArchivadores.ARC_Papelera_Habilitada, true.ToString());
+            enumNegocio.Archivador.LeerCrearParametro(contexto, enumParametrosDeArchivadores.ARC_Meses_En_Papelera, 6.ToString());
         }
     }
 }
