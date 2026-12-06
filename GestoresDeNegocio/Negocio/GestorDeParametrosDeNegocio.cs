@@ -63,13 +63,22 @@ namespace GestoresDeNegocio.Negocio
             ValidarLaActivacionDePreasientos(parametro, parametros);
         }
 
+        // No se usa enumNegocio.Preasiento.IdNegocio(): al crear una BD nueva se definen parámetros de otros negocios
+        // antes de que exista el de preasientos, e IdNegocio() emite "No se ha localizado el negocio con el enumerado
+        // Preasiento". Si ese negocio aún no existe, el parámetro no puede ser suyo.
+        private static bool EsDelNegocioDePreasientos(int idNegocio)
+        {
+            var preasiento = enumNegocio.Preasiento.LeerNegocio(errorSiNoHay: false);
+            return preasiento is not null && preasiento.Id == idNegocio;
+        }
+
         // Sociedades que pasan a generar preasientos del negocio del parámetro: antes de grabar se valida que se puedan generar los de sus
         // documentos sin preasiento y se guardan para someter tras grabar el trabajo que los genera
         private const string SociedadesQueActivanPreasientos = nameof(SociedadesQueActivanPreasientos);
 
         private void ValidarLaActivacionDePreasientos(ParametroDeNegocioDtm parametro, ParametrosDeNegocio parametros)
         {
-            if (parametros.Eliminando || parametro.IdNegocio != enumNegocio.Preasiento.IdNegocio())
+            if (parametros.Eliminando || !EsDelNegocioDePreasientos(parametro.IdNegocio))
                 return;
 
             var negocio = VariablesDePreasiento.NegocioDelParametroDeGenerarPreasiento(parametro.Nombre);
@@ -103,7 +112,7 @@ namespace GestoresDeNegocio.Negocio
                 return;
 
             var enBd = (ParametroDeNegocioDtm)parametros.registroEnBd;
-            if (enBd is null || enBd.IdNegocio != enumNegocio.Preasiento.IdNegocio())
+            if (enBd is null || !EsDelNegocioDePreasientos(enBd.IdNegocio))
                 return;
 
             var negocio = VariablesDePreasiento.NegocioDelParametroDeGenerarPreasiento(enBd.Nombre);

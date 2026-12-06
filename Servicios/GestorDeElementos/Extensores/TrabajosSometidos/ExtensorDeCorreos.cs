@@ -47,7 +47,17 @@ namespace GestorDeElementos.Extensores
         public static void RegistrarConEnvio(this ContextoSe contexto, string ruta, string nombreFichero, string asunto, string contenido, bool borrar = true)
         {
             contexto.RegistrarLogPorFecha(ruta, nombreFichero, contenido, borrar);
-            contexto.EnviarCorreoPorAdministrador(CacheDeVariable.Cfg_ServidorDeCorreo, CacheDeVariable.Cfg_CorreoDeSoporte.Split(';').ToList(), $"{contexto.DatosDeConexion.Bd} ({contexto.DatosDeConexion.Login}): " + asunto, contenido);
+            try
+            {
+                contexto.EnviarCorreoPorAdministrador(CacheDeVariable.Cfg_ServidorDeCorreo, CacheDeVariable.Cfg_CorreoDeSoporte.Split(';').ToList(), $"{contexto.DatosDeConexion.Bd} ({contexto.DatosDeConexion.Login}): " + asunto, contenido);
+            }
+            catch (Exception e)
+            {
+                // Si el aviso por correo falla (p. ej. falta 'ServidorDeCorreo' en appsettings.json) no debe ocultar el error
+                // que se está notificando: se deja constancia en la consola y en un fichero junto al log del error
+                Console.Error.WriteLine($"No se ha podido enviar el correo '{asunto}': {e.Message}{Environment.NewLine}{contenido}");
+                contexto.RegistrarLogPorFecha(ruta, $"{nombreFichero}_correo_no_enviado", GestorDeErrores.Detalle(e), borrar);
+            }
         }
 
         public static void EnviarCorreoPorAdministrador(this ContextoSe contexto, string servidor, List<string> receptores, string asunto, string mensaje, bool esHtlm = true, List<string> archivos = null, ManejadorDeCorreo manejador = null)
