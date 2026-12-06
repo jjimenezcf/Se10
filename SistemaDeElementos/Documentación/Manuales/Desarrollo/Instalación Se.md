@@ -25,6 +25,35 @@ Este manual explica cómo descargar, configurar y arrancar SE10 desde cero. Hay 
 | [Visual C++ Redistributable x64](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) | último | Lo necesitan Magick.NET y Tesseract |
 | [LibreOffice](https://www.libreoffice.org/) | opcional | Conversión de documentos; por defecto se busca en `C:\LibreOffice\program\soffice.exe` |
 
+### 1.1 Comprobar qué hay instalado
+
+En PowerShell:
+
+```powershell
+git --version; dotnet --list-sdks; node --version; java -version; javac -version; jlink --version
+Get-Service MSSQL* | Select-Object Name, Status     # instancias de SQL Server (ver apartado 3)
+sqllocaldb info                                     # instancias LocalDB
+```
+
+`dotnet --list-sdks` debe mostrar una versión **10.x**; tener solo la 8 o la 9 no basta.
+
+### 1.2 Instalar lo que falte con winget
+
+Abre PowerShell **como administrador** y ejecuta:
+
+```powershell
+$o = '--source','winget','--accept-package-agreements','--accept-source-agreements'
+winget install -e --id Git.Git @o
+winget install -e --id Microsoft.DotNet.SDK.10 @o
+winget install -e --id OpenJS.NodeJS.LTS @o
+winget install -e --id EclipseAdoptium.Temurin.17.JDK @o
+winget install -e --id Microsoft.VCRedist.2015+.x64 @o
+```
+
+- **`--source winget` es necesario en la red corporativa:** sin él, winget consulta también la Microsoft Store (`msstore`), que falla con `0x8a15005e: El certificado de servidor no coincide...` y no instala nada.
+- Si un paquete ya está instalado, winget lo actualiza; no pasa nada por ejecutarlo de nuevo.
+- **Al terminar, cierra PowerShell y abre una consola nueva**: las consolas abiertas no ven el `PATH` actualizado y `git`, `node` o `java` seguirán sin reconocerse. Repite la comprobación del apartado 1.1.
+
 ---
 
 ## 2. Descargar los repositorios (¡importa la ubicación!)
@@ -105,7 +134,16 @@ El fichero `appsettings.json` **no está en Git** (contiene claves). Créalo en 
 ```
 
 - **El nombre de la clave es `CadenaDeConexion`** (es el valor de `Literal.CadenaDeConexion` en el código). Ojo: el ejemplo del `README.md` usa `DefaultConnection`, que **no** es el nombre que lee la aplicación.
-- Ajusta `Server=` a tu instancia (`localhost`, `(localdb)\MSSQLLocalDB`, `localhost\SQLEXPRESS`...).
+- Ajusta `Server=` a tu instancia. Mira el resultado de `Get-Service MSSQL*` (apartado 1.1):
+
+  | Servicio que aparece | Valor de `Server=` en el JSON |
+  |----------------------|-------------------------------|
+  | `MSSQLSERVER` (instancia por defecto) | `localhost` |
+  | `MSSQL$SQLEXPRESS` | `localhost\\SQLEXPRESS` |
+  | `MSSQL$<NOMBRE>` | `localhost\\<NOMBRE>` |
+  | Solo LocalDB (`sqllocaldb info` muestra `MSSQLLocalDB`) | `(localdb)\\MSSQLLocalDB` |
+
+  En JSON la barra invertida se escribe doble (`\\`). El ejemplo de arriba usa `SQLEXPRESS`; si tu equipo tiene la instancia por defecto, cámbialo a `localhost` o la conexión fallará.
 - Las secciones de correo (`ServidorDeCorreo`, `DatosIniciales` completa) están descritas en el `README.md`; son opcionales para arrancar.
 - Para que Git no suba tu fichero por error: `git update-index --assume-unchanged SistemaDeElementos\appsettings.json` (ver `appsettings-ignorar.bat`).
 
