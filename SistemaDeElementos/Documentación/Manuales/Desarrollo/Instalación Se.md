@@ -6,7 +6,7 @@ Este manual explica cómo descargar, configurar y arrancar SE10 desde cero. Hay 
 |-------|---------------|
 | **SE10** (esta aplicación) | https://github.com/jjimenezcf/Se10.git — rama `main` |
 | **VeriFactu** (librería de facturación de la AEAT) | https://github.com/jjimenezcf/VeriFactu.git — rama **`v-2026-10-17`** |
-| **Java**: JRE portable + `FirmaDss.jar` + librerías DSS | Se generan en local (no están en Git) |
+| **Java**: JRE portable + `FirmaDss.jar` + librerías DSS | No están en Git: se copian ya hechas del `wwwroot\lib` del sitio test o se generan en local (apartado 4) |
 
 > **Por qué la rama `v-2026-10-17` de VeriFactu:** SE10 usa funciones que no existen en el VeriFactu original (por ejemplo `GetHuellaFromQueryAeatResponse`, `Settings.SetBasePath` o `Blockchain.ReloadBlockchainsFromDisk`). Si se usa otra versión, `ServicioSepa` no compila (errores `CS0234`, `CS1501`, `CS0117`).
 
@@ -23,7 +23,7 @@ Este manual explica cómo descargar, configurar y arrancar SE10 desde cero. Hay 
 | [JDK](https://adoptium.net/) | **17** (o 21) | Generar el JRE portable y compilar la firma XAdES |
 | Visual Studio 2022/2026 o VS Code | opcional | Editar y depurar |
 | [Visual C++ Redistributable x64](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) | último | Lo necesitan Magick.NET y Tesseract |
-| [LibreOffice](https://www.libreoffice.org/) | opcional | Conversión de documentos; por defecto se busca en `C:\LibreOffice\program\soffice.exe` |
+| [LibreOffice](https://www.libreoffice.org/) | opcional | Conversión a PDF; basta la versión recortada del apartado 5.1, que se busca en `C:\LibreOffice\program\soffice.exe` |
 
 ### 1.1 Comprobar qué hay instalado
 
@@ -182,6 +182,19 @@ wwwroot\lib\
             └── Main.java        ← ya está en Git
 ```
 
+### Vía rápida: copiar las carpetas ya generadas
+
+Las carpetas `jar` y `jre` ya están generadas en el sitio **test** de flow0, en `C:\inetpub\test\wwwroot\lib` (unos 35 MB y 47 MB), y en el `wwwroot\lib` de cualquier desarrollador que ya las tenga. Basta con copiarlas a tu `SistemaDeElementos\wwwroot\lib`:
+
+```powershell
+$origen  = '\\flow0.secify.support\c$\inetpub\test\wwwroot\lib'
+$destino = "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib"
+robocopy "$origen\jar" "$destino\jar" /E
+robocopy "$origen\jre" "$destino\jre" /E
+```
+
+Copia las dos: `FirmaDss.jar` está compilado para ese JRE. Después ve directamente al apartado 4.5 para comprobarlo. Los apartados 4.1 a 4.4 solo hacen falta si no tienes acceso a esas carpetas o si cambias de versión de DSS o de `Main.java`.
+
 ### 4.1 JDK 17 (o 21)
 
 Ya lo instalaste en el apartado 1.2 (Temurin 17). Comprueba en una consola nueva:
@@ -269,10 +282,21 @@ Resultado: `wwwroot\lib\jre\bin\java.exe`. Si no existe esa carpeta `jre`, la ap
 
 | Qué | Dónde se configura |
 |-----|--------------------|
-| LibreOffice (conversión a PDF) | Parámetro `ARC_Ruta_LibreOffice` del archivador (por defecto `C:\LibreOffice\program\soffice.exe`) |
+| LibreOffice (conversión a PDF) | Parámetro `ARC_Ruta_LibreOffice` del archivador (por defecto `C:\LibreOffice\program\soffice.exe`). Ver 5.1 |
 | Tesseract (OCR) | El idioma español (`tessdata\spa.traineddata`) **ya está en Git**, en `SistemaDeElementos\tessdata`; la aplicación lo busca en `.\tessdata` junto al ejecutable. En un despliegue en IIS debe existir `C:\inetpub\<sitio>\tessdata\spa.traineddata` |
 | Ruta del gestor documental | Variable `CFG_Servidor_Archivos` (se guarda en la base de datos) |
 | Ficheros de VeriFactu / SII | Variable `CFG_Ruta_Ficheros_De_Sii` |
+
+### 5.1 LibreOffice recortado (solo para convertir a PDF)
+
+SE10 usa LibreOffice únicamente en modo consola (`soffice --headless --convert-to pdf`) para pasar a PDF documentos docx, xlsx, txt y html (`Ayudas\Extensiones\ExtensorDePdf.cs`). Para eso no hace falta instalarlo ni el paquete completo:
+
+- **Zip ya preparado:** `LibreOffice_26.8.1_recortado.zip` (159 MB; descomprimido, unos 450 MB y 2.850 ficheros) en `SistemaDeElementos\Publicacion\` del equipo desde el que se publica. No está en Git (está en `.gitignore`): pídeselo a quien publica. Descomprímelo en `C:\` para que quede `C:\LibreOffice\program\soffice.exe`; no hay que instalar nada ni cambiar el parámetro `ARC_Ruta_LibreOffice`.
+- **Qué lleva:** solo lo que usa la conversión: el núcleo (`program\mergedlo.dll` y las librerías que carga), los filtros de Writer y Calc, las tipografías, la configuración (`share\config\soffice.cfg`, `share\registry`), las plantillas de estilos (`share\template`) y los idiomas español e inglés. Se han quitado la ayuda, los diccionarios, Python, Impress/Draw/Base, la interfaz gráfica, el resto de idiomas y el instalador `.msi`.
+- **Comprobado:** convierte un docx, un xlsx, un txt y un html con el mismo resultado que el LibreOffice completo.
+- **Para otra versión de LibreOffice:** extrae el `.msi` sin instalarlo (`msiexec /a LibreOffice_X_Win_x86-64.msi TARGETDIR=C:\LibreOffice_nuevo /qn`) y recórtalo con [`RecortarLibreOffice.ps1`](../../Despliegues/RecortarLibreOffice.ps1), cuya cabecera explica qué no se debe quitar. No quites más a mano: sin algunas librerías que parecen innecesarias (Java, Firebird) el arranque falla con el código `-1073741515`, y sin `share\template` cambia la tipografía de los html.
+
+Sin LibreOffice, la conversión a PDF usa ConvertApi si hay clave (parámetro `ARC_Clave_ConvertApi`); si no hay ninguno de los dos, la aplicación avisa de que no puede convertir.
 
 ---
 
