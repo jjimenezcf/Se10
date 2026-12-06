@@ -3,6 +3,7 @@ using ServicioDeDatos.TrabajosSometidos;
 using ServicioDeDatos;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.ComponentModel;
 using System.Reflection;
 using Utilidades;
@@ -33,11 +34,91 @@ namespace GestoresDeNegocio.SistemaDocumental
         [Description("Sincroniza un archivador con una carpeta del servidor")]
         SincronizarArchivador,
         [Description("Procesar archivos facturas con la IA")]
-        ProcesarFarConIa
+        ProcesarFarConIa,
+        [Description("Vaciar papeleras de archivos")]
+        VaciarPapeleras
     }
 
     public static class TrabajosDelSistemaDocumental
     {
+        // Diario (lo somete la cola en cada pasada si no hay ya uno periódico pendiente, ProcesarCola): elimina los archivos que llevan en la papelera de su elemento más de
+        // ARC_Meses_En_Papelera meses y las papeleras que se quedan vacías (ver ExtensorDePapeleras)
+        public static void SometerVaciarPapeleras(ContextoSe contexto)
+        {
+            var dll = Assembly.GetExecutingAssembly().GetName().Name;
+            var clase = typeof(TrabajosDelSistemaDocumental).FullName;
+            var ts = GestorDeTrabajosSometido.CrearObtener(contexto, enumTrabajosDeArchivadores.VaciarPapeleras.Descripcion(), dll, clase, nameof(enumTrabajosDeArchivadores.VaciarPapeleras), comunicarFin: false);
+            GestorDeTrabajosDeUsuario.CrearSiNoHayPeriodicoPendiente(contexto, ts, new Dictionary<string, object>
+            {
+                { nameof(TrabajoDeUsuarioDtm.Planificado), DateTime.Today.AddDays(1).AddHours(3) },
+                { nameof(TrabajoDeUsuarioDtm.Periodicidad), (int)TimeSpan.FromDays(1).TotalSeconds }
+            });
+        }
+
+        public static void VaciarPapeleras(EntornoDeTrabajo entorno)
+        {
+            var contexto = entorno.contextoDelProceso;
+            entorno.CrearTraza("Inicio del proceso");
+
+            var idTipo = ParametrosDeArchivadores.IdTipoPapelera;
+            if (idTipo == 0)
+            {
+                entorno.CrearTraza($"No está definido el tipo de las papeleras (parámetro {enumParametrosDeArchivadores.ARC_Tipo_Papelera})");
+                return;
+            }
+
+            var meses = ParametrosDeArchivadores.MesesEnPapelera;
+            var limite = DateTime.Now.AddMonths(-meses);
+            var papeleras = contexto.Set<ArchivadorDtm>().Where(a => a.IdTipo == idTipo).ToList();
+            var (eliminados, vaciadas, errores) = (0, 0, 0);
+
+            var otorgado = contexto.Usuario.OtorgarAdministrador(contexto);
+            try
+            {
+                foreach (var papelera in papeleras)
+                {
+                    // las copias de seguridad que no son la papelera de un elemento (Z_ de un archivador) no se vacían
+                    var elementos = papelera.ElementosDeLaPapelera(contexto);
+                    if (elementos.Count == 0)
+                        continue;
+
+                    var tran = contexto.IniciarTransaccion();
+                    try
+                    {
+                        foreach (var archivo in papelera.Vinculados<ArchivoDtm>(contexto))
+                        {
+                            // los que no constan enviados a la papelera (anteriores a ella) no se eliminan
+                            var enviadoEl = archivo.EnviadoALaPapeleraEl(contexto);
+                            if (enviadoEl is null || enviadoEl > limite)
+                                continue;
+
+                            papelera.QuitarAnexado(contexto, archivo.Id, validarPersistencia: false, QuitarDeRestoDeAnexados: false);
+                            eliminados++;
+                        }
+
+                        // al quitar su último archivo ya se elimina (ApiDeArchivos.QuitarAnexado); esto es para las que ya estaban vacías
+                        if (!contexto.Set<ArchivadorDtm>().Any(a => a.Id == papelera.Id) || papelera.EliminarSiEstaVacia(contexto))
+                            vaciadas++;
+                        contexto.Commit(tran);
+                    }
+                    catch (Exception e)
+                    {
+                        contexto.Rollback(tran);
+                        errores++;
+                        entorno.CrearTraza($"Error al vaciar la papelera '{papelera.Nombre}' ({papelera.Id}): {e.Message}");
+                    }
+                }
+            }
+            finally
+            {
+                contexto.Usuario.AnularAdministrador(contexto, otorgado);
+            }
+
+            entorno.CrearTraza($"Papeleras revisadas: {papeleras.Count}; archivos eliminados (más de {meses} meses): {eliminados}; papeleras vacías eliminadas: {vaciadas}; errores: {errores}");
+            if (errores > 0)
+                GestorDeErrores.Emitir($"No se han podido vaciar {errores} papeleras, vea la traza del trabajo");
+        }
+
         public static void SometerExportacionDeArchivadores(ContextoSe contexto, List<int> ids)
         {
             var dll = Assembly.GetExecutingAssembly().GetName().Name;

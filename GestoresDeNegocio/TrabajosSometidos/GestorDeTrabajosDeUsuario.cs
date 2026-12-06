@@ -248,6 +248,7 @@ namespace GestoresDeNegocio.TrabajosSometidos
             TrabajosDeEntorno.SometerVaciarCache(cnx);
             TrabajosDeEntorno.SometerEliminarCorreos(cnx);
             TrabajosDeTareas.SometerRecalcularPrioridad(cnx);
+            SistemaDocumental.TrabajosDelSistemaDocumental.SometerVaciarPapeleras(cnx);
 
             return Task.FromResult(new ResultadoDelProceso(true, ""));
         }
@@ -357,6 +358,14 @@ namespace GestoresDeNegocio.TrabajosSometidos
             var gestor = GestorTu(contexto);
             var trabajosDtm = gestor.LeerRegistros(0, -1, filtros, null, parametros);
             return trabajosDtm;
+        }
+
+        // Para los trabajos periódicos que somete la cola en cada pasada: si ya hay uno pendiente con periodicidad no se vuelve a someter
+        // (al ejecutarse se replanifica él solo); uno pendiente sin periodicidad (lanzado a mano) no cuenta
+        internal static TrabajoDeUsuarioDtm CrearSiNoHayPeriodicoPendiente(ContextoSe contexto, TrabajoSometidoDtm ts, Dictionary<string, object> datosDeCreacion)
+        {
+            var periodico = Pendientes(contexto, ts).FirstOrDefault(t => t.Periodicidad > 0);
+            return periodico ?? Crear(contexto, ts, datosDeCreacion);
         }
 
         internal static TrabajoDeUsuarioDtm CrearSiNoEstaPendiente(ContextoSe contexto, TrabajoSometidoDtm ts, Dictionary<string, object> datosDeCreacion)
