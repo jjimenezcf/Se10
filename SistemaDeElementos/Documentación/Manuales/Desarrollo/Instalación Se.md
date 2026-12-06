@@ -147,12 +147,21 @@ jlink --version
 1. Descarga el paquete *DSS demo bundle 6.4* desde  
    https://ec.europa.eu/digital-building-blocks/DSS/webapp-demo/downloads  
    y descomprímelo (por ejemplo en `C:\Temp\dss-demo-bundle-6.4`).
-2. Copia estas librerías desde `apache-tomcat-*\webapps\ROOT\WEB-INF\lib\` a `SistemaDeElementos\wwwroot\lib\jar\xades\lib\`: `dss-*.jar`, `specs-*.jar`, `bc*.jar`, `xmlsec-*.jar`, `jakarta.xml.bind-api-*.jar`, `jaxb-*.jar`, `txw2-*.jar`, `stax2-api-*.jar`, `woodstox-core-*.jar`, `commons-*.jar`, `guava-*.jar`, `slf4j-api-*.jar`.
+2. Ejecuta el script que copia las librerías necesarias, indicándole la carpeta donde descomprimiste el paquete:
 
-> El script `wwwroot\lib\jar\xades\src\ImportarLibrerias64.bat` hace exactamente esa copia, pero con las rutas del equipo de `jjimenez`. Puedes usarlo como plantilla cambiando las dos rutas (origen y destino).  
+```powershell
+cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades\src"
+.\ImportarLibrerias64.bat "C:\Temp\dss-demo-bundle-6.4"
+```
+
+   - El primer parámetro es la carpeta del paquete descomprimido (el script localiza solo la carpeta `WEB-INF\lib` con los `.jar`). Si la ruta lleva espacios, ponla entre comillas.
+   - El segundo parámetro, opcional, es la carpeta destino. Si no lo indicas, usa `wwwroot\lib\jar\xades\lib`.
+   - **Borra los `.jar` que hubiera ya en el destino** para no mezclar versiones (por ejemplo la 6.1 con la 6.4).
+   - Copia `dss-*`, `specs-*`, `bc*`, `xmlsec-*`, `jakarta.xml.bind-api-*`, `jaxb-*`, `txw2-*`, `stax2-api-*`, `woodstox-core-*`, `commons-*`, `guava-*` y `slf4j-api-*`; al terminar indica cuántas librerías ha copiado y avisa de las que no encuentre.
+
 > Alternativa: pídele la carpeta `lib` ya hecha a otro desarrollador del equipo.
 
-Si el compilador pide alguna librería más (error `package ... does not exist`), cópiala también desde la misma carpeta `WEB-INF\lib`.
+Si el compilador pide alguna librería más (error `package ... does not exist`), cópiala a mano desde `apache-tomcat-*\webapps\ROOT\WEB-INF\lib` del paquete.
 
 ### 4.3 Compilar `FirmaDss.jar`
 

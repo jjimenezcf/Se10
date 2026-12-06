@@ -1,20 +1,94 @@
-:: 1. Borrar los JARs antiguos de la versión 6.1 para evitar conflictos
-del /Q "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\*.jar"
+@echo off
+setlocal EnableExtensions
 
-:: 2. Copiar todo el bloque DSS y especificaciones de la versión 6.4
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\dss-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\specs-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
+rem ============================================================================
+rem  ImportarLibrerias64.bat
+rem  Copia las librerias DSS 6.4 que necesita FirmaDss.jar desde el paquete
+rem  "dss-demo-bundle" de la Comision Europea a la carpeta lib\ de xades.
+rem
+rem  USO:
+rem     ImportarLibrerias64.bat "<carpeta del paquete DSS>" ["<carpeta destino>"]
+rem
+rem  - <carpeta del paquete DSS>: la carpeta donde se descomprimio el bundle (o
+rem    directamente su WEB-INF\lib). El script busca solo la carpeta con los jar.
+rem  - <carpeta destino>: opcional. Por defecto, la carpeta lib\ que hay junto a
+rem    src\ (es decir, wwwroot\lib\jar\xades\lib).
+rem
+rem  EJEMPLO:
+rem     ImportarLibrerias64.bat "C:\Temp\dss-demo-bundle-6.4"
+rem
+rem  OJO: borra los *.jar que ya hubiera en la carpeta destino para no mezclar
+rem  versiones (por ejemplo 6.1 con 6.4).
+rem ============================================================================
 
-:: 3. Copiar el motor criptográfico BouncyCastle actualizado
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\bc*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
+if "%~1"=="" goto uso
 
-:: 4. Copiar las dependencias de validación, xmlsec, jaxb y utilidades que pide el compilador
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\xmlsec-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\jakarta.xml.bind-api-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\jaxb-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\txw2-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\stax2-api-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\woodstox-core-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\commons-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\guava-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
-xcopy "C:\Users\jjimenez\Downloads\dss-demo-bundle-6.4+20260415\dss-demo-bundle-6.4\apache-tomcat-11.0.21\webapps\ROOT\WEB-INF\lib\slf4j-api-*.jar" "C:\Users\jjimenez\source\repos\FirmaDss\FirmaDss\lib\" /Y
+set "ORIGEN=%~f1"
+if "%~2"=="" (set "DESTINO=%~dp0..\lib") else (set "DESTINO=%~2")
+for %%I in ("%DESTINO%") do set "DESTINO=%%~fI"
+
+if not exist "%ORIGEN%\" (
+    echo ERROR: no existe la carpeta del paquete DSS: "%ORIGEN%"
+    goto fin_error
+)
+
+rem Si no nos han dado directamente la carpeta con los jar, la buscamos dentro
+if exist "%ORIGEN%\dss-model-*.jar" goto origen_ok
+set "ENCONTRADO="
+for /r "%ORIGEN%" %%F in (dss-model-*.jar) do if not defined ENCONTRADO set "ENCONTRADO=%%~dpF"
+if not defined ENCONTRADO (
+    echo ERROR: no se han encontrado los jar de DSS ^(dss-model-*.jar^) dentro de "%ORIGEN%"
+    echo        Pasa la carpeta donde descomprimiste dss-demo-bundle-6.4
+    goto fin_error
+)
+set "ORIGEN=%ENCONTRADO:~0,-1%"
+
+:origen_ok
+echo Origen : %ORIGEN%
+echo Destino: %DESTINO%
+echo.
+
+if not exist "%DESTINO%\" mkdir "%DESTINO%"
+if errorlevel 1 (
+    echo ERROR: no se pudo crear la carpeta destino
+    goto fin_error
+)
+
+rem 1. Borrar los jar anteriores del destino para evitar conflictos de versiones
+del /Q "%DESTINO%\*.jar" 2>nul
+
+rem 2. Copiar DSS, especificaciones, BouncyCastle, xmlsec, jaxb y utilidades
+set ERRORES=0
+for %%P in (dss-*.jar specs-*.jar bc*.jar xmlsec-*.jar jakarta.xml.bind-api-*.jar jaxb-*.jar txw2-*.jar stax2-api-*.jar woodstox-core-*.jar commons-*.jar guava-*.jar slf4j-api-*.jar) do call :copiar "%%P"
+
+echo.
+if not exist "%DESTINO%\dss-model-*.jar" (
+    echo ERROR: no se ha copiado ninguna libreria DSS
+    goto fin_error
+)
+set N=0
+for %%F in ("%DESTINO%\*.jar") do set /a N+=1
+echo Copiadas %N% librerias a "%DESTINO%"
+if %ERRORES% GTR 0 echo AVISO: %ERRORES% patrones no tenian ningun fichero en el origen ^(mira los avisos de arriba^)
+echo.
+echo Siguiente paso: compilar FirmaDss.jar ^(ver "Instalacion Se.md", apartado 4.3^)
+endlocal
+exit /b 0
+
+:copiar
+if not exist "%ORIGEN%\%~1" (
+    echo AVISO: no hay ficheros %~1 en el origen
+    set /a ERRORES+=1
+    exit /b 0
+)
+copy /Y "%ORIGEN%\%~1" "%DESTINO%\" >nul
+exit /b 0
+
+:uso
+echo Uso: %~nx0 "carpeta del paquete DSS" ["carpeta destino"]
+echo Ejemplo: %~nx0 "C:\Temp\dss-demo-bundle-6.4"
+exit /b 2
+
+:fin_error
+endlocal
+exit /b 1
