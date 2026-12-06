@@ -30,7 +30,7 @@ namespace ServicioDeDatos.Negocio
                                        {ICampos.VALOR} as {nameof(ParametroDeNegocioDtm.Valor)}
                                 FROM {Esquemas.NEGOCIO}.{Tablas.PARAMETRO} with(NOLOCK)
                                 WHERE {ICampos.NOMBRE} LIKE '[parametro]'
-                                AND {ICampos.ID_NEGOCIO} = (SELECT {ICampos.ID} FROM {Esquemas.NEGOCIO}.{Tablas.NEGOCIO} WHERE {ICampos.ENUMERADO} LIKE '[negocio]')";
+                                AND {ICampos.ID_NEGOCIO} = (SELECT {ICampos.ID} FROM {Esquemas.NEGOCIO}.{Tablas.NEGOCIO} with(NOLOCK) WHERE {ICampos.ENUMERADO} LIKE '[negocio]')";
 
 
         public static ParametroDeNegocioDtm Parametro(this enumNegocio negocio, System.Enum parametro, bool emitirError = true, bool crearParametro = false, object valorPorDefecto = null)

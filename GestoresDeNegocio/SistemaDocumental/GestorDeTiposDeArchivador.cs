@@ -63,11 +63,9 @@ namespace GestoresDeNegocio.SistemaDocumental
             try
             {
                 var tipo = PersistirTipo(contexto, ltrTipoArchivador.TipoBackUp, enumClaseDeLibro.POR_CG_TIPO, ltrTipoArchivador.SiglasDeBackUp, visible: false, delSistema: true, nombreModificable: false);
-                var parametro = enumNegocio.Archivador.Parametro(enumParametrosDeArchivadores.ARC_Tipo_Papelera, emitirError: false);
-                if (parametro is null)
-                    enumNegocio.Archivador.Parametro(enumParametrosDeArchivadores.ARC_Tipo_Papelera, crearParametro: true, valorPorDefecto: tipo.Id);
-                else if (parametro.Valor.Entero() != tipo.Id)
-                    enumNegocio.Archivador.Actualizar(enumParametrosDeArchivadores.ARC_Tipo_Papelera, tipo.Id);
+                // Con el contexto (y su transacción): al crear la BD el negocio de archivadores aún no está confirmado y
+                // ParametroDeNegocioSql, que abre otra conexión, se quedaba bloqueado hasta agotar el tiempo de espera
+                enumNegocio.Archivador.ResetearParametro(contexto, enumParametrosDeArchivadores.ARC_Tipo_Papelera, tipo.Id.ToString());
                 return tipo.Id;
             }
             finally
