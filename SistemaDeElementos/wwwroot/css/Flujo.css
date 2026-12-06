@@ -20,6 +20,12 @@
     vertical-align: middle;
 }
 
+/* sin flujo (negocio que no es de proceso, cliente web) no hay flechas y tampoco su "?" (ver InicializarControlesDeProceso) */
+.flujo-ayuda-transiciones.ocultar-boton,
+a.ocultar-boton:has(> .flujo-ayuda-transiciones) {
+    display: none;
+}
+
 /* ? en cada fila de las transiciones del estado (mismo icono que en el resto de ayudas): el texto del enlace se sustituye por el signo */
 a[href*="AyudaDeUnaTransicion"] {
     font-size: 0;

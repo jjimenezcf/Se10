@@ -1606,8 +1606,12 @@
             if (!this.EsDeProceso || Registro.EsClienteWeb()) {
                 ApiControl.IncluirCss(this.BotonAvanzar, ltrCss.crud.panelDeEdicion.OcultarBoton);
                 ApiControl.IncluirCss(this.BotonDevolver, ltrCss.crud.panelDeEdicion.OcultarBoton);
+                // el "?" de las transiciones, que va entre las flechas (el css oculta el span y su enlace)
                 const ayuda = document.querySelector('.' + ltrCss.flujo.ayudaDeTransiciones) as HTMLElement;
-                if (Definido(ayuda)) ApiControl.IncluirCss(ayuda.parentElement, ltrCss.crud.panelDeEdicion.OcultarBoton);
+                if (Definido(ayuda)) {
+                    ApiControl.IncluirCss(ayuda, ltrCss.crud.panelDeEdicion.OcultarBoton);
+                    ApiControl.IncluirCss(ayuda.parentElement, ltrCss.crud.panelDeEdicion.OcultarBoton);
+                }
                 return
             }
 
