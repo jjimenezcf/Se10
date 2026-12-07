@@ -307,3 +307,5 @@ SistemaDeElementos/wwwroot/lib/jre/
 /SistemaDeElementos/Publicacion/TestSe/
 /SistemaDeElementos/Publicacion_Completa/Z_EmpaquetarPublicacionCompleta.dll
 /SistemaDeElementos/Publicacion_Completa/Z_EmpaquetarPublicacionCompleta.exe
+# ficheros que generan las pruebas (por ejemplo los de los cierres contables de TestDeExportacionesContables)
+/Pruebas/TestSe/Resultados/

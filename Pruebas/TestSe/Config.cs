@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using TestContabilidad;
 using TestLogistica;
 
 namespace PruebasDeIntegracion
@@ -13,6 +14,8 @@ namespace PruebasDeIntegracion
 
         public ConfigDeLogistica Logistica { get; set; } = new();
 
+        public ConfigDeContabilidad Contabilidad { get; set; } = new();
+
         private static string RutaFichero => Path.Combine(AppContext.BaseDirectory, "config.json");
         private static readonly JsonSerializerOptions Opciones = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
 
@@ -24,9 +27,10 @@ namespace PruebasDeIntegracion
                 if (config != null)
                 {
                     // un config.json de antes de añadir una sección: se completa con sus valores por defecto
-                    if (config.Logistica is null)
+                    if (config.Logistica is null || config.Contabilidad is null)
                     {
-                        config.Logistica = new ConfigDeLogistica();
+                        config.Logistica ??= new ConfigDeLogistica();
+                        config.Contabilidad ??= new ConfigDeContabilidad();
                         config.Guardar();
                     }
                     return config;

@@ -26,6 +26,7 @@
     const digitosDeNcs: number = 11;
     const digitosPorDefectoDeContasol: number = 8;
     const digitosPorDefectoDeOdoo: number = 6;
+    const digitosPorDefectoDeHolded: number = 8;
 
     // Sistema contable, dígitos y fecha del último cierre de la sociedad seleccionada en la modal (los devuelve el gestor de sociedades al leerla para un cierre)
     let sistemaDeLaSociedad: string = null;
@@ -140,7 +141,7 @@
         AjustarDigitos(modal);
     }
 
-    // Ncs: 11 dígitos y bloqueado; ContaSol y Odoo: editable con los de la sociedad (8 y 6 si no los tiene); sin contabilidad: vacío y bloqueado
+    // Ncs: 11 dígitos y bloqueado; ContaSol, Odoo y Holded: editable con los de la sociedad (8, 6 y 8 si no los tiene); sin contabilidad: vacío y bloqueado
     function AjustarDigitos(modal: HTMLDivElement) {
         let contabilidad = ApiControl.BuscarListaDeValores(modal, ltrPropiedades.Contabilidad.CrearCierre.Contabilidad).value;
         let digitos = ApiControl.BuscarEditor(modal, ltrPropiedades.Contabilidad.CrearCierre.Digitos);
@@ -149,10 +150,12 @@
             digitos.value = digitosDeNcs.toString();
             digitos.readOnly = true;
         }
-        else if (contabilidad === ltrPropiedades.Contabilidad.CrearCierre.ContaSol || contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Odoo) {
+        else if (contabilidad === ltrPropiedades.Contabilidad.CrearCierre.ContaSol || contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Odoo
+            || contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Holded) {
             let propuestos = sistemaDeLaSociedad === contabilidad && digitosDeLaSociedad > 0
                 ? digitosDeLaSociedad
-                : contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Odoo ? digitosPorDefectoDeOdoo : digitosPorDefectoDeContasol;
+                : contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Odoo ? digitosPorDefectoDeOdoo
+                : contabilidad === ltrPropiedades.Contabilidad.CrearCierre.Holded ? digitosPorDefectoDeHolded : digitosPorDefectoDeContasol;
             digitos.value = propuestos.toString();
             digitos.readOnly = false;
         }

@@ -68,7 +68,7 @@ namespace ModeloDeDto.Terceros
         // no está en la tabla: se guarda en el parámetro de preasientos SPR_CtaBancaria_CtaContable (ver GestorDeCuentasDeMiSociedad)
         [IUPropiedad(
             Etiqueta = "Cuenta contable",
-            Ayuda = "Cuenta contable del grupo 5 (hasta 11 dígitos en Ncs, entre 4 y 10 en ContaSol y Odoo)",
+            Ayuda = "Cuenta contable del grupo 5 (hasta 11 dígitos en Ncs, entre 4 y 10 en ContaSol, Odoo y Holded)",
             Fila = 2,
             Columna = 2,
             VisibleAlCrear = true,

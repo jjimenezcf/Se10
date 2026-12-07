@@ -202,6 +202,73 @@ namespace GestoresDeNegocio.Contabilidad
             }
         }
 
+        // Como ContabilizarEnContasol, pero genera un zip con el libro diario para la plantilla de importación de Holded (ver LoteContableConHolded).
+        // Se configura en el parámetro SPR_Contabilizar_En de la sociedad: {"IdSociedad": n, "Metodo": "ContabilizarEnHolded", "Nombre": "...", "Digitos": 8}
+        public static void ContabilizarEnHolded(EntornoDeUnaAccion entorno)
+        {
+            var contextoDeLaAccion = entorno.Contexto;
+
+            var entornoTrabajo = entorno.Entrada.LeerValor<EntornoDeTrabajo>(nameof(EntornoDeTrabajo), null);
+            var trabajo = entornoTrabajo?.TrabajoDeUsuario ?? null;
+            var contextoDelTrabajo = entornoTrabajo?.ContextoDelEntorno ?? null;
+
+            var seleccion = SeleccionarPreasientosParaContabilizar(entorno, enumSistemaContable.Holded);
+            if (seleccion is null)
+                return;
+            var (preasientosParaContabilizar, sociedad, ejercicio, fechaContable, respetarFechaContable) = seleccion.Value;
+            sociedad.ValidarCuentasDeTesoreria(contextoDeLaAccion);
+
+            var generador = new LoteContableConHolded(contextoDeLaAccion, preasientosParaContabilizar, sociedad, ejercicio, respetarFechaContable, fechaContable);
+            try
+            {
+                var nombre = entorno.Accion.Expresion + $" el {DateTime.Now.ToString("yyyy-MM-dd HH-mm")}";
+                var circuito = ExtensorDePreasientos.CrearCircuitoDeLotes(contextoDeLaAccion, sociedad, nombre, ejercicio, fechaContable);
+
+                entornoTrabajo?.CrearTraza($"Preasientos de la sociedad '{sociedad.Expresion}' asociados a documento de envío");
+                var terceros = VincularPreasientos(contextoDeLaAccion, trabajo, contextoDelTrabajo, preasientosParaContabilizar, circuito, enumSistemaContable.Holded);
+
+                generador.GenerarLoteContable(terceros);
+                AnexarLote(contextoDeLaAccion, circuito, generador.LoteZip, sociedad, terceros, enumSistemaContable.Holded);
+
+                EnviarCircuito(entornoTrabajo, circuito, enumVistasSistemaDocumental.CrudLotesContables);
+                AnotarElTrabajoEnElCircuito(entornoTrabajo, contextoDeLaAccion, circuito);
+                entorno.Salida[nameof(CierreContableDtm.IdLote)] = circuito.Id;
+            }
+            finally
+            {
+                generador.Deshacer();
+            }
+        }
+
+        // Se configura en el parámetro SPR_RegenerarLote_Para de la sociedad: {"IdSociedad": n, "Metodo": "RegenerarLoteHolded", "Nombre": "..."}.
+        // Holded no detecta duplicados: antes de importar el lote regenerado hay que borrar en Holded los asientos del anterior (ver su LEEME)
+        public static void RegenerarLoteHolded(EntornoDeUnaAccion entorno)
+        {
+            var contexto = entorno.Contexto;
+            var idLote = entorno.Entrada.LeerValor<int>(ltrDeUnLoteContable.IdLoteContable);
+            var lote = contexto.SeleccionarPorId<CircuitoDocDtm>(idLote);
+            var preasientos = lote.Vinculados<PreasientoDtm>(contexto);
+            if (preasientos.Count == 0)
+                GestorDeErrores.Emitir($"El lote contable '{lote.Referencia}' no tiene preasientos asociados, no se puede regenerar el lote contable");
+
+            var sociedad = preasientos.First().Sociedad(contexto);
+            sociedad.ValidarCuentasDeTesoreria(contexto);
+            lote.MarcarArchivosComoCancelados(contexto);
+            var generador = new LoteContableConHolded(contexto, preasientos, sociedad, ejercicio: DateTime.Now.Year, respetarFechaContable: true, fechaContable: null);
+            try
+            {
+                var proveedores = preasientos.Select(p => p.Proveedor(contexto, errorSiNoHay: false)).Where(p => p is not null).GroupBy(p => p.Id).Select(g => g.First()).ToList();
+                var clientes = preasientos.Select(p => p.Cliente(contexto, errorSiNoHay: false)).Where(c => c is not null).GroupBy(c => c.Id).Select(g => g.First()).ToList();
+                generador.GenerarLoteContable((proveedores, clientes));
+                AnexarLote(contexto, lote, generador.LoteZip, sociedad, (proveedores, clientes), enumSistemaContable.Holded);
+                lote.CrearTraza(contexto, nombre: ltrTrazasDeUnLoteContable.RegenerarlLote, descripción: $"El lote ha sido regenerado por el usuario '{contexto.Usuario.Login}'");
+            }
+            finally
+            {
+                generador.Deshacer();
+            }
+        }
+
         // Anexa al lote el zip generado (bloqueado) y marca los terceros como migrados al sistema contable
         private static void AnexarLote(ContextoSe contexto, CircuitoDocDtm circuito, string loteZip, SociedadDtm sociedad, (List<ProveedorDtm> proveedores, List<ClienteDtm> clientes) terceros, enumSistemaContable sistema)
         {

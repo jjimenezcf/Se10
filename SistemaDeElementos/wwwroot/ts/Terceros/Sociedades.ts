@@ -569,7 +569,7 @@
     }
 
     //------------------------------------------------------------------------ información contable: dígitos según la contabilidad
-    // Ncs: 11 dígitos y bloqueado; ContaSol y Odoo: editable entre 4 y 10 (los de la sociedad o 8 y 6); sin contabilidad: vacío y bloqueado
+    // Ncs: 11 dígitos y bloqueado; ContaSol, Odoo y Holded: editable entre 4 y 10 (los de la sociedad o 8, 6 y 8); sin contabilidad: vacío y bloqueado
     let contabilidadDeLaSociedad: string = null;
     let digitosDeLaSociedad: number = 0;
 
@@ -663,7 +663,7 @@
 
     function UsaDigitosVariables(contabilidad: string): boolean {
         let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
-        return contabilidad === informacion.ContaSol || contabilidad === informacion.Odoo;
+        return contabilidad === informacion.ContaSol || contabilidad === informacion.Odoo || contabilidad === informacion.Holded;
     }
 
     // los de la sociedad si ya contabilizaba en esa contabilidad; si no, los de por defecto de la contabilidad
@@ -671,7 +671,9 @@
         let informacion = ltrPropiedades.Terceros.Sociedad.InformacionContable;
         if (contabilidad === contabilidadDeLaSociedad && digitosDeLaSociedad > 0)
             return digitosDeLaSociedad;
-        return contabilidad === informacion.Odoo ? informacion.DigitosPorDefectoDeOdoo : informacion.DigitosPorDefectoDeContaSol;
+        return contabilidad === informacion.Odoo ? informacion.DigitosPorDefectoDeOdoo
+            : contabilidad === informacion.Holded ? informacion.DigitosPorDefectoDeHolded
+            : informacion.DigitosPorDefectoDeContaSol;
     }
 
     function DigitosValidos(digitos: number): boolean {

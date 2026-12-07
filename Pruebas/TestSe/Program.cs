@@ -1,6 +1,7 @@
 using System;
 using iText.SigningExamples.Simple;
 using PruebasDeIntegracion;
+using TestContabilidad;
 using TestLogistica;
 using Utilidades;
 using ValidacionesBase;
@@ -43,6 +44,9 @@ var ambitos = new (string Nombre, Action Mostrar)[]
         typeof(TestProcesoIRPF),
         typeof(TestProcesoPIM),
         typeof(TestProcesoSprin)).Mostrar()),
+
+    ("Contabilidad", () => new MenuDeTests("Contabilidad",
+        typeof(TestDeExportacionesContables)).Mostrar()),
 
     ("Gastos", () => new MenuDeTests("Gastos",
         typeof(TestConRemesasPag)).Mostrar()),

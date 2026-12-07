@@ -128,7 +128,8 @@ namespace ltrPropiedades {
             SinSeleccionar: '-1',
             Ncs: 'NCS',
             ContaSol: 'ContaSol',
-            Odoo: 'Odoo'
+            Odoo: 'Odoo',
+            Holded: 'Holded'
         }
     };
 

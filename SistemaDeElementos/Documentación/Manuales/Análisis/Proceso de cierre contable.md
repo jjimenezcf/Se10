@@ -9,10 +9,11 @@ se indican los puntos abiertos.
 
 ```
 DOCUMENTOS ──► PREASIENTOS ──► CIERRE CONTABLE ──► LOTE CONTABLE ──► CONTABILIDAD
-(facturas,     (SPR: Pendiente)  (sociedad, desde    (ficheros NCS     (NCS / ContaSol / Odoo)
- cobros,                          último cierre       ContaSol, Odoo)
- pagos,                           hasta fecha)        preasientos:
- almacén)                                             SPR: Contabilizado
+(facturas,     (SPR: Pendiente)  (sociedad, desde    (ficheros NCS,    (NCS / ContaSol /
+ cobros,                          último cierre       ContaSol, Odoo,    Odoo / Holded)
+ pagos,                           hasta fecha)        Holded)
+ almacén)                                             preasientos:
+                                                      SPR: Contabilizado
 ```
 
 ```mermaid
@@ -20,7 +21,7 @@ flowchart LR
     D[Documentos de la sociedad<br/>facturas, cobros, pagos, almacén] -- según parámetros SPR_Generar_Preasiento_De_xxx --> P[Preasientos<br/>SPR: Pendiente]
     P --> C[Cierre contable<br/>desde el último cierre<br/>hasta la fecha elegida]
     C --> L[Lote contable<br/>LPR: Pendiente]
-    L -- ficheros generados según SPR_Contabilizar_En --> X[(Contabilidad<br/>NCS / ContaSol / Odoo)]
+    L -- ficheros generados según SPR_Contabilizar_En --> X[(Contabilidad<br/>NCS / ContaSol / Odoo / Holded)]
     C -- preasientos traspasados --> PC[Preasientos<br/>SPR: Contabilizado]
     L -- Eliminar cierre --> A[Lote LPR: No contabilizado<br/>preasientos desvinculados<br/>vuelven a SPR: Pendiente]
 ```
@@ -64,8 +65,8 @@ contable* (editable si el usuario puede parametrizar, es gestor de la sociedad y
 |---|---|---|
 | CG documental | `SPR_Sociedad_CG_Documental` | Centro gestor de la sociedad donde se crean sus lotes contables |
 | Último cierre | — (se lee del último `CierreContable`) | Solo informativo: fecha hasta la que está cerrada |
-| Contabilizar en | `SPR_Contabilizar_En` | Sistema contable: **NCS** (`ContabilizarEnNcs`) , **ContaSol** (`ContabilizarEnContasol`) u **Odoo** (`ContabilizarEnOdoo`) |
-| Dígitos | `SPR_Contabilizar_En.Digitos` | Dígitos de las cuentas auxiliares: NCS siempre 11; ContaSol y Odoo entre 4 y 10 (8 y 6 por defecto) |
+| Contabilizar en | `SPR_Contabilizar_En` | Sistema contable: **NCS** (`ContabilizarEnNcs`) , **ContaSol** (`ContabilizarEnContasol`), **Odoo** (`ContabilizarEnOdoo`) o **Holded** (`ContabilizarEnHolded`) |
+| Dígitos | `SPR_Contabilizar_En.Digitos` | Dígitos de las cuentas auxiliares: NCS siempre 11; ContaSol, Odoo y Holded entre 4 y 10 (8, 6 y 8 por defecto) |
 | Plan contable | `SPR_Plan_Contable` | Identificador del plan contable de la sociedad en la contabilidad |
 | Preasientos de emitidas / recibidas / cobros / pagos / almacén | `SPR_Generar_Preasiento_De_FacturaEmitida`, `_FacturaRecibida`, `_Cobro`, `_Pago`, `_Almacen` | Qué documentos de la sociedad generan preasientos (almacén, por defecto no) |
 | Relanzar la activación de preasientos | — | Vuelve a someter *Activar preasientos de la sociedad* si la última activación terminó con errores |
@@ -114,8 +115,8 @@ Desde *Cierres contables* → *Crear cierre*, el usuario indica:
 | Sociedad | Una de las que se pueden cerrar (apartado 3) |
 | Último cierre | Informativo; si nunca se ha cerrado, el **1 de enero del año en curso** |
 | Cerrar hasta | Posterior al último cierre y **no posterior a hoy**; su año es el **ejercicio** que se cierra |
-| Contabilizar en | NCS, ContaSol u Odoo; si cambia respecto a lo configurado, se actualiza `SPR_Contabilizar_En` |
-| Dígitos | NCS 11 (bloqueado); ContaSol y Odoo los de la sociedad o 8 y 6 |
+| Contabilizar en | NCS, ContaSol, Odoo o Holded; si cambia respecto a lo configurado, se actualiza `SPR_Contabilizar_En` |
+| Dígitos | NCS 11 (bloqueado); ContaSol, Odoo y Holded los de la sociedad o 8, 6 y 8 |
 
 Antes de someter el trabajo se valida (`SometerCrearCierreContable`):
 
@@ -126,7 +127,7 @@ Antes de someter el trabajo se valida (`SometerCrearCierreContable`):
    cierre (incluido) hasta *Cerrar hasta* (no incluido).
 5. **No quedan pendientes de ejercicios anteriores**: si los hay, hay que darlos por contabilizados o
    cerrar antes ese ejercicio.
-6. Para ContaSol y Odoo, la sociedad tiene definidas las cuentas de tesorería.
+6. Para ContaSol, Odoo y Holded, la sociedad tiene definidas las cuentas de tesorería.
 
 Si todo es correcto se somete el trabajo **Crear cierre contable** a la cola de trabajos.
 
@@ -155,6 +156,7 @@ Al ejecutarse (`TrabajosContables.CrearCierreContable`):
      - **ContaSol**: un zip con los ficheros de importación (APU, IVS, IVR, PRO y CLI);
      - **Odoo**: un zip con los ficheros para su importador estándar (clientes, proveedores, facturas y
        asientos; ver apartado 6 bis);
+     - **Holded**: un zip con el libro diario para su plantilla de importación (ver apartado 6 quater);
    - marca los proveedores y clientes como **migrados** al plan contable de la sociedad;
    - deja en el lote una observación con el enlace al trabajo que lo generó.
 6. **Registra el cierre** (`RegistrarCierre`): sociedad, lote y `CerradaEl` = fecha *hasta*.
@@ -163,10 +165,10 @@ Al ejecutarse (`TrabajosContables.CrearCierreContable`):
 
 ### Paso 4. Traspaso a la contabilidad
 
-- El usuario descarga los ficheros del lote y los importa en NCS, ContaSol u Odoo.
+- El usuario descarga los ficheros del lote y los importa en NCS, ContaSol, Odoo o Holded.
 - Cuando lo ha traspasado, ejecuta en el lote la transición **LPR: Contabilizar** (de *Pendiente* a
   *Contabilizado*).
-- Mientras el lote está abierto se puede **regenerar** (ContaSol y Odoo) si hubiera que volver a importar.
+- Mientras el lote está abierto se puede **regenerar** (ContaSol, Odoo y Holded) si hubiera que volver a importar.
 
 ### Paso 5. Qué queda bloqueado tras el cierre
 
@@ -195,7 +197,7 @@ que somete el trabajo **Eliminar cierre contable**:
 3. Los preasientos quedan otra vez **pendientes de contabilizar** y entrarán en el próximo cierre.
 
 > Si el lote ya se había importado en la contabilidad, eliminar el cierre **no borra nada en NCS,
-> ContaSol ni Odoo**: hay que deshacer allí el asiento a mano.
+> ContaSol, Odoo ni Holded**: hay que deshacer allí el asiento a mano.
 
 ## 6 bis. El lote de Odoo
 
@@ -295,6 +297,49 @@ En la consulta de cierres, los de autónomos cuentan **facturas emitidas, recibi
 > mantenimiento se pueden registrar como cierres con el script
 > `Documentación/ScriptSql/Registrar cierres de estimaciones directas.sql`.
 
+## 6 quater. El lote de Holded
+
+Holded importa los asientos con la plantilla de su libro diario (*Contabilidad › Libro diario › Importar*,
+o *Menú › Importar › Libro diario*). El zip (`LoteContableConHolded`) trae:
+
+| Fichero | Qué lleva |
+|---|---|
+| `LibroDiario.xlsx` | Una fila por apunte con las columnas de la plantilla de Holded, en su orden: *Número de asiento*, *Fecha*, *Nombre de la cuenta contable*, *Número de la cuenta contable*, *Debe*, *Haber*, *Descripción*, *Etiquetas*, *Notas*, *Tipo de asiento* y *Punteado* |
+| `Terceros.xlsx` | Los clientes y proveedores del lote aún no migrados a Holded (cuenta, nombre, NIF y tipo), por si hay que darlos de alta como contactos |
+| `LEEME.txt` | Cómo importarlo y qué tener en cuenta |
+
+**Cómo se rellena**
+
+- **Asientos.** Un número por preasiento; todas sus líneas llevan ese número y la misma fecha. Holded les
+  pone su propio número correlativo al importarlos. Los importes negativos (rectificativas) pasan en
+  positivo al otro lado, como en Odoo.
+- **Cuentas.** Con los dígitos de la sociedad (8 por defecto, los de Holded). Holded usa subcuentas de
+  terceros, como ContaSol: la cuenta del cliente o proveedor es la suya y su nombre, la razón social. El
+  nombre del resto es el de la cuenta en el plan contable de Se10 o, si no está, el del subgrupo del PGC.
+- **Tipo de asiento.** *Factura emitida*, *Factura recibida*, *Cobro* o *Pago* según el documento; el resto
+  va vacío (*Apunte*).
+- **Notas.** La referencia y el nombre del preasiento.
+
+**Límites de Holded**
+
+- **No detecta duplicados**: si se regenera el lote y se vuelve a importar, hay que borrar antes en Holded
+  los asientos del lote anterior.
+- Los asientos de facturas importados así **no alimentan los modelos de IVA** ni la analítica de Holded.
+- Un asiento de más de 800 líneas probablemente falla: el generador no lo deja pasar.
+- La ayuda de Holded describe las columnas pero no publica la plantilla; si al importar pide otras
+  cabeceras, se copian las filas en la plantilla que descarga Holded, respetando el orden de las columnas.
+
+**Parámetros**
+
+| Parámetro | Para qué sirve |
+|---|---|
+| `SPR_Contabilizar_En` | `{"IdSociedad": n, "Metodo": "ContabilizarEnHolded", "Nombre": "Contabilidad Holded", "Digitos": 8}`; se pone desde la *Información contable* de la sociedad o al crear el cierre |
+| `SPR_RegenerarLote_Para` | `{"IdSociedad": n, "Metodo": "RegenerarLoteHolded", ...}` para poder regenerar sus lotes |
+
+**Prueba.** En el proyecto `Pruebas/TestSe`, ámbito *Contabilidad*, `TestDeExportacionesContables` genera
+los ficheros de Ncs, ContaSol, Odoo y Holded con una muestra de los preasientos de cada clase de la BD de
+test y los deja en `Pruebas/TestSe/Resultados/CierresContables/<fecha y hora>/<sistema>`, sin cambiar la BD.
+
 ## 7. Estados
 
 **Preasiento**
@@ -339,7 +384,7 @@ Se puede filtrar por sociedad, fecha de cierre y lote.
 | Sociedades que se pueden cerrar | `FiltrosDeSociedades.FiltrarPorSociedadesACerrar` |
 | Validaciones, semáforo, ajuste de fechas, alta y baja del cierre | `GestorDeCierresContables` |
 | Trabajos *Crear cierre contable* y *Eliminar cierre contable* | `TrabajosContables` |
-| Selección de preasientos y generación del lote NCS / ContaSol / Odoo | `ExportacionesDePreasientos`, `LoteContableConNcs`, `LoteContableConContasol`, `LoteContableConOdoo` |
+| Selección de preasientos y generación del lote NCS / ContaSol / Odoo / Holded | `ExportacionesDePreasientos`, `LoteContableConNcs`, `LoteContableConContasol`, `LoteContableConOdoo`, `LoteContableConHolded` |
 | Devolver los preasientos a pendiente al cancelar el lote | `ExtensoresDeCircuitosDoc.TrasCancelarCad`, `ExtensorDePreasientos.AnularContabilizacion` |
 | Información contable de la sociedad | `InformacionContableDeSociedadDto`, `ExtensorDeSociedades.InformacionContable` / `PersistirInformacionContable` |
 | Activación de preasientos de una sociedad | `TrabajosContables.ActivarPreasientosDeLaSociedad`, `ActivacionDePreasientos` |

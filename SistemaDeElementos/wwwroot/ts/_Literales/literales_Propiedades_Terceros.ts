@@ -44,9 +44,11 @@ namespace ltrPropiedades {
                 Ncs: 'NCS',
                 ContaSol: 'ContaSol',
                 Odoo: 'Odoo',
+                Holded: 'Holded',
                 DigitosDeNcs: 11,
                 DigitosPorDefectoDeContaSol: 8,
                 DigitosPorDefectoDeOdoo: 6,
+                DigitosPorDefectoDeHolded: 8,
                 MinimoDeDigitos: 4,
                 MaximoDeDigitos: 10,
                 RelanzarActivacionDePreasientos: 'RelanzarActivacionDePreasientos'

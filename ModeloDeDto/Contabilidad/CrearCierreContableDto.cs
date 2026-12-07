@@ -77,7 +77,7 @@ namespace ModeloDeDto.Contabilidad
         public string Contabilidad { get; set; }
 
         //-------------------------------------------------------------------------------------------------------------
-        // Ncs siempre 11 (bloqueado); ContaSol y Odoo los de la sociedad (8 y 6 por defecto)
+        // Ncs siempre 11 (bloqueado); ContaSol, Odoo y Holded los de la sociedad (8, 6 y 8 por defecto)
         [IUPropiedad(
              Etiqueta = "Dígitos",
              Ayuda = "Dígitos de las cuentas auxiliares en la contabilidad",

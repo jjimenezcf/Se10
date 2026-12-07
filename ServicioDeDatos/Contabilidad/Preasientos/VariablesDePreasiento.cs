@@ -22,7 +22,9 @@ namespace ServicioDeDatos.Contabilidad
         [Description("Contabilidad ContaSol")]
         ContaSol,
         [Description("Contabilidad Odoo")]
-        Odoo
+        Odoo,
+        [Description("Contabilidad Holded")]
+        Holded
     }
 
     public enum enumEtapasDePreasiento
@@ -339,10 +341,13 @@ namespace ServicioDeDatos.Contabilidad
         // Dígitos de las cuentas del plan contable de Odoo cuando no se indican (los del plan español por defecto)
         public const int DigitosPorDefectoDeOdoo = 6;
 
+        // Dígitos de las cuentas de Holded cuando no se indican (Holded trabaja por defecto con 8)
+        public const int DigitosPorDefectoDeHolded = 8;
+
         // Ncs siempre trabaja con cuentas de 11 dígitos
         public const int DigitosDeNcs = 11;
 
-        // ContaSol y Odoo trabajan con cuentas de los dígitos que se indican en la sociedad, entre estos límites
+        // ContaSol, Odoo y Holded trabajan con cuentas de los dígitos que se indican en la sociedad, entre estos límites
         public const int MinimoDeDigitos = 4;
         public const int MaximoDeDigitos = 10;
 
@@ -351,6 +356,7 @@ namespace ServicioDeDatos.Contabilidad
         public static int DigitosPorDefecto(this enumSistemaContable sistema) =>
             sistema == enumSistemaContable.ContaSol ? DigitosPorDefectoDeContasol
             : sistema == enumSistemaContable.Odoo ? DigitosPorDefectoDeOdoo
+            : sistema == enumSistemaContable.Holded ? DigitosPorDefectoDeHolded
             : DigitosDeNcs;
 
         // Sistema contable configurado para la sociedad y dígitos de sus cuentas; (null, 0) si la sociedad no tiene sistema contable
@@ -371,15 +377,17 @@ namespace ServicioDeDatos.Contabilidad
         public static enumSistemaContable SistemaContable(this ContabilizarEn contabilizarEn) =>
             contabilizarEn?.Metodo == MetodoParaContabilizar(enumSistemaContable.ContaSol) ? enumSistemaContable.ContaSol
             : contabilizarEn?.Metodo == MetodoParaContabilizar(enumSistemaContable.Odoo) ? enumSistemaContable.Odoo
+            : contabilizarEn?.Metodo == MetodoParaContabilizar(enumSistemaContable.Holded) ? enumSistemaContable.Holded
             : enumSistemaContable.NCS;
 
         public static string MetodoParaContabilizar(this enumSistemaContable sistema) =>
             sistema == enumSistemaContable.ContaSol ? "ContabilizarEnContasol"
             : sistema == enumSistemaContable.Odoo ? "ContabilizarEnOdoo"
+            : sistema == enumSistemaContable.Holded ? "ContabilizarEnHolded"
             : "ContabilizarEnNcs";
 
         // Json del parámetro SPR_Contabilizar_En con la sociedad apuntando al sistema contable y dígitos indicados (los dígitos solo se guardan
-        // para ContaSol y Odoo, Ncs siempre usa 11); null si ya estaba así configurada
+        // para ContaSol, Odoo y Holded, Ncs siempre usa 11); null si ya estaba así configurada
         public static string JsonParaContabilizarEn(this SociedadDtm sociedad, enumSistemaContable sistema, int digitos)
         {
             var json = enumNegocio.Preasiento.Parametro(enumParametrosDePreasiento.SPR_Contabilizar_En, valorPorDefecto: _jsonDeSPR_Contabilizar_En).Valor;
@@ -1062,7 +1070,7 @@ namespace ServicioDeDatos.Contabilidad
         public static string JsonConCuentaContableDeLaTarjeta(int idTarjetaDeMiSociedad, string codigoDeCuenta) =>
             JsonConCuentaContable(enumParametrosDePreasiento.SPR_Tarjeta_CtaContable, nameof(TarjetaPorCtaBancaria.IdTarjeta), idTarjetaDeMiSociedad, codigoDeCuenta, _jsonDeSPR_Tarjeta_CtaContable);
 
-        // La cuenta contable ha de ser numérica, del grupo 5 y con los dígitos de la contabilidad de la sociedad: hasta 11 en Ncs, entre 4 y 10 en ContaSol y Odoo
+        // La cuenta contable ha de ser numérica, del grupo 5 y con los dígitos de la contabilidad de la sociedad: hasta 11 en Ncs, entre 4 y 10 en ContaSol, Odoo y Holded
         public static void ValidarCuentaContableDeTesoreria(this SociedadDtm sociedad, string codigoDeCuenta)
         {
             if (codigoDeCuenta.IsNullOrEmpty())
@@ -1084,7 +1092,7 @@ namespace ServicioDeDatos.Contabilidad
                 GestorDeErrores.Emitir($"La sociedad '{sociedad.Expresion}' contabiliza en {sistema} y la cuenta contable ha de tener entre {MinimoDeDigitos} y {MaximoDeDigitos} dígitos");
         }
 
-        // Antes de exportar a ContaSol u Odoo: las cuentas contables indicadas en las cuentas bancarias y tarjetas de la sociedad han de tener los
+        // Antes de exportar a ContaSol, Odoo o Holded: las cuentas contables indicadas en las cuentas bancarias y tarjetas de la sociedad han de tener los
         // dígitos de sus cuentas; si no, se avisa para que el usuario las cambie (la exportación las ajustaría sin avisar). Las que usan la
         // cuenta por defecto (572000 / 520100 + id) no se validan
         public static void ValidarCuentasDeTesoreria(this SociedadDtm sociedad, ContextoSe contexto)
