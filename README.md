@@ -74,7 +74,7 @@ Crea el archivo `appsettings.json` en la raíz de `SistemaDeElementos/` con la s
   },
 
   "DatosIniciales": {
-    "urlBase": "https://localhost:5001",
+    "urlBase": "https://localhost:44396",
     "servidorDeCorreo": "MiServidorSmtp",
     "host": "imap.tudominio.com",
     "protocolo": "IMAP",
@@ -116,18 +116,87 @@ El campo `protocolo` dentro de `DatosIniciales` indica cómo se lee el buzón:
 
 ## Cómo ejecutar
 
-1. Clona el repositorio.
-2. Crea el archivo `appsettings.json` con tu configuración.
-3. Asegúrate de que SQL Server está accesible.
-4. Desde la carpeta `SistemaDeElementos`, ejecuta:
+Resumen de los pasos; el detalle completo (y los problemas frecuentes) está en [Instalación Se](<SistemaDeElementos/Documentación/Manuales/Desarrollo/Instalación Se.md>).
 
-```bash
-dotnet restore
-dotnet ef database update   # si usas CLI de EF Core
-dotnet run
+### 1. Clonar los repositorios
+
+SE10 necesita también **VeriFactu**, en la rama `v-2026-10-17`, y en una carpeta concreta porque `ServicioSepa/ServicioXml.csproj` lo
+referencia con una ruta relativa:
+
+```powershell
+# VeriFactu → C:\Users\<usuario>\Documents\GitHub\VeriFactu
+mkdir "$env:USERPROFILE\Documents\GitHub" -Force
+cd "$env:USERPROFILE\Documents\GitHub"
+git clone https://github.com/jjimenezcf/VeriFactu.git
+cd VeriFactu; git checkout v-2026-10-17; git pull
+
+# SE10 → C:\Users\<usuario>\source\repos\Se10
+mkdir "$env:USERPROFILE\source\repos" -Force
+cd "$env:USERPROFILE\source\repos"
+git clone https://github.com/jjimenezcf/Se10.git
 ```
 
-5. Abre `https://localhost:5001` (o el puerto que aparezca en consola).
+- Con otra rama de VeriFactu, `ServicioSepa` no compila (errores `CS0234`, `CS1501`, `CS0117`).
+- Si VeriFactu está en otra carpeta, cambia la referencia en `ServicioSepa/ServicioXml.csproj` y en
+  `SistemaDeElementos/SistemaDeElementos.sln` (sin hacer commit de ese cambio).
+
+### 2. Crear `appsettings.json`
+
+1. Crea `SistemaDeElementos/appsettings.json` con la estructura del apartado [Configuración](#configuración). No está en Git
+   (está en `.gitignore`) porque lleva claves.
+2. La clave de la cadena de conexión se llama **`CadenaDeConexion`**; con otro nombre la aplicación no la encuentra.
+3. En `DatosIniciales:urlBase` pon `https://localhost:44396`, el puerto en que se arranca en el paso 4; se guarda en la variable
+   `CFG_UrlBase` y se usa para construir enlaces y redirecciones.
+4. `ServidorDeCorreo` no es obligatoria para arrancar, pero sin ella no llegan por correo los avisos de error.
+5. `App:CorsOrigins` solo hace falta si un frontend externo (p. ej. el móvil en desarrollo) llama a la API.
+
+### 3. Preparar SQL Server
+
+1. Comprueba qué instancia tienes: `Get-Service MSSQL*` (o `sqllocaldb info` para LocalDB).
+2. Ajusta `Server=` en la cadena de conexión: `localhost` (instancia por defecto), `localhost\\SQLEXPRESS`,
+   `localhost\\<NOMBRE>` o `(localdb)\\MSSQLLocalDB`. En JSON la barra invertida va doble.
+3. **Crea la base de datos vacía** con el mismo nombre que en `Database=`; si no existe, el arranque se para con el error 4060:
+
+   ```sql
+   CREATE DATABASE Se10;
+   ```
+
+4. Tu usuario de Windows (el de `Trusted_Connection`) debe tener `dbcreator` o `sysadmin`.
+
+No hace falta `dotnet ef database update`: al arrancar, la aplicación aplica las migraciones y carga los datos iniciales.
+
+### 4. Compilar y arrancar
+
+La primera vez, confía en el certificado HTTPS de desarrollo:
+
+```powershell
+dotnet dev-certs https --trust
+```
+
+Desde la carpeta `SistemaDeElementos`:
+
+```powershell
+dotnet restore
+dotnet build -c Debug
+dotnet run --launch-profile Local
+```
+
+- Usa el perfil **`Local`**: el perfil por defecto escucha también en la IP de otro equipo y falla con `SocketException (10049)`.
+- Con Visual Studio: abre `SistemaDeElementos/SistemaDeElementos.sln`, deja `SistemaDeElementos` como proyecto de inicio y pulsa F5.
+  No arranques a la vez desde Visual Studio y con `dotnet run`: los dos usan el puerto 44396.
+- La primera ejecución tarda más (migraciones y datos iniciales). **Si falla, la aplicación borra la base de datos**: vuelve a
+  crearla vacía (paso 3) antes de reintentar. El error completo queda en `C:\Temp\Excepciones\<año>\<mes>\<día>\`.
+
+### 5. Abrir la aplicación
+
+1. Cuando la consola muestre `Now listening on: https://localhost:44396`, abre esa dirección en el navegador.
+2. Entra con el usuario administrador; en el primer acceso la aplicación pide cambiar la contraseña.
+3. No cierres la consola: al cerrarla se detiene la aplicación (para pararla, `Ctrl+C`).
+4. Si tras iniciar sesión redirige a otro puerto (`ERR_CONNECTION_REFUSED`), `CFG_UrlBase` no coincide con el puerto en que
+   arrancaste: revisa `DatosIniciales:urlBase` (paso 2).
+
+Opcional, para la firma XAdES y la conversión a PDF: copia las librerías Java y descomprime el LibreOffice recortado (apartados 4 y 5.1
+del manual de instalación).
 
 ## Estructura del repositorio
 

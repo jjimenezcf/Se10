@@ -85,13 +85,63 @@ que son estos (según el archivo y su estado pueden no aparecer todos):
 |---|---|---|
 | Flecha de descarga | **Descargar archivo** | Baja el archivo a su dispositivo. |
 | Ojo | **Ver archivo** | Sólo en el móvil: abre el archivo en una ventana para verlo (pdf, imágenes, texto...). En pantallas grandes se ve en el visor de la derecha. No sale si el navegador no sabe mostrar ese tipo de archivo. |
-| Papelera | **Eliminar archivo** | Borra el archivo del elemento; pide confirmación. No sale en archivos bloqueados, cancelados, del sistema o de un archivador vinculado. |
+| Papelera | **Eliminar archivo** | Quita el archivo del elemento; pide confirmación. Si el archivo no está en ningún otro sitio, no se borra: va a la papelera del elemento (ver más abajo). No sale en archivos bloqueados, cancelados, del sistema o de un archivador vinculado. |
 | Firma | **Firmar archivo** | Firma digitalmente el archivo con uno de sus certificados; pide el certificado y la contraseña. |
 | Candado cerrado | **Bloquear archivo** | Impide que se modifique o se borre; pide el motivo. Mientras está bloqueado desaparecen la papelera y la firma. |
 | Candado abierto | **Desbloquear archivo** | Sustituye al candado cerrado en los archivos bloqueados; vuelve a permitir modificarlos y borrarlos. |
 
 Además, a la izquierda del nombre hay una casilla para marcar el archivo (para las acciones sobre varios archivos), y pulsando el
 nombre se muestra en el visor.
+
+### ¿Qué pasa con los archivos que elimino? (la papelera del elemento)
+
+Cuando elimina un archivo de un elemento y ese archivo no está anexado en ningún otro sitio, no se borra: se lleva a la **papelera
+del elemento**, un archivador del tipo *Copia de seguridad* llamado *Papelera de...* que se crea la primera vez que hace falta. Así
+puede recuperarlo si lo eliminó por error.
+
+- Tienen papelera los elementos de los negocios que usan archivadores. Los archivos eliminados de un archivador o de una carpeta se
+  borran directamente.
+- La papelera no aparece en las listas de archivadores. Se llega a ella desde el propio elemento.
+- Quien es gestor del elemento lo es también de su papelera.
+- Si se eliminó por error, otra forma de recuperar un archivo es descargarlo desde la papelera y volver a subirlo donde quiera.
+
+#### ¿Cómo abro la papelera de un elemento?
+
+En el menú de la edición del elemento, la última opción, tras una raya, es **Abrir papelera**. Sólo aparece si el elemento tiene
+papelera. Abre la papelera en otra pestaña.
+
+La opción se actualiza sola: aparece al eliminar el primer archivo y desaparece cuando la papelera se vacía.
+
+#### ¿Qué puedo hacer en la papelera?
+
+La edición de una papelera es de **sólo consulta**, como la de los archivadores de auditoría:
+
+- De sus archivos sólo se puede **descargar** cada uno o **generar un ZIP** con los marcados. No se pueden subir, copiar, mover,
+  enlazar, bloquear ni eliminar.
+- No se puede **Modificar** (sólo cerrar), la descripción no se puede cambiar y la papelera no se puede **bloquear**.
+- Del menú sólo quedan tres opciones para sacar los archivos:
+
+| Opción | Qué hace |
+|---|---|
+| **Quitar de la papelera** | Elimina **definitivamente** los archivos marcados. |
+| **Recuperar archivos** | Vuelve a anexar los archivos marcados al elemento de la papelera y los saca de ella. Queda anotado en el elemento (traza *Archivo recuperado de la papelera*). |
+| **Vaciar papelera** | Elimina **definitivamente** todos los archivos de la papelera, estén marcados o no. |
+
+Para usarlas:
+
+1. Marque la casilla de los archivos en el apartado **Archivos** (en *Vaciar papelera* no hace falta marcar nada).
+2. Pulse la opción y confirme. Lo eliminado definitivamente no se puede recuperar.
+3. La pestaña del elemento recarga sus archivos.
+
+Para usarlas hace falta ser gestor del elemento o administrador.
+
+#### ¿Cuándo desaparece la papelera?
+
+- **Al quedarse vacía**, ya sea porque se ha vaciado o porque se han quitado o recuperado todos sus archivos, se elimina sola. Si
+  estaba abierta en una pestaña, la pestaña se cierra.
+- **Con el tiempo**: un trabajo diario elimina definitivamente los archivos que llevan en la papelera más de los meses indicados en
+  el parámetro `ARC_Meses_En_Papelera` (6 por defecto) y las papeleras que se quedan vacías.
+- Si el parámetro `ARC_Papelera_Habilitada` está a falso, los archivos eliminados se borran directamente, sin pasar por la papelera.
 
 ### ¿Cómo le pregunto a la IA sobre un archivo?
 
@@ -117,7 +167,7 @@ enviar el elemento por correo / mensaje.
 ### Opciones del menú de la edición
 
 Además de las propias de cada vista, suelen estar: imprimir, enviar por correo, permisos del elemento, añadir observación, dirección,
-evento o archivador, dar de alta / de baja y transitar.
+evento o archivador, dar de alta / de baja y transitar. Si el elemento tiene papelera, al final aparece **Abrir papelera**.
 
 ---
 
@@ -133,5 +183,11 @@ evento o archivador, dar de alta / de baja y transitar.
   (el mismo diálogo que "¿Cómo se hace...?"). La pregunta va a `Archivos/epPreguntameSobre` (negocio, idElemento, idArchivo,
   pregunta), que valida el acceso al archivo, extrae su texto con `ApiDeArchivos.ExtraerTextoPlano` y se lo pasa, con la pregunta, a la
   IA del usuario.
+- Papelera: `ExtensorDePapeleras` (Servicios) lleva a ella los archivos eliminados (`EnviarALaPapelera`), la elimina cuando se queda
+  vacía (`EliminarSiEstaVacia`) y atiende las tres opciones (`OperarConLaPapelera`, endpoint `Archivos/epOperarConLaPapelera`). El id
+  de la papelera llega en `IdPapelera` al leer el elemento y lo reevalúa `Archivos/epLeerIdPapelera` (`CrudEdicion.ReevaluarPapelera`);
+  la opción **Abrir papelera** es el evento `abrir-papelera`. La edición de sólo consulta la aplica `CrudEdicionArchivador.AplicarPapelera`
+  (Archivadores.ts) según `EsPapelera` del archivador, y `GestorDeArchivadores` rechaza bloquearla. El trabajo diario es
+  `TrabajosDelSistemaDocumental.VaciarPapeleras`.
 - Cada vista puede heredar `Crud.CrudEdicion` para bloquear o desbloquear campos y opciones según el elemento leído, recalcular datos
   o tratar sus opciones de menú.

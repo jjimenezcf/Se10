@@ -15,7 +15,7 @@ namespace GestorDeElementos.Extensores
 {
     // Papelera de un elemento: archivador del tipo de copia de seguridad (parámetro ARC_Tipo_Papelera) vinculado al elemento como uno más de
     // sus archivadores. Al eliminar un archivo anexado al elemento que no está anexado en ningún otro sitio, en vez de borrarlo se lleva a su
-    // papelera (si ARC_Papelera_Habilitada); desde ahí el usuario lo puede volver a mover o enlazar al elemento. El trabajo de vaciar papeleras
+    // papelera (si ARC_Papelera_Habilitada); desde ahí el usuario lo puede recuperar al elemento, quitar o vaciarla (OperarConLaPapelera). El trabajo de vaciar papeleras
     // elimina los archivos que llevan en ella más de ARC_Meses_En_Papelera meses y las papeleras que se quedan vacías.
     // Las papeleras no se muestran en las listas de archivadores, y quien es gestor del elemento lo es de su papelera (ApiDePermisos).
     public static class ExtensorDePapeleras
