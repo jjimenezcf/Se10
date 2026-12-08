@@ -383,9 +383,9 @@ namespace GestorDeElementos.Extensores
                 var banco = cuenta.Banco(Contexto, errorSiNoHay: false);
                 if (banco != null && !banco.BicSwift.IsNullOrEmpty())
                 {
+                    // BT-86: el BIC va directamente en FinancialInstitutionBranch/ID (UBL-SR-58, UBL-CR-664), no en FinancialInstitution
                     var financialInstitutionBranch = Cac(doc, payeeAccount, "FinancialInstitutionBranch");
-                    var financialInstitution = Cac(doc, financialInstitutionBranch, "FinancialInstitution");
-                    Cbc(doc, financialInstitution, "ID", banco.BicSwift.PadRight(11, 'X').Substring(0, 11));
+                    Cbc(doc, financialInstitutionBranch, "ID", banco.BicSwift.PadRight(11, 'X').Substring(0, 11));
                 }
             }
             else
