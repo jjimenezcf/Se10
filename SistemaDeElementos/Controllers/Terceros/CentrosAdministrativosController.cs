@@ -30,6 +30,14 @@ namespace MVCSistemaDeElementos.Controllers
 
         private ParametrosDeNegocio AntesDeEjecutar_CrearCentroAdministrativo(CentroAdministrativoDto elemento) => new ParametrosDeNegocio(enumTipoOperacion.Insertar);
 
+        // Con "Validar en FACe" marcado se persiste aunque el cliente no detecte cambios: la validación se hace en AntesDePersistir
+        protected override ParametrosDeNegocio AntesDeEjecutar_ModificarPorId(CentroAdministrativoDto elemento, Dictionary<string, object> parametros)
+        {
+            if (elemento.ValidarEnFace)
+                parametros[ltrParametrosEp.HayCambios] = true;
+            return base.AntesDeEjecutar_ModificarPorId(elemento, parametros);
+        }
+
         public JsonResult epBorrarRelacionPorId(int id, string parametrosJson) =>
         ApiController.BorrarPorId(new GestorDeCentrosAdministrativos(Contexto, Contexto.Mapeador), id, parametrosJson, HttpContext, AntesDeEjecutar_BorrarPorId);
 

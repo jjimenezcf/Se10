@@ -17,6 +17,7 @@ namespace GestoresDeNegocio.Terceros
 
         public class ltrCentrosAdministrativo
         {
+            public const string ValidarEnFace = nameof(CentroAdministrativoDto.ValidarEnFace);
         }
 
         public class MapearCentrosAdministrativo : Profile
@@ -58,19 +59,30 @@ namespace GestoresDeNegocio.Terceros
             return base.AplicarFiltros(consulta, filtros, parametros);
         }
 
-        // "Validar en FACe" no se guarda: sólo decide si, al crear o modificar, se comprueban los DIR3 en FACe. Si los rechaza no
-        // se guarda; quien quiera usarlos igualmente desmarca el check
+        // "Validar en FACe" no se guarda en el registro: se pasa a los parámetros para que AntesDePersistir sepa si ha de validar
         protected override void DespuesDeMapearElRegistro(CentroAdministrativoDto elemento, CentroAdministrativoDtm registro, ParametrosDeNegocio opciones)
         {
             base.DespuesDeMapearElRegistro(elemento, registro, opciones);
+            if (elemento.ValidarEnFace)
+                opciones.Parametros[ltrCentrosAdministrativo.ValidarEnFace] = true;
+        }
 
-            if (!elemento.ValidarEnFace || (opciones.Operacion != enumTipoOperacion.Insertar && opciones.Operacion != enumTipoOperacion.Modificar))
-                return;
+        protected override void AntesDePersistir(CentroAdministrativoDtm ca, ParametrosDeNegocio parametros)
+        {
+            base.AntesDePersistir(ca, parametros);
+            if (parametros.Insertando) ca.Activa = true;
 
+            if ((parametros.Insertando || parametros.Modificando) && ca.Activa && parametros.Parametros.LeerValor(ltrCentrosAdministrativo.ValidarEnFace, false))
+                ValidarDir3EnFace(ca);
+        }
+
+        // Si FACe rechaza los códigos no se guarda; quien quiera usarlos igualmente desmarca el check
+        private static void ValidarDir3EnFace(CentroAdministrativoDtm ca)
+        {
             List<string> errores;
             try
             {
-                errores = ValidadorDir3EnFace.Validar(registro);
+                errores = ValidadorDir3EnFace.Validar(ca);
             }
             catch (System.Exception e)
             {
@@ -82,15 +94,6 @@ namespace GestoresDeNegocio.Terceros
                 GestorDeErrores.Emitir($"FACe no acepta los códigos DIR3 del centro administrativo:{System.Environment.NewLine}- "
                     + string.Join($"{System.Environment.NewLine}- ", errores)
                     + $"{System.Environment.NewLine}Si aun así quiere guardarlos, desmarque 'Validar en FACe'.");
-        }
-
-        protected override void AntesDePersistir(CentroAdministrativoDtm ca, ParametrosDeNegocio parametros)
-        {
-            base.AntesDePersistir(ca, parametros);
-            if (parametros.Insertando) ca.Activa = true;
-            if (parametros.Operacion == enumTipoOperacion.Modificar)
-            {
-            }
         }
 
         protected override void DespuesDePersistir(CentroAdministrativoDtm ca, ParametrosDeNegocio parametros)

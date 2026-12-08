@@ -133,30 +133,29 @@ namespace ModeloDeDto.Terceros
            css = enumCssControles.ControlApilado,
            ValorPorDefecto = true,
            VisibleAlCrear = false,
-           EditableAlEditar = true
+           EditableAlEditar = true,
+           // si el centro deja de estar activo no hay nada que validar en FACe: se desmarca y deshabilita "Validar en FACe"
+           OnChange = "javascript:" + nameof(enumNameSpaceTs.Terceros) + "." + nameof(enumFunctionTs.CentroAdm_AlCambiar_Activa) + "(this)"
            )]
         public bool Activa { get; set; }
 
         //------------------------------------------------------------------------
-        // No se guarda: al crear o modificar, si está marcado se comprueban en FACe los tres códigos DIR3. Si FACe los rechaza y
-        // aun así se quieren usar, basta con desmarcarlo
+        // No se guarda: al crear o modificar un centro activo, si está marcado se comprueban en FACe los tres códigos DIR3. Si FACe
+        // los rechaza y aun así se quieren usar, basta con desmarcarlo
         [IUPropiedad(
            Etiqueta = "Validar en FACe",
            Ayuda = "comprueba en FACe que los códigos DIR3 existen, están adheridos y forman una relación válida; desmárquelo para guardarlos sin validar",
+           VisibleEnGrid = false,
+           Obligatorio = false,
+           Fila = 6,
+           Columna = 0,
            TipoDeControl = enumTipoControl.Check,
-           CssDelContenedor = enumCssControles.ContenedorCheckRight,
-           css = enumCssControles.CheckApilado,
-           Alineada = enumAliniacion.derecha,
-           ValorPorDefecto = true,
+           css = enumCssControles.ControlApilado,
+           ValorPorDefecto = false,
            VisibleAlCrear = true,
            EditableAlCrear = true,
            VisibleAlEditar = true,
-           EditableAlEditar = true,
-           VisibleEnGrid = false,
-           Obligatorio = false,
-           MantenerHuecoDeLaIzquierda = true,
-           Fila = 5,
-           Columna = 2
+           EditableAlEditar = true
            )]
         public bool ValidarEnFace { get; set; }
 

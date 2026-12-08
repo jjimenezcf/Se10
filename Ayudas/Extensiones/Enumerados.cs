@@ -301,6 +301,7 @@ namespace Utilidades
 
         Cli_InicializarModalParaCrearCuentas,
         Cli_RecargarGridDeArchivos,
+        CentroAdm_AlCambiar_Activa,
         Cli_RecargarGridDeTrazas,
         Cli_AlPegar_Iban,
         Cli_AlCambiar_CuentaActiva,

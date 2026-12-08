@@ -116,6 +116,11 @@
                 if (!activa) this.AplicarCuentaNoActiva(modalDeEdicion);
             }
 
+            // centro administrativo: "Validar en FACe" deshabilitado si el centro no está activo
+            let centroActivo = ApiControl.BuscarCheck(modalDeEdicion, 'Activa');
+            if (centroActivo !== null && ApiControl.BuscarCheck(modalDeEdicion, 'ValidarEnFace') !== null)
+                CentroAdm_AlCambiar_Activa(centroActivo);
+
         }
 
         public AplicarCuentaNoActiva(modalDeEdicion: HTMLDivElement) {
@@ -171,4 +176,23 @@
                 crudDeCliente.CrearPersona();
         }
     }
+}
+namespace Terceros {
+
+    // "Validar en FACe" sólo tiene sentido en un centro administrativo activo: si no lo está, se desmarca y deshabilita
+    export function CentroAdm_AlCambiar_Activa(activa: HTMLInputElement) {
+        let contenedor: HTMLElement = activa.parentElement;
+        let validar: HTMLInputElement = null;
+        while (contenedor !== null && validar === null) {
+            validar = ApiControl.BuscarCheck(contenedor as HTMLDivElement, 'ValidarEnFace');
+            contenedor = contenedor.parentElement;
+        }
+        if (validar === null)
+            return;
+
+        if (!activa.checked)
+            validar.checked = false;
+        validar.disabled = !activa.checked || activa.disabled;
+    }
+
 }
