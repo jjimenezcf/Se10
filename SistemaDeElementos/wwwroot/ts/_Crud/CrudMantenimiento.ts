@@ -178,10 +178,12 @@
         }
         // Para el splitter, los visores de archivo y todo lo que ya maneja el pane
         // izquierdo de 'contenedor-tabla-con-graficos' vía esta propiedad, es transparente
-        // si lo que se ve es la tabla o el tablero de fichas: se les da el que esté visible.
+        // si lo que se ve es la tabla, el tablero de fichas o el árbol: se les da el que esté visible.
         public get ContenedorDeTabla(): HTMLDivElement {
             if (Definido(this._contenedorDeFichas) && !this._contenedorDeFichas.classList.contains(ltrCss.divNoVisible))
                 return this._contenedorDeFichas;
+            if (this._vistaDeArbolActiva && Definido(this._arbol))
+                return this._arbol.Contenedor;
             return this.RawContenedorDeTabla;
         }
 
@@ -695,6 +697,14 @@
             }
         }
 
+        // además de no estar oculto ha de tener sitio: al anular la selección (o buscar, o estrechar la ventana) sólo se ensancha
+        // la parte izquierda hasta ocuparlo todo (OcultarContenedorDeGraficos) y el panel se queda sin ancho
+        private get PanelDeGraficosAbierto(): boolean {
+            return Definido(this.ContenedorDeGraficos) && !this.ContenedorDeGraficos.classList.contains(ltrCss.divNoVisible)
+                && Definido(this.Splitter) && !this.Splitter.classList.contains(ltrCss.divNoVisible)
+                && this.ContenedorDeTabla.parentElement.clientWidth - this.ContenedorDeTabla.offsetWidth >= 100;
+        }
+
         private MostrarPanelDeGraficos(cantidad: number) {
             if (!Definido(this.VisorDeDetalle))
                 return;
@@ -704,9 +714,13 @@
                 return;
             }
 
+            // en cualquier vista (tabla, fichas o árbol), con el panel ya abierto se respeta el ancho que tenga (p.ej. el dejado con el splitter)
+            // al pasar a otro elemento
+            const respetarElAncho = this.PanelDeGraficosAbierto;
             ApiControl.ExcluirCss(this.ContenedorDeGraficos, ltrCss.divNoVisible);
             ApiControl.ExcluirCss(this.Splitter, ltrCss.divNoVisible);
-            ApiVisorDeArchivos.MostrarContenedorDeGraficos();
+            if (!respetarElAncho)
+                ApiVisorDeArchivos.MostrarContenedorDeGraficos();
 
             if (cantidad === 1) {
                 if (!this.MostrandoTotales) {
@@ -1185,6 +1199,13 @@
         }
         private _contenedorDeFichas: HTMLDivElement = null;
 
+        private _vistaDeArbolActiva: boolean = false;
+        public get VistaDeArbolActiva(): boolean {
+            return this._vistaDeArbolActiva;
+        }
+        private _arbol: VistaDeArbol = null;
+        private _ordenDelArbol: string = ltrOrdenesDelArbol[0];
+
         // si splitter/div-graficos ya estaban visibles (selección con detalle abierto) antes
         // de pulsar por primera vez el botón de fichas. Al volver a la tabla: si esto es false
         // se fuerza a ocultarlos de nuevo (aunque EditarEnPanelDeGraficos los haya vuelto a
@@ -1192,7 +1213,7 @@
         private _graficosVisiblesAntesDeAlternarFichas: boolean = false;
 
         // El botón alterna entre: Tabla -> Fichas por Estado -> Fichas por Tipo ->
-        // (si UsaPrioridad) Fichas por Prioridad -> (si UsaProveedor) Fichas por Proveedor -> Tabla.
+        // (si UsaPrioridad) Fichas por Prioridad -> (si UsaProveedor) Fichas por Proveedor -> Árbol -> Tabla.
         // Los pasos entre agrupaciones de fichas no recargan del servidor, solo reagrupan la
         // misma colección ya leída.
         protected _propiedadDeAgrupacionDeFichas: string = ltrModoPresentacion.estado;
@@ -1217,6 +1238,7 @@
         ];
 
         private get ModoDePresentacionActual(): string {
+            if (this._vistaDeArbolActiva) return enumModoDePresentacion.Arbol;
             if (!this._vistaDeFichasActiva) return enumModoDePresentacion.Grid;
             switch (this._propiedadDeAgrupacionDeFichas) {
                 case ltrModoPresentacion.tipo: return enumModoDePresentacion.FichasPorTipo;
@@ -1228,7 +1250,7 @@
         }
 
         // devuelve la siguiente propiedad de agrupación del ciclo de fichas, o null si toca
-        // volver a la tabla (fin del ciclo, o el negocio nusaproo soporta el siguiente paso)
+        // pasar al árbol (fin del ciclo, o el negocio nusaproo soporta el siguiente paso)
         protected SiguientePropiedadDeAgrupacionDeFichas(actual: string): string {
             if (actual === ltrModoPresentacion.estado)
                 return ltrModoPresentacion.tipo;
@@ -1238,7 +1260,10 @@
         }
 
         public AlternarVistaDeFichas(): void {
-            if (this._vistaDeFichasActiva) {
+            if (this._vistaDeArbolActiva) {
+                this.DesactivarVistaDeArbol();
+            }
+            else if (this._vistaDeFichasActiva) {
                 const siguiente = this.SiguientePropiedadDeAgrupacionDeFichas(this._propiedadDeAgrupacionDeFichas);
                 if (Definido(siguiente)) {
                     // se repinta la misma colección ya leída, sin recargar del servidor
@@ -1247,13 +1272,20 @@
                     this.ActualizarTituloDeVistaDeFichas();
                 }
                 else {
-                    this.DesactivarVistaDeFichas();
+                    this.OcultarLasFichas();
+                    this.ActivarVistaDeArbol();
                 }
             }
             else {
                 this.ActivarVistaDeFichas(ltrModoPresentacion.estado);
             }
-            this.GuardarModoDePresentacion(this.ModoDePresentacionActual);
+            this.GuardarModoYOrdenDelArbol();
+        }
+
+        // el orden de los niveles del árbol va con el modo, para recordarlo aunque se esté en otra vista
+        private GuardarModoYOrdenDelArbol(): void {
+            const orden = this._ordenDelArbol === ltrOrdenesDelArbol[0] ? '' : `${ltrSeparadorDelOrdenDelArbol}${this._ordenDelArbol}`;
+            this.GuardarModoDePresentacion(`${this.ModoDePresentacionActual}${orden}`);
         }
 
         // activa la vista de fichas y carga los datos, agrupando desde el principio por la
@@ -1264,27 +1296,178 @@
             this._propiedadDeAgrupacionDeFichas = propiedadDeAgrupacionInicial;
             if (Definido(this.IconoVistaDeFichas)) ApiControl.IncluirCss(this.IconoVistaDeFichas, ltrCss.crud.grid.AlternarVistaFichasPulsada);
 
-            // snapshot de cómo estaban splitter/div-graficos justo antes de entrar en fichas,
-            // para poder restaurar ese estado al volver a la tabla (ver DesactivarVistaDeFichas)
-            this._graficosVisiblesAntesDeAlternarFichas = Definido(this.ContenedorDeGraficos)
-                && !this.ContenedorDeGraficos.classList.contains(ltrCss.divNoVisible);
-
-            ApiControl.IncluirCss(this.RawContenedorDeTabla, ltrCss.divNoVisible);
-            if (Definido(this.Splitter)) ApiControl.IncluirCss(this.Splitter, ltrCss.divNoVisible);
-            if (Definido(this.ContenedorDeGraficos)) ApiControl.IncluirCss(this.ContenedorDeGraficos, ltrCss.divNoVisible);
+            this.RecordarLosGraficosVisibles();
+            this.OcultarLaTabla();
             this.ActualizarTituloDeVistaDeFichas();
+            this.AjustarOpcionesDelGrid();
             this.CargarFichas();
         }
 
-        private DesactivarVistaDeFichas(): void {
+        // snapshot de cómo estaban splitter/div-graficos justo antes de salir de la tabla,
+        // para poder restaurar ese estado al volver a ella (ver VolverALaTabla)
+        private RecordarLosGraficosVisibles(): void {
+            this._graficosVisiblesAntesDeAlternarFichas = Definido(this.ContenedorDeGraficos)
+                && !this.ContenedorDeGraficos.classList.contains(ltrCss.divNoVisible);
+        }
+
+        private OcultarLaTabla(): void {
+            ApiControl.IncluirCss(this.RawContenedorDeTabla, ltrCss.divNoVisible);
+            if (Definido(this.Splitter)) ApiControl.IncluirCss(this.Splitter, ltrCss.divNoVisible);
+            if (Definido(this.ContenedorDeGraficos)) ApiControl.IncluirCss(this.ContenedorDeGraficos, ltrCss.divNoVisible);
+        }
+
+        private OcultarLasFichas(): void {
             this._vistaDeFichasActiva = false;
             this._propiedadDeAgrupacionDeFichas = ltrModoPresentacion.estado;
-            if (Definido(this.IconoVistaDeFichas)) ApiControl.ExcluirCss(this.IconoVistaDeFichas, ltrCss.crud.grid.AlternarVistaFichasPulsada);
             if (Definido(this._contenedorDeFichas)) ApiControl.IncluirCss(this._contenedorDeFichas, ltrCss.divNoVisible);
+        }
+
+        // el árbol ocupa el sitio de la tabla; la paginación del grid no le aplica
+        private ActivarVistaDeArbol(): void {
+            this._vistaDeArbolActiva = true;
+            if (Definido(this.IconoVistaDeFichas)) ApiControl.IncluirCss(this.IconoVistaDeFichas, ltrCss.crud.grid.AlternarVistaFichasPulsada);
+            this.OcultarLaTabla();
+            this.MostrarOcultarPaginacion(false);
+            this.ActualizarTituloDeVistaDeFichas();
+            this.AjustarOpcionesDelGrid();
+            // el árbol no sabe mostrar sólo las seleccionadas, y con ello activo no se volvería a buscar
+            if (this.EstaMostrandoLasSeleccionadas)
+                this.MenuGrid_MostrarSoloSeleccionadas(this);
+
+            if (!Definido(this._arbol)) {
+                this._arbol = new VistaDeArbol(this, this._ordenDelArbol, (orden: string) => {
+                    this._ordenDelArbol = orden;
+                    this.GuardarModoYOrdenDelArbol();
+                });
+                this.ContenedorDeTablaConGraficos.insertBefore(this._arbol.Contenedor, this.Splitter);
+                this.PonerElOrdenDelArbolEnElPie();
+            }
+            ApiControl.ExcluirCss(this._arbol.Contenedor, ltrCss.divNoVisible);
+            ApiControl.ExcluirCss(this._arbol.Selector, ltrCss.divNoVisible);
+            ApiVisorDeArchivos.OcultarContenedorDeGraficos();
+            if (this.InfoSelector.Cantidad > 0)
+                this.MostrarLaSeleccionEnElPanel();
+            this._arbol.Refrescar();
+        }
+
+        private DesactivarVistaDeArbol(): void {
+            this._vistaDeArbolActiva = false;
+            if (Definido(this._arbol)) {
+                ApiControl.IncluirCss(this._arbol.Contenedor, ltrCss.divNoVisible);
+                ApiControl.IncluirCss(this._arbol.Selector, ltrCss.divNoVisible);
+            }
+            this.MostrarOcultarPaginacion(true);
+            this.VolverALaTabla();
+        }
+
+        // del navegador del pie se mantienen sus botones; los div son la cantidad a leer y el cambio de página
+        private MostrarOcultarPaginacion(mostrar: boolean): void {
+            const navegador = this.Cuerpo.querySelector<HTMLElement>('.' + ltrCss.crud.grid.NavegadorDelPie);
+            if (!Definido(navegador)) return;
+            navegador.querySelectorAll<HTMLElement>(':scope > div').forEach((div) => {
+                if (mostrar)
+                    ApiControl.ExcluirCss(div, ltrCss.divNoVisible);
+                else
+                    ApiControl.IncluirCss(div, ltrCss.divNoVisible);
+            });
+        }
+
+        // el orden de los niveles del árbol ocupa en el pie el sitio de la paginación
+        private PonerElOrdenDelArbolEnElPie(): void {
+            const navegador = this.Cuerpo.querySelector<HTMLElement>('.' + ltrCss.crud.grid.NavegadorDelPie);
+            if (Definido(navegador)) navegador.append(this._arbol.Selector);
+        }
+
+        // deshabilita en el menú de opciones del pie las que no tienen efecto en la vista que se está mostrando:
+        // seleccionar todo marca las filas de la tabla, resetear columnas es de la tabla y el árbol lee por ramas
+        private AjustarOpcionesDelGrid(): void {
+            const navegador = this.Cuerpo.querySelector<HTMLElement>('.' + ltrCss.crud.grid.NavegadorDelPie);
+            if (!Definido(navegador)) return;
+
+            const sinTabla = this._vistaDeFichasActiva || this._vistaDeArbolActiva;
+            const opciones: [string, boolean][] = [
+                [ltrCss.crud.grid.OpcionSeleccionarTodo, sinTabla],
+                [ltrCss.crud.grid.OpcionResetearColumnas, sinTabla],
+                [ltrCss.crud.grid.OpcionSoloSeleccionadas, this._vistaDeArbolActiva]
+            ];
+            opciones.forEach(([claseDeLaOpcion, deshabilitar]) => {
+                const opcion = navegador.parentElement.querySelector<HTMLElement>('.' + claseDeLaOpcion)?.parentElement;
+                if (!Definido(opcion)) return;
+                if (deshabilitar)
+                    ApiControl.IncluirCss(opcion, ltrCss.crud.grid.OpcionDelGridDeshabilitada);
+                else
+                    ApiControl.ExcluirCss(opcion, ltrCss.crud.grid.OpcionDelGridDeshabilitada);
+            });
+        }
+
+        // anular la selección desmarca las filas de la tabla: hay que desmarcar también las fichas y los nodos del árbol
+        public MenuGrid_DeselecionarTodasLasFilas(grid: GridDeDatos = null) {
+            super.MenuGrid_DeselecionarTodasLasFilas(grid);
+            if (Definido(grid) && grid !== this) return;
+
+            if (Definido(this._contenedorDeFichas)) {
+                this._contenedorDeFichas.querySelectorAll<HTMLElement>('.' + ltrCss.crud.grid.TarjetaFichaSeleccionada)
+                    .forEach((tarjeta) => ApiControl.ExcluirCss(tarjeta, ltrCss.crud.grid.TarjetaFichaSeleccionada));
+                this.ActualizarControlesDeTransicionDeFichas();
+            }
+            if (Definido(this._arbol)) this._arbol.MarcarSeleccionados();
+        }
+
+        public RefrescarArbol(): void {
+            if (Definido(this._arbol)) this._arbol.Refrescar();
+        }
+
+        // click en un elemento del árbol: como en las fichas, sin control reemplaza la selección y con control la amplía
+        public AlternarSeleccionDesdeElArbol(registro: any, ctrlKey: boolean): void {
+            const id = Numero(ObtenerPropiedad(registro, 'id', 0));
+            const yaSeleccionado = this.InfoSelector.IdsSeleccionados.indexOf(id) >= 0;
+
+            if (!ctrlKey) {
+                this.DeseleccionarTodasLasFichas();
+                if (yaSeleccionado) {
+                    this.EditarEnPanelDeGraficos(false);
+                    return;
+                }
+            }
+            else if (yaSeleccionado) {
+                this.QuitarDelSelector(this, id);
+                this.EditarEnPanelDeGraficos(this.InfoSelector.Cantidad > 0);
+                return;
+            }
+
+            this.AnadirAlInfoSelector(this, new Elemento(registro, 'nombre'));
+            this.MostrarLaSeleccionEnElPanel();
+        }
+
+        public EditarDesdeElArbol(registro: any): void {
+            this.DeseleccionarTodasLasFichas();
+            this.AnadirAlInfoSelector(this, new Elemento(registro, 'nombre'));
+            this.IraEditar();
+        }
+
+        // 'mostrarDetalle' presente en VisorDeDetalle significa que el panel está OCULTO
+        // (ver EstaVisualizandoUnSeleccionado): se simula la pulsación del botón para que se
+        // despliegue; si ya estaba visible, basta con refrescarlo
+        private MostrarLaSeleccionEnElPanel(): void {
+            const visorOculto = !Definido(this.VisorDeDetalle) || this.VisorDeDetalle.classList.contains(ltrCss.crud.mostrarDetalle);
+            if (visorOculto)
+                EventosDelMantenimiento(ltrEventos.Mnt.MostrarOcultarVisorDeDetalle, undefined);
+            else
+                this.EditarEnPanelDeGraficos(true);
+        }
+
+        private DesactivarVistaDeFichas(): void {
+            this.OcultarLasFichas();
+            this.VolverALaTabla();
+        }
+
+        private VolverALaTabla(): void {
+            if (Definido(this.IconoVistaDeFichas)) ApiControl.ExcluirCss(this.IconoVistaDeFichas, ltrCss.crud.grid.AlternarVistaFichasPulsada);
             ApiControl.ExcluirCss(this.RawContenedorDeTabla, ltrCss.divNoVisible);
             if (Definido(this.Splitter)) ApiControl.IncluirCss(this.Splitter, ltrCss.divNoVisible);
             if (Definido(this.ContenedorDeGraficos)) ApiControl.IncluirCss(this.ContenedorDeGraficos, ltrCss.divNoVisible);
             this.ActualizarTituloDeVistaDeFichas();
+            this.AjustarOpcionesDelGrid();
 
             // si se seleccionaron fichas estando en el tablero, sus filas en la tabla
             // todavía no están marcadas (la tabla no se repinta al cambiar de vista)
@@ -1338,29 +1521,33 @@
         private ActualizarTituloDeVistaDeFichas(): void {
             if (!Definido(this.BotonVistaDeFichas)) return;
 
-            const siguiente = this._vistaDeFichasActiva
-                ? this.SiguientePropiedadDeAgrupacionDeFichas(this._propiedadDeAgrupacionDeFichas)
-                : ltrModoPresentacion.estado;
-
             const plural = this.ObtenerPluralParaTituloDeFichas();
-            const titulo = Definido(siguiente)
-                ? `Ver ${plural} en tablero por ${this.TextoDePropiedadDeAgrupacion(siguiente)}`
-                : `Ver ${plural} en grid`;
+            let titulo: string = `Ver ${plural} en grid`;
+            if (!this._vistaDeArbolActiva) {
+                const siguiente = this._vistaDeFichasActiva
+                    ? this.SiguientePropiedadDeAgrupacionDeFichas(this._propiedadDeAgrupacionDeFichas)
+                    : ltrModoPresentacion.estado;
+                titulo = Definido(siguiente)
+                    ? `Ver ${plural} en tablero por ${this.TextoDePropiedadDeAgrupacion(siguiente)}`
+                    : `Ver ${plural} en árbol`;
+            }
             this.BotonVistaDeFichas.setAttribute('title', titulo);
         }
 
         private SincronizarMarcasDeLaTablaConElInfoSelector(): void {
             const idsSeleccionados = this.InfoSelector.IdsSeleccionados;
-            if (idsSeleccionados.length === 0) return;
 
             const celdasId = this.ChecksDeSeleccion;
             for (let j = 0; j < celdasId.length; j++) {
-                const id = Numero(celdasId[j].value);
-                if (idsSeleccionados.indexOf(id) < 0) continue;
-
+                const seleccionada = idsSeleccionados.indexOf(Numero(celdasId[j].value)) >= 0;
                 const idCheck = celdasId[j].id.replace(`.${atControl.id}`, `.${ltrMantenimiento.CheckDeSeleccion}`);
                 const check = document.getElementById(idCheck) as HTMLInputElement;
-                if (Definido(check) && !check.checked) ApiDeGrid.MarcarFila(check);
+                if (!Definido(check) || check.checked === seleccionada) continue;
+
+                if (seleccionada)
+                    ApiDeGrid.MarcarFila(check);
+                else
+                    ApiDeGrid.DesmarcarFila(check);
             }
         }
 
@@ -1383,7 +1570,7 @@
 
         // clases de color (sin el prefijo borde-/texto-) que trae PrioridadGrid para el
         // registro, ya sin la clase de forma/fondo del semáforo del grid
-        private ClasesDeColorDePrioridad(registro: any): string[] {
+        public ClasesDeColorDePrioridad(registro: any): string[] {
             const prioridadGrid: string = ObtenerPropiedad(registro, 'PrioridadGrid', '');
             return prioridadGrid.split(ltrSimbolos.separadorDeCss).filter((clase) => clase && clase !== ltrCss.SemaforoEnGrid);
         }
@@ -1521,8 +1708,10 @@
             // Primero deja div-vista-fichas al ancho máximo (igual que hace la app con
             // div-grid-tabla cuando no hay selección). OcultarPanelDeGraficos solo repite este
             // cálculo si detecta un cambio de estado en el splitter/gráficos, así que se hace
-            // aquí de forma incondicional para no depender de ese detalle.
-            ApiVisorDeArchivos.OcultarContenedorDeGraficos();
+            // aquí para no depender de ese detalle. Si el panel está abierto (repintado tras
+            // editar, transitar, filtrar o cambiar de agrupación) se respeta su ancho.
+            if (!this.PanelDeGraficosAbierto)
+                ApiVisorDeArchivos.OcultarContenedorDeGraficos();
 
             if (this.InfoSelector.Cantidad === 0) {
                 // si no quedó nada seleccionado (primera carga, o se filtró/recargó sin
@@ -1537,11 +1726,7 @@
                 // el mismo mecanismo robusto que usa una selección manual por click. Si se
                 // llamara directamente a EditarEnPanelDeGraficos con el visor oculto, este
                 // se limita a anotar internamente si tocaría totales y no lo despliega.
-                const visorOculto = !Definido(this.VisorDeDetalle) || this.VisorDeDetalle.classList.contains(ltrCss.crud.mostrarDetalle);
-                if (visorOculto)
-                    EventosDelMantenimiento(ltrEventos.Mnt.MostrarOcultarVisorDeDetalle, undefined);
-                else
-                    this.EditarEnPanelDeGraficos(true);
+                this.MostrarLaSeleccionEnElPanel();
             }
 
             // las tarjetas se han reconstruido de cero: si había fichas seleccionadas hay que
@@ -1589,20 +1774,9 @@
         }
 
         private SeleccionarFicha(tarjeta: HTMLDivElement, registro: any): void {
-            // 'mostrarDetalle' presente en VisorDeDetalle significa que el panel está OCULTO
-            // (ver EstaVisualizandoUnSeleccionado), no que haya o no fichas ya seleccionadas.
-            const visorOculto = !Definido(this.VisorDeDetalle) || this.VisorDeDetalle.classList.contains(ltrCss.crud.mostrarDetalle);
-
             ApiControl.IncluirCss(tarjeta, ltrCss.crud.grid.TarjetaFichaSeleccionada);
             this.AnadirAlInfoSelector(this, new Elemento(registro, 'nombre'));
-
-            // si el visor está oculto, simula la pulsación del botón para que se despliegue
-            // automáticamente; si ya estaba visible, basta con refrescarlo con la nueva ficha
-            if (visorOculto)
-                EventosDelMantenimiento(ltrEventos.Mnt.MostrarOcultarVisorDeDetalle, undefined);
-            else
-                this.EditarEnPanelDeGraficos(true);
-
+            this.MostrarLaSeleccionEnElPanel();
             this.ActualizarControlesDeTransicionDeFichas();
         }
 
@@ -1912,8 +2086,10 @@
 
             this._usaPrioridad = mapIndicadores.get(ltrPropiedades.Entorno.Vista.Indicadores.UsaPrioridades);
 
-            let modoGuardado = mapIndicadores.get(ltrPropiedades.Entorno.Vista.Indicadores.ModoDePresentacion);
-            this._modoDePresentacionGuardado = Definido(modoGuardado) ? modoGuardado : enumModoDePresentacion.Grid;
+            let modoGuardado: string = mapIndicadores.get(ltrPropiedades.Entorno.Vista.Indicadores.ModoDePresentacion);
+            const [modo, ordenDelArbol] = (Definido(modoGuardado) ? modoGuardado : enumModoDePresentacion.Grid).split(ltrSeparadorDelOrdenDelArbol);
+            this._modoDePresentacionGuardado = modo;
+            if (ltrOrdenesDelArbol.indexOf(ordenDelArbol) >= 0) this._ordenDelArbol = ordenDelArbol;
         }
 
         // secuencia de modos que recorre el botón de alternar vista de fichas
@@ -1933,6 +2109,12 @@
         private AplicarModoDePresentacionAlIniciar(): void {
             if (!this._permitirFichas || this._modoDePresentacionGuardado === enumModoDePresentacion.Grid)
                 return;
+
+            if (this._modoDePresentacionGuardado === enumModoDePresentacion.Arbol) {
+                this.RecordarLosGraficosVisibles();
+                this.ActivarVistaDeArbol();
+                return;
+            }
 
             const pasos = CrudMnt._secuenciaDeModosDePresentacion.indexOf(this._modoDePresentacionGuardado);
             if (pasos < 0) return;

@@ -1533,6 +1533,20 @@
             }
             else this.Pregunta = null;
 
+            if (accion === atGrid.accion.buscar)
+                this._parametrosDeLaUltimaBusqueda = parametros;
+
+            return parametros;
+        }
+
+        private _parametrosDeLaUltimaBusqueda: Array<Parametro> = new Array<Parametro>();
+
+        // copia de lo enviado en la última búsqueda, para leer lo mismo que muestra el grid sin los efectos que tiene volver a definirlos
+        // (consumir los filtros precomputados, abrir una conversación nueva con la IA)
+        public ParametrosDeLaUltimaBusqueda(): Array<Parametro> {
+            const parametros = this._parametrosDeLaUltimaBusqueda.map((p) => new Parametro(p.parametro, p.valor));
+            if (parametros.some((p) => p.parametro === Ajax.Param.nuevaPregunta))
+                RemplazarParametro(parametros, Ajax.Param.nuevaPregunta, false);
             return parametros;
         }
 
@@ -1768,6 +1782,10 @@
                 // también con los registros recién leídos, la tabla se pinta pero está oculta.
                 if (grid instanceof CrudMnt && grid.VistaDeFichasActiva)
                     grid.PintarFichas(registros);
+
+                // el árbol lee sus propios datos: sólo hay que hacerlo cuando se busca (al filtrar, o tras editar o transitar)
+                if (grid instanceof CrudMnt && grid.VistaDeArbolActiva && datosDeEntrada.Accion === atGrid.accion.buscar)
+                    grid.RefrescarArbol();
             }
             catch (error) {
                 lineasCreadas = false;

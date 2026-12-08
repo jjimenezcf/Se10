@@ -87,7 +87,7 @@ namespace MVCSistemaDeElementos.Descriptores
                         (OpcionesDesplegables.Count > 1 
                         ? @$"<div class='{enumCssFiltro.ContenedorListaDeElementos.Render()}'>
                              <select id='{IdHtml}-otras' name='{Id}' 
-                                class='{enumCssFiltro.ListaDeMenu.Render()} {enumCssFiltro.OpcionesMenuDeCreacion.Render()}' 
+                                class='{enumCssFiltro.ListaDeMenu.Render()} {enumCssFiltro.OpcionesMenuDeCreacion.Render()} {enumCssFiltro.ListaRedondeada.Render()}'
                                 tipo='{enumTipoControl.ListaDeMenu.Render()}'
                                 onchange ='{ProcesarOpcionesDesplegables}' >
                              {OpcionesDesplegables.RenderOptions()}

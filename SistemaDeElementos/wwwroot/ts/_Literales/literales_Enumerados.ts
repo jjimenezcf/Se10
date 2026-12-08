@@ -203,7 +203,41 @@ const enumModoDePresentacion = {
     FichasPorTipo: 'fichas-por-tipo',
     FichasPorPrioridad: 'fichas-por-prioridad',
     FichasPorProveedor: 'fichas-por-proveedor',
-    FichasPorCliente: 'fichas-por-cliente'
+    FichasPorCliente: 'fichas-por-cliente',
+    Arbol: 'arbol'
+};
+
+// niveles de la vista en árbol y los órdenes en los que se pueden anidar (el primero, el propuesto)
+const ltrNivelDeArbol = {
+    cg: 'cg',
+    tipo: 'tipo',
+    estado: 'estado'
+};
+
+const ltrOrdenesDelArbol = [
+    'cg|tipo|estado',
+    'cg|estado|tipo',
+    'tipo|cg|estado',
+    'tipo|estado|cg',
+    'estado|cg|tipo',
+    'estado|tipo|cg'
+];
+
+// iconos de los nodos del árbol; el de los tipos es el del negocio y lo da el servidor
+const ltrIconosDelArbol = {
+    ruta: '/images/menu/',
+    cg: 'CentroGestor.svg',
+    estado: 'Estados.svg'
+};
+
+// el orden elegido se guarda junto al modo de presentación: 'arbol~estado|tipo|cg'
+const ltrSeparadorDelOrdenDelArbol = '~';
+
+// cláusulas con las que se leen los elementos de una rama del árbol (clase FiltrosDelNodo en el servidor)
+const ltrFiltrosDelNodo = {
+    IdCg: 'NodoIdCg',
+    IdTipo: 'NodoIdTipo',
+    IdEstado: 'NodoIdEstado'
 };
 
 // propiedad por la que se agrupan las tarjetas dentro de la vista de fichas

@@ -123,6 +123,7 @@ const Ajax = {
         CrearNodo: 'epCrearNodo',
         PersistirNodo: 'epPersistirNodo',
         LeerDatosParaElGrid: 'epLeerDatosPost',
+        LeerArbol: 'epLeerArbol',
         Totales: 'epTotales',
         LeerDirecciones: 'epLeerDirecciones',
         LeerElemento: 'epLeerElemento',

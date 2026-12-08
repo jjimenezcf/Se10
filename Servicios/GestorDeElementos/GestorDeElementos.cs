@@ -1201,7 +1201,7 @@ namespace GestorDeElementos
             return registro;
         }
 
-        private IQueryable<TRegistro> DefinirConsulta(int posicion, int cantidad, List<ClausulaDeFiltrado> filtros, List<ClausulaDeOrdenacion> orden, ParametrosDeNegocio parametros)
+        private IQueryable<TRegistro> DefinirConsulta(int posicion, int cantidad, List<ClausulaDeFiltrado> filtros, List<ClausulaDeOrdenacion> orden, ParametrosDeNegocio parametros, bool ordenar = true)
         {
 
             if (!parametros.Parametros.ContainsKey(ltrParametrosNeg.AccionQueSeEjecuta) && Contexto.Accion is not null)
@@ -1212,9 +1212,16 @@ namespace GestorDeElementos
             if (filtros == null)
                 filtros = new List<ClausulaDeFiltrado>();
 
+            // las del nodo del árbol se aplican aparte, para que el resto se filtre igual que al contar los totales de las ramas
+            var delNodo = filtros.Where(x => x.EsDelNodo()).ToList();
+            if (delNodo.Count > 0)
+                filtros = filtros.Except(delNodo).ToList();
+
             parametros.Filtros = filtros;
 
             IQueryable<TRegistro> consulta = Contexto.Set<TRegistro>();
+            foreach (var filtro in delNodo)
+                consulta = consulta.FiltrarPorNodo(filtro);
 
 
             if (filtros.Any(x => x.Clausula.ToLower().Equals(nameof(IRegistro.Id).ToLower()) && x.Criterio.Equals(enumCriteriosDeFiltrado.igual)))
@@ -1274,6 +1281,9 @@ namespace GestorDeElementos
 
             if (parametros.ValidarPermisosDeConsulta)
                 consulta = AplicarSeguridad(consulta, filtros, parametros);
+
+            if (!ordenar)
+                return consulta;
 
             if (orden == null)
                 orden = new List<ClausulaDeOrdenacion>();
@@ -1574,6 +1584,47 @@ namespace GestorDeElementos
             CacheDeRecuentos[typeof(TRegistro).FullName] = false;
 
             return total;
+        }
+
+        public ArbolDeElementosDto LeerArbol(List<ClausulaDeFiltrado> filtros, ParametrosDeNegocio parametros)
+        {
+            if (!typeof(TRegistro).ImplementaElementoDeUnProceso())
+                GestorDeErrores.Emitir("La vista en árbol sólo se permite en negocios con flujo");
+
+            var consulta = DefinirConsulta(0, -1, filtros, null, parametros, ordenar: false);
+            var arbol = new ArbolDeElementosDto
+            {
+                Ramas = consulta.GroupBy(x => new
+                {
+                    IdCg = EF.Property<int>(x, nameof(IUsaCg.IdCg)),
+                    IdTipo = EF.Property<int>(x, nameof(IUsaTipo.IdTipo)),
+                    IdEstado = EF.Property<int>(x, nameof(IUsaEstado.IdEstado))
+                })
+                .Select(g => new RamaDelArbolDto { IdCg = g.Key.IdCg, IdTipo = g.Key.IdTipo, IdEstado = g.Key.IdEstado, Total = g.Count() })
+                .ToList()
+            };
+            arbol.Total = arbol.Ramas.Sum(x => x.Total);
+            arbol.Icono = Negocio.Icono();
+
+            arbol.CentrosGestores = arbol.Ramas.Select(x => x.IdCg).Distinct()
+                .Select(id => Contexto.SeleccionarPorId<CentroGestorDtm>(id))
+                .OrderBy(cg => cg.Expresion)
+                .Select((cg, i) => new ValorDeNivelDto { Id = cg.Id, Nombre = cg.Expresion, Orden = i })
+                .ToList();
+
+            var idsDeTipos = arbol.Ramas.Select(x => x.IdTipo).ToHashSet();
+            arbol.Tipos = Negocio.Tipos(Contexto).Where(t => idsDeTipos.Contains(t.Id))
+                .OrderBy(t => t.Expresion)
+                .Select((t, i) => new ValorDeNivelDto { Id = t.Id, Nombre = t.Expresion, Orden = i })
+                .ToList();
+
+            var idsDeEstados = arbol.Ramas.Select(x => x.IdEstado).ToHashSet();
+            arbol.Estados = Negocio.Estados(Contexto).Where(e => idsDeEstados.Contains(e.Id))
+                .OrderBy(e => e.Orden).ThenBy(e => e.Nombre)
+                .Select((e, i) => new ValorDeNivelDto { Id = e.Id, Nombre = e.Nombre, Orden = i, Cancelado = e.Cancelado, Terminado = e.Terminado })
+                .ToList();
+
+            return arbol;
         }
 
         public int Recontar(List<ClausulaDeFiltrado> filtros, ParametrosDeNegocio parametros = null)

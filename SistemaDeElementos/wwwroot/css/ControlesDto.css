@@ -630,8 +630,18 @@ a {
     display: none !important;
 }
 
-.opciones-menu-creacion {
-    border-color: darkgrey !important;
+/* listas desplegables de la barra de menú y del pie (opciones de creación, orden del árbol). El selector con 'select'
+   iguala la especificidad de '.contenedor-listas-filtro > select' y, al ir después, se impone a su alto */
+select.lista-redondeada {
+    height: calc(1.5em + .75rem);
+    padding: .25rem .75rem;
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.5;
+    color: #495057;
+    background-color: #fff;
+    border: 1px solid darkgrey;
+    border-radius: .25rem;
 }
 
 .lista-de-menu {

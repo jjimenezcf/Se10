@@ -5,8 +5,10 @@ Toda vista de gestión (por ejemplo "Gestión de facturas emitidas") tiene la mi
 - **Cabecera**: el menú de la vista a la izquierda, el título en el centro y, a la derecha, *Ocultar filtro* y los iconos de los menús
   flotantes (filtro, contextual, individual y de relaciones).
 - **Zona de filtro**: los criterios para buscar.
-- **Grid**: los elementos encontrados, en filas (en el móvil, en fichas).
-- **Pie del grid**: el navegador de páginas y los elementos seleccionados.
+- **Grid**: los elementos encontrados, en filas (en el móvil, en fichas). En los negocios con flujo de estados también se pueden ver
+  como tablero de fichas o como árbol.
+- **Pie del grid**: el navegador de páginas y los elementos seleccionados (y, según la vista, los botones para cambiar de forma de
+  verlos, enviar y compartir).
 - **Pie de página**: los mensajes (con el historial a la izquierda y la papelera para quitarlos), el `?` que muestra este manual y los
   datos de la conexión.
 
@@ -58,6 +60,51 @@ la próxima vez. Si no hay orden guardado, se ordena por fecha de creación desc
 - En el pie del grid se puede ver sólo lo seleccionado, seleccionar todo o anular la selección.
 - En el móvil, las fichas: un toque selecciona y un doble toque abre la edición.
 
+### ¿Qué otras formas de ver los elementos hay?
+
+En las vistas de un negocio **con flujo de estados** (tareas, facturas, expedientes...), además de la tabla hay un **tablero de
+fichas** y un **árbol**. Se cambia con el botón del pie del grid que tiene el icono de estados, a la izquierda de los de enviar y
+compartir. Cada pulsación pasa a la vista siguiente, y al dejar el ratón encima dice cuál será:
+
+**Tabla** → tablero **por estado** → tablero **por tipo** → tablero **por prioridad** (si el negocio usa prioridades) → tablero **por
+cliente** (facturas emitidas) o **por proveedor** (facturas recibidas) → **árbol** → **Tabla**.
+
+La vista en la que lo deje se recuerda para su usuario en ese negocio. Las tres muestran lo que cumple los filtros escritos.
+
+### ¿Cómo uso el tablero de fichas?
+
+Cada columna es un estado, un tipo, una prioridad, un cliente o un proveedor, y cada ficha un elemento, con su centro gestor, tipo,
+estado, nombre y prioridad. Las columnas por estado siguen el orden del flujo. Enseña los elementos de la página actual: se pasa de
+página y se cambia la cantidad a leer como en la tabla.
+
+- **Clic** en una ficha: la selecciona (y deselecciona las demás). Con **Ctrl** + clic se añaden o quitan fichas de la selección.
+- **Doble clic**: abre su edición.
+- Las fichas seleccionadas tienen botones para **devolver** (a la izquierda), **añadir una observación** y **avanzar** (a la derecha).
+  Si la transición pide datos o hay varias posibles se abre la ventana de transitar. Con varias fichas seleccionadas, los botones sólo
+  salen si todas están en el mismo estado.
+
+### ¿Cómo uso el árbol?
+
+El árbol agrupa los elementos por **centro gestor**, **tipo** y **estado**, e indica entre paréntesis cuántos hay en cada nodo.
+
+- **Orden de los niveles**: se elige en la lista del pie del grid, que ocupa el sitio del navegador de páginas (por ejemplo *Estado ›
+  Tipo › Centro gestor*). El orden elegido se recuerda.
+- **Abrir y cerrar**: pulse en un nodo. Al abrir el último nivel se leen sus elementos, de 50 en 50; si hay más, pulse **Recuperar más
+  (50 de 120)**, al final de la lista.
+- **Elementos**: se ven como *(referencia) nombre*, con el color de su estado (cancelados en rojo, terminados en azul). Si el negocio
+  usa prioridades llevan delante un círculo del color de la prioridad.
+- **Clic** en un elemento: lo selecciona y muestra sus datos a la derecha. Con **Ctrl** + clic se seleccionan varios. **Doble clic**:
+  abre su edición.
+- Al buscar, editar o transitar se actualizan las cantidades y se mantiene abierto lo que estaba abierto.
+
+El árbol no tiene botones para transitar en cada elemento: selecciónelos y use el menú individual.
+
+### ¿Cómo funciona el panel de la derecha?
+
+En el ordenador, al seleccionar un elemento (en cualquiera de las tres vistas) se pueden ver sus datos, o los totales si hay varios,
+en un panel a la derecha, sin entrar en la edición. La barra que lo separa se arrastra para cambiar el ancho, y mientras el panel esté
+abierto conserva ese ancho al pasar a otro elemento. En el móvil no se muestra.
+
 ### ¿Qué hace cada opción del menú *Opciones* del pie del grid?
 
 Debajo del grid, junto al navegador de páginas, está el menú **Opciones** (en el móvil sólo se ve su icono de tres rayas, a la
@@ -74,15 +121,19 @@ derecha). Al pulsarlo se despliega esta lista; cada opción tiene su icono:
 | Flechas circulares | **Orden inicial** | Vuelve al orden con el que se abre la vista (el guardado para su usuario o, si no hay, el de la vista). |
 | Libro abierto | **Resetar columnas** | Deja las columnas visibles y su anchura como vienen de origen. Sólo sale en los grids que permiten personalizar las columnas. |
 
+En el tablero de fichas y en el árbol las opciones que no tienen efecto salen atenuadas y no se pueden pulsar: **Seleccionar todo** y
+**Resetar columnas** en los dos, y **Solo las seleccionadas** en el árbol (si la tenía activa, se desactiva al pasar al árbol). El resto
+funcionan igual; el orden elegido es también el de las fichas dentro de cada columna y el de los elementos de cada rama del árbol.
+
 ### ¿Cómo paso de página?
 
 Con el navegador del pie del grid (primera, anterior, siguiente, última) o escribiendo el número de página. También se puede indicar
-cuántas filas se leen por página.
+cuántas filas se leen por página. En el árbol no hay páginas: use **Recuperar más** en cada rama.
 
 ### ¿Cómo abro un elemento?
 
-Selecciónelo y pulse **Editar** en el menú de la vista (o doble clic en la ficha en el móvil). Si selecciona varios, la edición le
-permite pasar de uno a otro con las flechas del navegador de la edición.
+Haga doble clic en él (en la fila, en la ficha o en el árbol), o selecciónelo y pulse **Editar** en el menú de la vista. Si selecciona
+varios, la edición le permite pasar de uno a otro con las flechas del navegador de la edición.
 
 ### ¿Cómo creo un elemento?
 
@@ -131,4 +182,9 @@ exactamente uno.
   salen de los atributos del dto (`OpcionDeCrear`, `OpcionDeEditar`, `OpcionDeBorrar`) y de que el negocio esté activo.
 - Cliente: `Crud.CrudMnt` (ts/_Crud/CrudMantenimiento.ts) sobre `GridDeDatos`, con los eventos de `Crud.EventosDelMantenimiento`
   (crear, editar, eliminar, ocultar/mostrar filtro, ordenar, fila pulsada...).
+- Tablero de fichas y árbol: sólo en negocios con flujo (indicador `PermitirFichas`). El botón alterna con `CrudMnt.AlternarVistaDeFichas`
+  (cada negocio añade agrupaciones sobrescribiendo `SiguientePropiedadDeAgrupacionDeFichas`) y la vista se guarda en el parámetro de
+  usuario `USU_Modo_De_Presentacion` (en el árbol, con el orden de los niveles: `arbol~estado|tipo|cg`). El árbol está en
+  `ts/_Crud/VistaDeArbol.ts`: lee los totales con `epLeerArbol` y los elementos de cada rama con la lectura del grid añadiendo las
+  cláusulas de `FiltrosDelNodo`, con los filtros de la última búsqueda.
 - Cada vista específica hereda de ambos: `DescriptorDe{Xxx}` en el servidor y una clase de su ts que extiende `Crud.CrudMnt`.

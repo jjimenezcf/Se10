@@ -838,6 +838,7 @@ namespace Utilidades
         public const string FichasPorTipo = "fichas-por-tipo";
         public const string FichasPorPrioridad = "fichas-por-prioridad";
         public const string FichasPorProveedor = "fichas-por-proveedor";
+        public const string Arbol = "arbol";
     }
 
     public static class eventosDeMf
@@ -1173,6 +1174,7 @@ namespace Utilidades
         ContenedorListaDeElementos,
         OpcionesMenuDeCreacion,
         OpcionesMenuDeCreacionMovil,
+        ListaRedondeada,
         ContenedorCheck,
         ContenedorEditor,
         ContenedorSelector,

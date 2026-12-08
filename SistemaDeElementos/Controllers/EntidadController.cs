@@ -323,28 +323,7 @@ public class EntidadController<TContexto, TRegistro, TElemento> : BaseController
     {
         var body = ApiController.LeerBody(HttpContext);
         var filtro = body.parametros.LeerValor<string>(ltrParametrosEp.Filtro);
-        var filtroPrecomputado = body.parametros.LeerValor<string>(ltrParametrosEp.FiltroPrecomputado, null);
-        var clausulasPrecomputadas = string.IsNullOrWhiteSpace(filtroPrecomputado)
-            ? null
-            : JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>(filtroPrecomputado);
-        if (clausulasPrecomputadas?.Count > 0)
-        {
-            var clausulasPantalla = string.IsNullOrWhiteSpace(filtro)
-                ? new List<ClausulaDeFiltrado>()
-                : JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>(filtro);
-
-            // Al consultar una respuesta de la IA se muestran todos los elementos (también terminados y cancelados),
-            // salvo que la propia respuesta ya indique qué estados mostrar.
-            bool EsFiltroDeEstado(ClausulaDeFiltrado c) =>
-                c.Clausula.Equals(ltrParametrosNeg.QueMostrar, StringComparison.OrdinalIgnoreCase)
-             || c.Clausula.Equals(nameof(IUsaEstado.IdEstado), StringComparison.OrdinalIgnoreCase);
-            if (!clausulasPrecomputadas.Any(EsFiltroDeEstado))
-            {
-                clausulasPantalla.RemoveAll(EsFiltroDeEstado);
-                clausulasPrecomputadas.Add(new ClausulaDeFiltrado(ltrParametrosNeg.QueMostrar, enumCriteriosDeFiltrado.igual, ltrParametrosNeg.MostrarTodos));
-            }
-            filtro = Filtrar.FusionarFiltros(clausulasPantalla, clausulasPrecomputadas);
-        }
+        filtro = FusionarConElFiltroPrecomputado(filtro, body.parametros.LeerValor<string>(ltrParametrosEp.FiltroPrecomputado, null));
         return await epLeerDatosParaElGrid(modo, accion, posicion, cantidad, filtro, body.parametros.LeerValor<string>(ltrParametrosEp.Orden), body.parametrosJson);
     }
 
@@ -368,62 +347,7 @@ public class EntidadController<TContexto, TRegistro, TElemento> : BaseController
             ApiController.CumplimentarDatosDeUsuarioDeConexion(_GestorDeElementos.Contexto, _GestorDeElementos.Mapeador, HttpContext);
             Contexto.AnotarParametros(new List<object> { modo, accion, posicion, cantidad, filtro, orden, });
             if (parametros.LeerValor(ltrParametrosEp.filtrarConIa, false))
-            {
-                var negocio = NegociosDeSe.ToEnumerado(typeof(TRegistro), errorSiNoEsUnNegocio: false);
-                var cache = ServicioDeCaches.Obtener(CacheDe.Ia_Filtros);
-                var guid = parametros.LeerValor<string>(ltrParametrosEp.guid);
-                var indice = $"{guid}_{textoNatural.ToLower().Replace(" ", "")}";
-                var nuevaPregunta = parametros.LeerValor<bool>(ltrParametrosEp.nuevaPregunta);
-                if (nuevaPregunta)
-                    ServicioDeCaches.EliminarElementosComiencenPor(CacheDe.Ia_Filtros, guid);
-                if (!cache.ContainsKey(indice))
-                {
-                    var preguntaEnBd = nuevaPregunta ? IaPreguntaSql.BuscarPregunta(Contexto, textoNatural) : null;
-                    string filtrosIaJson;
-
-                    if (preguntaEnBd != null)
-                    {
-                        filtrosIaJson = preguntaEnBd.Respuesta;
-                        cache[indice] = JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>((string)filtrosIaJson);
-                    }
-                    else
-                    {
-                        var cgs = Contexto.SeleccionarTodos<CentroGestorDtm>(new List<ClausulaDeFiltrado> { new ClausulaDeFiltrado { Clausula = nameof(CentroGestorDtm.Baja), Criterio = enumCriteriosDeFiltrado.igual, Valor = false.ToString() } }).ToList();
-                        var tipos = negocio.Tipos(Contexto).ToList();
-                        var estados = negocio.Estados(Contexto).ToList();
-                        var transiciones = negocio.Transiciones(Contexto).ToList();
-
-                        string listaDeCgs = $"{nameof(CentroGestorDtm.Id)}| {nameof(CentroGestorDtm.Nombre)}{Environment.NewLine}" + string.Join("\n", cgs.Select(cg => $"{cg.Id}|{cg.Nombre}"));
-
-                        string listaDeTipos = $"{nameof(ITipoDeElementoDtm.Id)}| {nameof(ITipoDeElementoDtm.Nombre)}{Environment.NewLine}" + string.Join("\n", tipos.Select(t => $"{t.Id}|{t.Nombre}"));
-
-                        string listaDeEstados = $"{nameof(EstadoDtm.Id)}| {nameof(EstadoDtm.Nombre)}| {nameof(EstadoDtm.Inicial)}| {nameof(EstadoDtm.Terminado)}| {nameof(EstadoDtm.Cancelado)}{Environment.NewLine}" + string.Join("\n",
-                            estados.Select(e => $"{e.Id}|{e.Nombre}|{e.Inicial}|{e.Terminado}|{e.Cancelado}"));
-
-                        string listaDeTransiciones = $"{nameof(TransicionDtm.Id)}| {nameof(TransicionDtm.Nombre)}| {nameof(TransicionDtm.IdOrigen)}| {nameof(TransicionDtm.IdDestino)}{Environment.NewLine}" + string.Join("\n",
-                            transiciones.Select(t => $"{t.Id}|{t.Nombre}|{t.IdOrigen}|{t.IdDestino}"));
-
-                        string listaDeEtapas = string.Join(Environment.NewLine, negocio.ListaDeEtapas(erroSiNoHay: false).Select((EtapaDto e) => (string)$"{e.nombre}|{e.descripcion}"));
-                        string etapas = $"Etapa|Descripción{Environment.NewLine}" + listaDeEtapas;
-                        var iaUsada = ExtensorDeUsuarios.IaUsada(Contexto);
-                        var ia = ExtensorDeIa.CrearIa(iaUsada);
-                        filtrosIaJson = await ExtensorDeIa.AnalizarTextoParaFiltros(Contexto, negocio, ia, textoNatural, listaDeCgs, listaDeTipos, listaDeEstados, listaDeTransiciones, etapas, guid, nuevaPregunta);
-                        cache[indice] = JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>((string)filtrosIaJson);
-
-                    }
-
-                    IaPreguntaSql.GrabarPregunta(Contexto, new IaPreguntaDtm
-                    {
-                        Guid = guid,
-                        IdUsuario = Contexto.Usuario.Id,
-                        Fecha = DateTime.Now,
-                        Pregunta = textoNatural,
-                        Respuesta = filtrosIaJson
-                    });
-                }
-                filtrosDeIa = (List<ClausulaDeFiltrado>)cache[indice];
-                filtro = Filtrar.FusionarFiltros(filtrosDePantalla, filtrosDeIa);
-            }
+                (filtro, filtrosDeIa) = await FusionarConLosFiltrosDeIa(filtrosDePantalla, textoNatural, parametros);
 
             parametros[ltrParametrosNeg.Peticion] = enumPeticion.epLeerDatosParaElGrid;
             var datos = (elementos: (IEnumerable<IElementoDto>)null, total: 0);
@@ -477,6 +401,134 @@ public class EntidadController<TContexto, TRegistro, TElemento> : BaseController
 
         var a = new JsonResult(r);
         return a;
+    }
+
+    // totales de la vista en árbol: se filtra como el grid; los elementos de cada rama se leen con epLeerDatosPost añadiendo las
+    // cláusulas de FiltrosDelNodo
+    [HttpPost]
+    public async Task<JsonResult> epLeerArbol()
+    {
+        var r = new Resultado();
+        Contexto.IniciarTraza(GetType().Name + "_" + nameof(epLeerArbol));
+        try
+        {
+            var body = ApiController.LeerBody(HttpContext);
+            ApiController.CumplimentarDatosDeUsuarioDeConexion(_GestorDeElementos.Contexto, _GestorDeElementos.Mapeador, HttpContext);
+
+            var filtro = FusionarConElFiltroPrecomputado(body.parametros.LeerValor<string>(ltrParametrosEp.Filtro),
+                body.parametros.LeerValor<string>(ltrParametrosEp.FiltroPrecomputado, null));
+            var parametros = body.parametrosJson.ToDiccionarioDeParametros();
+            parametros[ltrParametrosNeg.EsUnaPeticion] = true;
+            Contexto.AnotarParametros(new List<object> { filtro });
+
+            if (parametros.LeerValor(ltrParametrosEp.filtrarConIa, false))
+            {
+                var filtrosDePantalla = filtro == null ? new List<ClausulaDeFiltrado>() : JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>(filtro);
+                (filtro, _) = await FusionarConLosFiltrosDeIa(filtrosDePantalla, parametros.LeerValor(ltrParametrosEp.fraseDeFiltrado, ""), parametros);
+            }
+
+            parametros[ltrParametrosNeg.Peticion] = enumPeticion.epLeerDatosParaElGrid;
+            var filtros = filtro.IsNullOrEmpty() ? new List<ClausulaDeFiltrado>() : JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>(filtro);
+            AntesDeEjecutar_Leer(0, -1, filtros, new List<ClausulaDeOrdenacion>(), parametros);
+
+            r.Datos = _GestorDeElementos.LeerArbol(filtros, new ParametrosDeNegocio(enumTipoOperacion.Contar, parametros));
+            r.Estado = enumEstadoPeticion.Ok;
+        }
+        catch (Exception e)
+        {
+            Contexto.AnotarExcepcion(e);
+            ApiController.PrepararError(e, r, "No se ha podido recuperar el árbol.");
+        }
+        finally
+        {
+            Contexto.CerrarTraza();
+        }
+
+        return new JsonResult(r);
+    }
+
+    private static string FusionarConElFiltroPrecomputado(string filtro, string filtroPrecomputado)
+    {
+        var clausulasPrecomputadas = string.IsNullOrWhiteSpace(filtroPrecomputado)
+            ? null
+            : JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>(filtroPrecomputado);
+        if (clausulasPrecomputadas?.Count > 0)
+        {
+            var clausulasPantalla = string.IsNullOrWhiteSpace(filtro)
+                ? new List<ClausulaDeFiltrado>()
+                : JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>(filtro);
+
+            // Al consultar una respuesta de la IA se muestran todos los elementos (también terminados y cancelados),
+            // salvo que la propia respuesta ya indique qué estados mostrar.
+            bool EsFiltroDeEstado(ClausulaDeFiltrado c) =>
+                c.Clausula.Equals(ltrParametrosNeg.QueMostrar, StringComparison.OrdinalIgnoreCase)
+             || c.Clausula.Equals(nameof(IUsaEstado.IdEstado), StringComparison.OrdinalIgnoreCase);
+            if (!clausulasPrecomputadas.Any(EsFiltroDeEstado))
+            {
+                clausulasPantalla.RemoveAll(EsFiltroDeEstado);
+                clausulasPrecomputadas.Add(new ClausulaDeFiltrado(ltrParametrosNeg.QueMostrar, enumCriteriosDeFiltrado.igual, ltrParametrosNeg.MostrarTodos));
+            }
+            filtro = Filtrar.FusionarFiltros(clausulasPantalla, clausulasPrecomputadas);
+        }
+        return filtro;
+    }
+
+    private async Task<(string filtro, List<ClausulaDeFiltrado> filtrosDeIa)> FusionarConLosFiltrosDeIa(List<ClausulaDeFiltrado> filtrosDePantalla, string textoNatural, Dictionary<string, object> parametros)
+    {
+        var negocio = NegociosDeSe.ToEnumerado(typeof(TRegistro), errorSiNoEsUnNegocio: false);
+        var cache = ServicioDeCaches.Obtener(CacheDe.Ia_Filtros);
+        var guid = parametros.LeerValor<string>(ltrParametrosEp.guid);
+        var indice = $"{guid}_{textoNatural.ToLower().Replace(" ", "")}";
+        var nuevaPregunta = parametros.LeerValor<bool>(ltrParametrosEp.nuevaPregunta);
+        if (nuevaPregunta)
+            ServicioDeCaches.EliminarElementosComiencenPor(CacheDe.Ia_Filtros, guid);
+        if (!cache.ContainsKey(indice))
+        {
+            var preguntaEnBd = nuevaPregunta ? IaPreguntaSql.BuscarPregunta(Contexto, textoNatural) : null;
+            string filtrosIaJson;
+
+            if (preguntaEnBd != null)
+            {
+                filtrosIaJson = preguntaEnBd.Respuesta;
+                cache[indice] = JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>((string)filtrosIaJson);
+            }
+            else
+            {
+                var cgs = Contexto.SeleccionarTodos<CentroGestorDtm>(new List<ClausulaDeFiltrado> { new ClausulaDeFiltrado { Clausula = nameof(CentroGestorDtm.Baja), Criterio = enumCriteriosDeFiltrado.igual, Valor = false.ToString() } }).ToList();
+                var tipos = negocio.Tipos(Contexto).ToList();
+                var estados = negocio.Estados(Contexto).ToList();
+                var transiciones = negocio.Transiciones(Contexto).ToList();
+
+                string listaDeCgs = $"{nameof(CentroGestorDtm.Id)}| {nameof(CentroGestorDtm.Nombre)}{Environment.NewLine}" + string.Join("\n", cgs.Select(cg => $"{cg.Id}|{cg.Nombre}"));
+
+                string listaDeTipos = $"{nameof(ITipoDeElementoDtm.Id)}| {nameof(ITipoDeElementoDtm.Nombre)}{Environment.NewLine}" + string.Join("\n", tipos.Select(t => $"{t.Id}|{t.Nombre}"));
+
+                string listaDeEstados = $"{nameof(EstadoDtm.Id)}| {nameof(EstadoDtm.Nombre)}| {nameof(EstadoDtm.Inicial)}| {nameof(EstadoDtm.Terminado)}| {nameof(EstadoDtm.Cancelado)}{Environment.NewLine}" + string.Join("\n",
+                    estados.Select(e => $"{e.Id}|{e.Nombre}|{e.Inicial}|{e.Terminado}|{e.Cancelado}"));
+
+                string listaDeTransiciones = $"{nameof(TransicionDtm.Id)}| {nameof(TransicionDtm.Nombre)}| {nameof(TransicionDtm.IdOrigen)}| {nameof(TransicionDtm.IdDestino)}{Environment.NewLine}" + string.Join("\n",
+                    transiciones.Select(t => $"{t.Id}|{t.Nombre}|{t.IdOrigen}|{t.IdDestino}"));
+
+                string listaDeEtapas = string.Join(Environment.NewLine, negocio.ListaDeEtapas(erroSiNoHay: false).Select((EtapaDto e) => (string)$"{e.nombre}|{e.descripcion}"));
+                string etapas = $"Etapa|Descripción{Environment.NewLine}" + listaDeEtapas;
+                var iaUsada = ExtensorDeUsuarios.IaUsada(Contexto);
+                var ia = ExtensorDeIa.CrearIa(iaUsada);
+                filtrosIaJson = await ExtensorDeIa.AnalizarTextoParaFiltros(Contexto, negocio, ia, textoNatural, listaDeCgs, listaDeTipos, listaDeEstados, listaDeTransiciones, etapas, guid, nuevaPregunta);
+                cache[indice] = JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>((string)filtrosIaJson);
+
+            }
+
+            IaPreguntaSql.GrabarPregunta(Contexto, new IaPreguntaDtm
+            {
+                Guid = guid,
+                IdUsuario = Contexto.Usuario.Id,
+                Fecha = DateTime.Now,
+                Pregunta = textoNatural,
+                Respuesta = filtrosIaJson
+            });
+        }
+        var filtrosDeIa = (List<ClausulaDeFiltrado>)cache[indice];
+        return (Filtrar.FusionarFiltros(filtrosDePantalla, filtrosDeIa), filtrosDeIa);
     }
 
     protected virtual (IEnumerable<IElementoDto> elementos, int total, dynamic infoObtenida)
@@ -1122,6 +1174,12 @@ public class EntidadController<TContexto, TRegistro, TElemento> : BaseController
             }
             filtros.Add(f);
         }
+        // la vista en árbol pagina cada rama: con nombres o prioridades repetidos hace falta el id para no repetir ni saltar elementos
+        if (ordenes.Count > 0 && filtros.Any(f => f.EsDelNodo()))
+        {
+            ordenes.Add(new ClausulaDeOrdenacion() { OrdenarPor = nameof(RegistroDtm.Id), Modo = ModoDeOrdenancion.ascendente });
+        }
+
         AntesDeEjecutar_Leer(posicion, cantidad, filtros, ordenes, parametros);
         return _GestorDeElementos.LeerElementos(posicion, cantidad, filtros, ordenes, parametros);
 

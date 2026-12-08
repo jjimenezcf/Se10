@@ -73,6 +73,9 @@ var ambitos = new (string Nombre, Action Mostrar)[]
         typeof(ConfiguracionInteriorismo),
         typeof(TestSignBCSimple)).Mostrar()),
 
+    ("Vista en árbol", () => new MenuDeTests("Vista en árbol",
+        typeof(TestDeLecturaPorArbol)).Mostrar()),
+
     ("Ventas", () => new MenuDeTests("Ventas",
         typeof(TestConFacturasEmt),
         typeof(TestConRemesasFae),

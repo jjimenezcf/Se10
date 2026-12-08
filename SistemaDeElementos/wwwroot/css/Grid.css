@@ -1068,3 +1068,133 @@ ul, ol {
 .semaforo-amarillo {
     background-color: #FDD835; /* amarillo */
 }
+
+/* Vista en árbol: ocupa el sitio de div-grid-tabla, con el ancho controlado por JS como él */
+.div-vista-arbol {
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: 60%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.orden-del-arbol {
+    align-self: center;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 8px;
+}
+
+.cuerpo-del-arbol {
+    flex: 1;
+    overflow: auto;
+    padding: 0 8px 8px 8px;
+}
+
+.cuerpo-del-arbol ul {
+    list-style: none;
+    margin: 0;
+    padding-left: 18px;
+}
+
+.cuerpo-del-arbol > ul {
+    padding-left: 0;
+}
+
+.rama-de-arbol,
+.nodo-de-arbol,
+.recuperar-mas-del-arbol {
+    cursor: pointer;
+    padding: 2px 4px;
+    white-space: nowrap;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.rama-de-arbol::before {
+    content: '\25B8';
+    display: inline-block;
+    width: 1.2em;
+}
+
+.rama-de-arbol-abierta::before {
+    content: '\25BE';
+}
+
+.rama-de-arbol:hover,
+.nodo-de-arbol:hover {
+    background-color: #f0f0f0;
+}
+
+.nodo-de-arbol-seleccionado,
+.nodo-de-arbol-seleccionado:hover {
+    background-color: #cfe2ff;
+}
+
+.recuperar-mas-del-arbol {
+    color: #0d6efd;
+    font-style: italic;
+}
+
+/* iconos de los nodos de rama */
+.icono-de-rama {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-right: 5px;
+    vertical-align: text-bottom;
+}
+
+.icono-de-rama img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* el del centro gestor, de trazo muy fino, se engorda */
+.icono-de-rama:not(.icono-de-rama-coloreado) img {
+    filter: drop-shadow(0 0 0.5px #0000ff) drop-shadow(0 0 0.5px #0000ff);
+}
+
+/* coloreado con el color del texto: sobre fondo blanco el icono pasa a grises, la capa en modo screen tiñe lo oscuro
+   y deja lo blanco, y el multiply del marco hace que ese blanco no se vea */
+.icono-de-rama-coloreado {
+    position: relative;
+    isolation: isolate;
+    background-color: #fff;
+    mix-blend-mode: multiply;
+}
+
+.icono-de-rama-coloreado img {
+    filter: grayscale(1) brightness(0.8) contrast(2.5);
+}
+
+.icono-de-rama-coloreado::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: currentColor;
+    mix-blend-mode: screen;
+}
+
+.texto-fila-cancelada { color: red; }
+.texto-fila-terminada { color: blue; }
+
+/* círculo delante del elemento, pintado con el color de su prioridad (texto-semaforo-*) */
+.circulo-de-prioridad {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+/* opción del menú del grid que no aplica a la vista que se está mostrando (fichas o árbol) */
+.menu-del-grid-opcion-deshabilitada {
+    opacity: 0.4;
+    pointer-events: none;
+}

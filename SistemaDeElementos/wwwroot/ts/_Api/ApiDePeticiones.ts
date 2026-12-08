@@ -1936,6 +1936,46 @@ namespace ApiDePeticiones {
         });
     }
 
+    // totales por centro gestor, tipo y estado de lo que cumple los filtros
+    export function LeerArbol(llamador: any, controlador: string, parametros: Array<Parametro>): Promise<ApiDeAjax.DescriptorAjax> {
+        return new Promise((resolve, reject) => {
+            let a = new ApiDeAjax.DescriptorAjax(llamador
+                , Ajax.EndPoint.LeerArbol
+                , undefined
+                , `/${controlador}/${Ajax.EndPoint.LeerArbol}`
+                , ApiDeAjax.TipoPeticion.Asincrona
+                , ApiDeAjax.ModoPeticion.Post
+                , (peticion) => {
+                    resolve(peticion);
+                }
+                , (peticion) => {
+                    reject(peticion);
+                }
+            );
+            a.Ejecutar(Encriptar(literal.ClaveDeEncriptacion, JSON.stringify(parametros)));
+        });
+    }
+
+    // lee como el grid, pero sin tocarlo: ni lo marca como cargando ni pinta lo leído en la tabla
+    export function LeerRamaDelArbol(llamador: any, controlador: string, posicion: number, cantidad: number, parametros: Array<Parametro>): Promise<ApiDeAjax.DescriptorAjax> {
+        return new Promise((resolve, reject) => {
+            let a = new ApiDeAjax.DescriptorAjax(llamador
+                , Ajax.EndPoint.LeerDatosParaElGrid
+                , undefined
+                , DefinirPeticionDeBusqueda(Ajax.EndPoint.LeerDatosParaElGrid, controlador, atGrid.accion.siguiente, posicion, cantidad)
+                , ApiDeAjax.TipoPeticion.Asincrona
+                , ApiDeAjax.ModoPeticion.Post
+                , (peticion) => {
+                    resolve(peticion);
+                }
+                , (peticion) => {
+                    reject(peticion);
+                }
+            );
+            a.Ejecutar(Encriptar(literal.ClaveDeEncriptacion, JSON.stringify(parametros)));
+        });
+    }
+
     export function LeerDirecciones(llamador: any, controlador: string, parametros: Array<Parametro>): Promise<ApiDeAjax.DescriptorAjax> {
         return new Promise((resolve, reject) => {
 

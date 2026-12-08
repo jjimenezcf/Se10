@@ -85,6 +85,7 @@ public static class ListaDeScripts
         "_Crud/ModalParaConsultarRelaciones.js",
         "_Crud/ModalParaSeleccionar.js",
         "_Crud/ModalDeSeleccion.js",
+        "_Crud/VistaDeArbol.js",
         "_Crud/CrudMantenimiento.js",
         "_Crud/GestorDeEventos.js",
         // PanelDeControl usa ApiPreguntasIa (_Crud): va el último
