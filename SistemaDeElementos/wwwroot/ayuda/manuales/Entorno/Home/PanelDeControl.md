@@ -50,6 +50,19 @@ Menú de información (i) → **Resetear el panel de control**: borra su disposi
 
 Pulse el título de la tarjeta para ir al mantenimiento y filtre por el estado, o pregúnteselo a la IA con el robot y use **Consultar respuesta**.
 
+### ...para preguntar por el modelo 233 de la guardería?
+
+En la tarjeta de **facturas emitidas**, pregunte con sus palabras. La IA distingue:
+
+- facturas **del modelo 233 / sujetas a subvención / subvencionables / que afectan al 233**: las que tienen líneas de las naturalezas
+  del parámetro `GUARDERIA_NATURALEZAS_DEL_MODELO233` (ni prefacturas ni anuladas), del año que diga;
+- facturas **incluidas / declaradas / presentadas en el modelo 233** de un año: las que están en la declaración generada;
+- facturas **del niño** o **de la mamá / del papá de** un niño: las de su matrícula y las emitidas a sus padres.
+
+Y para el importe usa el **importe sujeto a subvención** (sólo las líneas subvencionables, no el total de la factura). Ejemplos:
+*¿cuál es el importe sujeto a subvención de las facturas del modelo 233 del año 2025?*, *¿qué importe sujeto a subvención tiene la
+mamá de Antonio Martínez en 2025?*, *dame las facturas incluidas en el modelo 233 del 2025*.
+
 ### ...para cambiar la IA que responde?
 
 Menú de información (i) → elija la IA.

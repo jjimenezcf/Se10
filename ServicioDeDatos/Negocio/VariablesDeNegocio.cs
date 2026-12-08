@@ -1,5 +1,6 @@
 ﻿using ServicioDeDatos.Expediente;
 using ServicioDeDatos.Gastos;
+using ServicioDeDatos.Guarderias;
 using ServicioDeDatos.Logistica;
 using ServicioDeDatos.Tarea;
 using ServicioDeDatos.Ventas;
@@ -28,7 +29,9 @@ namespace ServicioDeDatos.Negocio
             switch (negocio)
             {
                 case enumNegocio.Tarea: return VariablesDeTareas.IA_Reglas_de_filtrado;
-                case enumNegocio.FacturaEmitida: return VariableDeFacturasEmt.IA_Reglas_de_filtrado;
+                case enumNegocio.FacturaEmitida:
+                    // la regla del modelo 233 sólo si se usan guarderías
+                    return VariableDeFacturasEmt.IA_Reglas_de_filtrado + (VariablesDeGuarderias.ModuloActivo ? VariableDeFacturasEmt.IA_Reglas_del_modelo233 : string.Empty);
                 case enumNegocio.FacturaRecibida: return VariableDeFacturasRec.IA_Reglas_de_filtrado;
                 case enumNegocio.Pedido: return VariableDePedidos.IA_Reglas_de_filtrado;
             }
@@ -41,7 +44,7 @@ namespace ServicioDeDatos.Negocio
             {
                 enumNegocio.Tarea            => VariablesDeTareas.IA_Modelo_de_datos,
                 enumNegocio.FacturaRecibida  => VariableDeFacturasRec.IA_Modelo_de_datos,
-                enumNegocio.FacturaEmitida   => VariableDeFacturasEmt.IA_Modelo_de_datos,
+                enumNegocio.FacturaEmitida   => VariableDeFacturasEmt.IA_Modelo_de_datos + (VariablesDeGuarderias.ModuloActivo ? VariableDeFacturasEmt.IA_Modelo_de_datos_del_modelo233 : string.Empty),
                 enumNegocio.Presupuesto      => VariableDePpts.IA_Modelo_de_datos,
                 enumNegocio.Pago             => VariableDePagos.IA_Modelo_de_datos,
                 enumNegocio.Expediente       => VariablesDeExpedientes.IA_Modelo_de_datos,

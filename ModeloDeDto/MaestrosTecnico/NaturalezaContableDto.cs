@@ -1,11 +1,13 @@
-﻿using ModeloDeDto.Contabilidad;
+using ServicioDeDatos.Guarderias;
+using System.Collections.Generic;
+using ModeloDeDto.Contabilidad;
 using ServicioDeDatos.MaestrosTecnico;
 using Utilidades;
 
 namespace ModeloDeDto.MaestrosTecnico
 {
     [IUDto(AnchoEtiqueta = 20, AnchoSeparador = 5  , MostrarExpresion = "[Nombre]")]
-    public class NaturalezaDto : ElementoDto
+    public class NaturalezaDto : ElementoDto, IPropiedadesNoRenderizables
     {
         //----------------------------------------------
         [IUPropiedad(
@@ -106,8 +108,31 @@ namespace ModeloDeDto.MaestrosTecnico
         public string CuentaDeIngreso { get; set; }
 
         //----------------------------------------------
+        // Si las líneas de factura de esta naturaleza se declaran en el modelo 233 de guarderías (parámetro GUARDERIA_NATURALEZAS_DEL_MODELO233
+        // de facturas emitidas). Sólo se renderiza si se usa el módulo de guarderías y sólo lo cambia un parametrizador (ver GestorDeNaturalezas)
+        [IUPropiedad(
+            Etiqueta = "Incluir en el Modelo 233",
+            Ayuda = "Las líneas de factura de esta naturaleza se declaran en el modelo 233 de guarderías",
+            TipoDeControl = enumTipoControl.Check,
+            CssDelContenedor = enumCssControles.ContenedorCheckRight,
+            css = enumCssControles.CheckApilado,
+            Alineada = enumAliniacion.derecha,
+            ValorPorDefecto = false,
+            VisibleAlCrear = true,
+            EditableAlCrear = true,
+            EditableAlEditar = true,
+            VisibleEnGrid = false,
+            Obligatorio = false,
+            MantenerHuecoDeLaIzquierda = true,
+            Fila = 2,
+            Columna = 3)]
+        public bool IncluirEnModelo233 { get; set; }
+
+        //----------------------------------------------
         [IUPropiedad(Visible = false)]
         public string Expresion => $"({Sigla}) {Nombre}";
 
+        public List<string> PropiedadesNoRenderizables() =>
+            VariablesDeGuarderias.ModuloActivo ? new List<string>() : new List<string> { nameof(IncluirEnModelo233) };
     }
 }

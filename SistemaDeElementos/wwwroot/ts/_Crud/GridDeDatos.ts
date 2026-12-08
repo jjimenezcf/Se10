@@ -2152,8 +2152,16 @@
         }
 
         public AplicarModoAccesoAlElemento(elemento: Elemento): void {
-            if (this.EsHistorial || (this.EsCrud && crudMnt.SoloConGrid))
+            if (this.EsHistorial)
                 return;
+
+            if (this.EsCrud && crudMnt.SoloConGrid) {
+                // una consulta sólo con grid no lee el elemento: las opciones por elemento que haya añadido su descriptor (ver
+                // DescriptorDeMantenimiento.RenderMenuDeConsulta) se activan como consultor según los seleccionados
+                if (!this.SinMenus && Definido(this.ContenedorDeLosMenusDelCrud) && Definido(this.ContenedorMenuIndividual))
+                    ApiDeMenuFlotante.AplicarModoAcceso(ltrMenus.enumOrigen.crud, this.ContenedorDeLosMenusDelCrud, this.InfoSelector.Cantidad, ModoAcceso.enumModoDeAccesoDeDatos.Consultor);
+                return;
+            }
 
 
             var parametros = new Array<Parametro>();

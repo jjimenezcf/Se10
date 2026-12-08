@@ -266,6 +266,24 @@ body.resizing-en-progreso * {
         .div-mnt-menu-contenedor.menu-de-consulta.con-menu-contextual > .menu-contextual {
             grid-column: 4;
         }
+
+    /* con opciones por elemento propias, el icono del menú individual va en la última columna */
+    .div-mnt-menu-contenedor.menu-de-consulta.con-menu-individual {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 1.5em !important;
+        column-gap: 0.5em;
+    }
+
+        .div-mnt-menu-contenedor.menu-de-consulta.con-menu-individual > .menu-individual {
+            grid-column: 4;
+        }
+
+    .div-mnt-menu-contenedor.menu-de-consulta.con-menu-contextual.con-menu-individual {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 1.5em 1.5em !important;
+    }
+
+        .div-mnt-menu-contenedor.menu-de-consulta.con-menu-contextual.con-menu-individual > .menu-individual {
+            grid-column: 5;
+        }
 }
 
 /* Botón con la lista de opciones de creación que sustituye al select en el móvil (ZonaDeMenu) */

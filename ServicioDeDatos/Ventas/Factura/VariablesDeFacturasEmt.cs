@@ -93,7 +93,9 @@ namespace ServicioDeDatos.Ventas
         [Description("Indica la Url de la AEAT para registrar la factura")]
         SII_URL_DE_VERIFICACION,
         [Description("Indica la versión de Ubl que se va a usar (2.1 o 2.5)")]
-        FAE_UBL_VERSION
+        FAE_UBL_VERSION,
+        [Description("Lista de ids de las naturalezas de las líneas de factura que se declaran en el modelo 233 de guarderías")]
+        GUARDERIA_NATURALEZAS_DEL_MODELO233
     }
 
     public static class UblVersiones
@@ -221,6 +223,8 @@ namespace ServicioDeDatos.Ventas
         // unidades e importe (sin iva) devueltos en devoluciones de venta aceptadas de los documentos de venta de la factura
         UnidadesDevueltas,
         ImporteDevuelto,
+        // importe sujeto al modelo 233 (subvencionable): suma de las líneas de las naturalezas del parámetro GUARDERIA_NATURALEZAS_DEL_MODELO233
+        ImporteModelo233,
         // Claves virtuales de agrupación
         PorcentajeIrpf,
         PorcentajeIva,
@@ -694,6 +698,56 @@ namespace ServicioDeDatos.Ventas
   - ""facturas que en su detalle hayan facturado el servicio de limpieza y el de consultoría"" → `{""Clausula"": ""ConceptoDeLinea"", ""Criterio"": ""sonTodos"", ""Valor"": ""limpieza;consultoría""}`
   - ""facturas que incluyan mantenimiento o reparación"" → `{""Clausula"": ""ConceptoDeLinea"", ""Criterio"": ""esAlgunoDe"", ""Valor"": ""mantenimiento;reparación""}`
   - ""facturas de suministros"" → `{""Clausula"": ""ConceptoDeLinea"", ""Criterio"": ""contiene"", ""Valor"": ""suministros""}`
+";
+
+        // Métrica del modelo 233 de guarderías para el modelo de datos: sólo con el módulo de guarderías activo (ver VariablesDeNegocio.ModeloDeDatosDefault)
+        internal static readonly string IA_Modelo_de_datos_del_modelo233 = $@"
+- `calculado:{nameof(enumEtiquetasDeFacturasEmt.ImporteModelo233)}` — importe sujeto al modelo 233 de guarderías (subvencionable): suma de las líneas de la factura cuyas naturalezas son las del modelo 233; úsalo con los filtros `SujetaAlModelo233`, `IncluidaEnElModelo233` e `InfanteDelModelo233` (ver R.FacturasVenta.26)
+";
+
+        // Regla del modelo 233 de guarderías: sólo se añade a las reglas por defecto si el módulo de guarderías está activo (ver
+        // VariablesDeNegocio.FiltoPorDefecto)
+        internal static readonly string IA_Reglas_del_modelo233 = @"
+### R.FacturasVenta.26 · Modelo 233 de guarderías (gastos de guardería subvencionables declarados a la AEAT)
+El modelo 233 es la declaración anual de lo cobrado por cada niño de la guardería. Sólo cuentan las líneas de factura cuyas naturalezas están definidas como subvencionables (sujetas al modelo 233). El **ejercicio** es el año de facturación (p. ej. ""del 2025"", ""del año pasado"" → el año correspondiente, 4 cifras).
+
+**R.FacturasVenta.26.1 · Facturas sujetas al modelo 233 (`SujetaAlModelo233`)**
+- **Disparador:** Facturas ""del modelo 233"", ""que afectan al modelo 233"", ""sujetas al modelo 233"", ""sujetas a subvención"", ""subvencionables"", ""de gastos de guardería"", ""que se declaran en el 233"".
+- **Acción:** `{""Clausula"": ""SujetaAlModelo233"", ""Criterio"": ""igual"", ""Valor"": ""ejercicio""}` — con el año si lo indica (`""2025""`), si no `""5""` (todas).
+- **Nota:** Filtra las facturas con alguna línea de una naturaleza subvencionable, ni prefacturas ni anuladas, y con el año, las facturadas en ese año. No añadas además un filtro de fecha de emisión para el año: ya lo aplica esta cláusula.
+
+**R.FacturasVenta.26.2 · Facturas incluidas en una declaración del modelo 233 (`IncluidaEnElModelo233`)**
+- **Disparador:** Facturas ""incluidas en el modelo 233"", ""declaradas en el modelo 233"", ""presentadas en el 233"", ""de la declaración del modelo 233"", ""que están en el modelo 233 de [año]"".
+- **Acción:** `{""Clausula"": ""IncluidaEnElModelo233"", ""Criterio"": ""igual"", ""Valor"": ""ejercicio""}` — con el año de la declaración si lo indica (`""2025""`), si no `""5""` (cualquier declaración).
+- **Diferencia con 26.1:** ""incluidas / declaradas / presentadas"" se refiere a las que ya están en una declaración generada; ""del modelo 233 / sujetas / subvencionables / que afectan"" a las que cumplen la condición aunque no se haya generado la declaración.
+
+**R.FacturasVenta.26.3 · Facturas de un niño de la guardería (`InfanteDelModelo233`)**
+- **Disparador:** Facturas ""del niño / de la niña / del alumno / del infante [Nombre]"", ""de la mamá / de la madre / del papá / del padre / de los padres de [Nombre]"".
+- **Acción:** `{""Clausula"": ""InfanteDelModelo233"", ""Criterio"": ""contiene"", ""Valor"": ""nombre del niño""}`
+- **Nota:** [Nombre] es el **niño**, no el cliente: NO uses `FiltrarPorNombreCliente` en estos casos. El sistema toma las facturas de la matrícula del niño y las emitidas a su madre o a su padre.
+
+**Importe:** Si se pide el ""importe sujeto a subvención"", ""importe subvencionable"", ""gasto de guardería"", ""importe del modelo 233"" o ""importe declarado"", usa como métrica `calculado:ImporteModelo233` (suma sólo de las líneas subvencionables, no el total de la factura). Si pide el total de las facturas, `calculado:Total`.
+**Ejemplos:**
+- ""dame las facturas del modelo 233 del año 2025"" → `{""Clausula"": ""SujetaAlModelo233"", ""Criterio"": ""igual"", ""Valor"": ""2025""}`
+- ""facturas incluidas en el modelo 233 del 2025"" → `{""Clausula"": ""IncluidaEnElModelo233"", ""Criterio"": ""igual"", ""Valor"": ""2025""}`
+- ""cuál es el importe sujeto a subvención de las facturas del modelo 233 del año 2025"" →
+  ```json
+  {
+    ""Filtros"": [{""Clausula"": ""SujetaAlModelo233"", ""Criterio"": ""igual"", ""Valor"": ""2025""}],
+    ""AgruparPor"": [],
+    ""Metricas"": [{""Operacion"": ""Cuenta"", ""Campo"": """", ""Alias"": ""Facturas""},
+                  {""Operacion"": ""Suma"", ""Campo"": ""calculado:ImporteModelo233"", ""Alias"": ""Importe sujeto a subvención""}]
+  }
+  ```
+- ""importe sujeto a subvención de la mamá de Antonio Martínez en 2025"" →
+  ```json
+  {
+    ""Filtros"": [{""Clausula"": ""SujetaAlModelo233"", ""Criterio"": ""igual"", ""Valor"": ""2025""},
+                {""Clausula"": ""InfanteDelModelo233"", ""Criterio"": ""contiene"", ""Valor"": ""Antonio Martínez""}],
+    ""AgruparPor"": [],
+    ""Metricas"": [{""Operacion"": ""Suma"", ""Campo"": ""calculado:ImporteModelo233"", ""Alias"": ""Importe sujeto a subvención""}]
+  }
+  ```
 ";
 
         private const string _jsonDeFAE_Serie_Por_Tipo_Anterior = "[{\"IdTipo\": 0,\"Serie\": \"A\"}]";

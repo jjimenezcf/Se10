@@ -105,6 +105,9 @@ Dependen de la vista y de sus permisos:
 - **Menú contextual** (de la vista): exportar, mostrar totales de la selección y las propias de cada vista.
 - **Menú individual** (del elemento seleccionado): permisos del elemento, dar de alta / de baja, gestionar observaciones,
   direcciones, eventos, archivadores, imprimir, enviar por correo, compartir, transitar a otro estado...
+- **Vistas de consulta** (sólo grid, sin crear ni editar, p. ej. movimientos de almacén o modelo 233): no tienen la barra de menús;
+  si la vista tiene opciones propias, a la derecha del título aparecen el icono del menú de la vista y el del menú individual, que se
+  activa al seleccionar elementos.
 - **Menú de relaciones**: ir a los elementos relacionados (por ejemplo, de una factura a sus partes de trabajo).
 - **Historial**: en los elementos con proceso (flujo de estados), las transiciones que ha tenido.
 - **Visor de detalle** y **mapa**: en algunas vistas, iconos de la cabecera para ver el detalle del elemento seleccionado o su dirección

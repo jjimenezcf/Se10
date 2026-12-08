@@ -303,5 +303,7 @@ public static class ServiceExtensions
         services.AddScoped<GestorDeCursosDeGuarderia>();
         services.AddScoped<GestorDeAulasDeGuarderia>();
         services.AddScoped<GestorDeInfantes>();
+        services.AddScoped<GestorDelModelo233>();
+        services.AddScoped<GestorDeAutorizacionesDelModelo233>();
     }
 }

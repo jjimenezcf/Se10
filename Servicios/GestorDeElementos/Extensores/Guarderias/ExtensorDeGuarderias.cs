@@ -14,15 +14,6 @@ using Utilidades;
 
 namespace GestorDeElementos.Extensores
 {
-    public enum enumParametrosDeGuarderia
-    {
-        [Description("Valor boleano que indica si se usa el módulo de guardería")]
-        INF_MODULO_ACTIVO,
-        [Description("Id del rol que contiene los permisos de gestión de las agendas de los niños de la guardería")]
-        INF_ROL_DE_ADMINISTRADOR_DE_AGENDAS,
-        [Description("Indica el CG de los puestos de trabajo de los curso de guardería")]
-        CURSO_CG_PARA_PUESTOS_DE_TRABAJO
-    }
 
     public static class ltrDeGuarderias
     {

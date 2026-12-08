@@ -81,7 +81,8 @@ Además, en los bloques de filtro:
 
 - **Datos de las facturas**: *Importe con IVA*, *Cliente*, *Emitida* (entre fechas), *Vence el* (entre fechas), *Números de factura*
   (rango de la misma serie) e *Importe cobrado*.
-- **Relaciones con las facturas**: por *Presupuesto*, *Planificación de venta*, *Parte de trabajo*, *Documento de salida* o *Contrato*.
+- **Relaciones con las facturas**: por *Presupuesto*, *Planificación de venta*, *Parte de trabajo*, *Documento de salida*, *Contrato* o *Modelo 233* (sólo con el módulo de guarderías activo: las facturas presentadas en una declaración del modelo 233;
+  se llega desde la opción *Facturas presentadas* de la vista Modelo 233).
 
 ### ...para crear una factura copiando otra?
 
@@ -125,6 +126,13 @@ rectificativa se ve el apartado de *facturas rectificadas*.
 Desde el grid: seleccione la factura y use **Añadir cobro** en el menú individual. Sólo se activa si la factura tiene importe
 pendiente y no está cancelada, comunicándose con la AEAT, ni es rectificativa ni prefactura. También se pueden añadir cobros desde el
 apartado de *Cobros* de la edición. Los abonos de las rectificativas se registran en el apartado de *Abonos*.
+
+### ...para buscar las facturas del modelo 233 con la IA?
+
+Escriba la pregunta en la búsqueda con IA, p. ej. *facturas del modelo 233 del año 2025* (las que tienen líneas de las naturalezas
+subvencionables), *facturas incluidas en el modelo 233 del 2025* (las de la declaración generada) o *facturas de la mamá de Antonio
+Martínez* (las de la matrícula del niño y las emitidas a sus padres). En el panel de control también puede pedir el **importe sujeto
+a subvención** (ver [Panel de control](../../Entorno/Home/PanelDeControl.md)).
 
 ### ...para ver los totales de varias facturas?
 

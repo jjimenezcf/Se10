@@ -117,6 +117,8 @@
     }
 
     export function BuscarOpcionMf(menu: HTMLUListElement, opcion: string): HTMLLIElement {
+        if (!Definido(menu))
+            return null;
         let opcionesLi: NodeListOf<HTMLLIElement> = menu.querySelectorAll("li") as NodeListOf<HTMLLIElement>;
         if (opcionesLi.length > 0) {
             for (let j = 0; j < opcionesLi.length; j++) {
@@ -252,6 +254,9 @@
     }
 
     export function MostrarOpcionDeMenuSi(panel: HTMLDivElement, opcion: string, mostrar: boolean) {
+        // la edición en modal no tiene menú de edición: no hay opción que mostrar u ocultar
+        if (!Definido(panel))
+            return;
         let menu: HTMLUListElement = ObtenerMenuDelContenedor(panel);
         let li: HTMLLIElement = ApiDeMenuFlotante.BuscarOpcionMf(menu, opcion);
         if (!Definido(li))
@@ -361,6 +366,8 @@
     }
 
     function ObtenerMenuDelContenedor(panel: HTMLDivElement): HTMLUListElement {
+        if (!Definido(panel))
+            return null;
         let idMenu: string = panel.getAttribute(atControl.MenuFlotante);
         if (IsNullOrEmpty(idMenu)) {
             MensajesSe.Info(`No se ha indicado la propiedad '${atControl.MenuFlotante}' para el contenedor del menú con id ${panel.id}`);

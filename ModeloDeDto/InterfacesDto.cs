@@ -286,3 +286,13 @@ namespace ModeloDeDto
 
     }
 }
+
+namespace ModeloDeDto
+{
+    // Un Dto que, según la configuración (p. ej. un módulo no activo), no quiere que se rendericen algunas de sus propiedades en las tablas de
+    // creación y edición (ver DescriptorDeTabla)
+    public interface IPropiedadesNoRenderizables
+    {
+        System.Collections.Generic.List<string> PropiedadesNoRenderizables();
+    }
+}

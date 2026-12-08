@@ -7952,6 +7952,54 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Guarderias.AutorizacionDelModelo233Dtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Autorizacion")
+                        .HasColumnType("VARCHAR(50)")
+                        .HasColumnName("AUTORIZACION");
+
+                    b.Property<string>("CCAA")
+                        .HasColumnType("VARCHAR(30)")
+                        .HasColumnName("CCAA");
+
+                    b.Property<DateTime?>("FechaFin")
+                        .HasColumnType("DATE")
+                        .HasColumnName("FECHA_FIN");
+
+                    b.Property<int>("IdSociedad")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_SOCIEDAD");
+
+                    b.Property<string>("NifTitular")
+                        .HasColumnType("VARCHAR(20)")
+                        .HasColumnName("NIF_TITULAR");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasColumnType("VARCHAR(30)")
+                        .HasColumnName("TIPO_AUTORIZACION");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdSociedad")
+                        .IsUnique()
+                        .HasDatabaseName("I_AUTORIZACIONES_ID_SOCIEDAD");
+
+                    b.ToTable("AUTORIZACIONES", "GUARDERIA", t =>
+                        {
+                            t.HasTrigger("AUTORIZACIONES_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Guarderias.CursoDeGuarderiaDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -8048,6 +8096,42 @@ namespace Migraciones.Migrations
                     b.ToTable("CURSO", "GUARDERIA", t =>
                         {
                             t.HasTrigger("CURSO_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Guarderias.FacturaDelModelo233Dtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IdFacturaEmt")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_FACTURA_EMT");
+
+                    b.Property<int>("IdModelo233")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MODELO_233");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("IdModelo233", "IdFacturaEmt")
+                        .HasName("AK_MODELO_233_FACTURA_ID_MODELO_233_ID_FACTURA_EMT");
+
+                    b.HasIndex("IdFacturaEmt")
+                        .HasDatabaseName("I_MODELO_233_FACTURA_ID_FACTURA_EMT");
+
+                    b.HasIndex("IdModelo233")
+                        .HasDatabaseName("I_MODELO_233_FACTURA_ID_MODELO_233");
+
+                    b.ToTable("MODELO_233_FACTURA", "GUARDERIA", t =>
+                        {
+                            t.HasTrigger("MODELO_233_FACTURA_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -8186,6 +8270,84 @@ namespace Migraciones.Migrations
                     b.ToTable("INFANTE", "GUARDERIA", t =>
                         {
                             t.HasTrigger("INFANTE_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Guarderias.Modelo233Dtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CSV")
+                        .HasColumnType("VARCHAR(50)")
+                        .HasColumnName("CSV");
+
+                    b.Property<int>("Ejercicio")
+                        .HasColumnType("INT")
+                        .HasColumnName("EJERCICIO");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECCRE");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("DATETIME2(7)")
+                        .HasColumnName("FECMOD");
+
+                    b.Property<int?>("IdArchivo")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ARCHIVO");
+
+                    b.Property<int?>("IdJustificante")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_JUSTIFICANTE");
+
+                    b.Property<int>("IdSociedad")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_SOCIEDAD");
+
+                    b.Property<int>("IdUsuaCrea")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_CREADOR");
+
+                    b.Property<int?>("IdUsuaModi")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_MODIFICADOR");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("Id");
+
+                    b.HasAlternateKey("IdSociedad", "Ejercicio")
+                        .HasName("AK_MODELO_233_ID_SOCIEDAD_EJERCICIO");
+
+                    b.HasIndex("IdArchivo")
+                        .HasDatabaseName("I_MODELO_233_ID_ARCHIVO");
+
+                    b.HasIndex("IdJustificante")
+                        .HasDatabaseName("I_MODELO_233_ID_JUSTIFICANTE");
+
+                    b.HasIndex("IdSociedad")
+                        .HasDatabaseName("I_MODELO_233_ID_SOCIEDAD");
+
+                    b.HasIndex("IdUsuaCrea")
+                        .HasDatabaseName("I_MODELO_233_ID_CREADOR");
+
+                    b.HasIndex("IdUsuaModi")
+                        .HasDatabaseName("I_MODELO_233_ID_MODIFICADOR");
+
+                    b.ToTable("MODELO_233", "GUARDERIA", t =>
+                        {
+                            t.HasTrigger("MODELO_233_Trigger");
                         });
 
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
@@ -38141,6 +38303,18 @@ namespace Migraciones.Migrations
                     b.Navigation("Cg");
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Guarderias.AutorizacionDelModelo233Dtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Terceros.SociedadDtm", "Sociedad")
+                        .WithMany()
+                        .HasForeignKey("IdSociedad")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_AUTORIZACIONES_ID_SOCIEDAD");
+
+                    b.Navigation("Sociedad");
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Guarderias.CursoDeGuarderiaDtm", b =>
                 {
                     b.HasOne("ServicioDeDatos.Entorno.AgendaDtm", "Agenda")
@@ -38204,6 +38378,27 @@ namespace Migraciones.Migrations
                     b.Navigation("UsuarioCreador");
 
                     b.Navigation("UsuarioModificador");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Guarderias.FacturaDelModelo233Dtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Ventas.FacturaEmtDtm", "FacturaEmt")
+                        .WithMany()
+                        .HasForeignKey("IdFacturaEmt")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_MODELO_233_FACTURA_ID_FACTURA_EMT");
+
+                    b.HasOne("ServicioDeDatos.Guarderias.Modelo233Dtm", "Modelo233")
+                        .WithMany()
+                        .HasForeignKey("IdModelo233")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_MODELO_233_FACTURA_ID_MODELO_233");
+
+                    b.Navigation("FacturaEmt");
+
+                    b.Navigation("Modelo233");
                 });
 
             modelBuilder.Entity("ServicioDeDatos.Guarderias.InfanteDeUnCursoDtm", b =>
@@ -38281,6 +38476,51 @@ namespace Migraciones.Migrations
                     b.Navigation("Madre");
 
                     b.Navigation("Padre");
+
+                    b.Navigation("UsuarioCreador");
+
+                    b.Navigation("UsuarioModificador");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Guarderias.Modelo233Dtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.SistemaDocumental.ArchivoDtm", "Archivo")
+                        .WithMany()
+                        .HasForeignKey("IdArchivo")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_MODELO_233_ID_ARCHIVO");
+
+                    b.HasOne("ServicioDeDatos.SistemaDocumental.ArchivoDtm", "Justificante")
+                        .WithMany()
+                        .HasForeignKey("IdJustificante")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_MODELO_233_ID_JUSTIFICANTE");
+
+                    b.HasOne("ServicioDeDatos.Terceros.SociedadDtm", "Sociedad")
+                        .WithMany()
+                        .HasForeignKey("IdSociedad")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_MODELO_233_ID_SOCIEDAD");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioCreador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaCrea")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_MODELO_233_ID_CREADOR");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "UsuarioModificador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuaModi")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_MODELO_233_ID_MODIFICADOR");
+
+                    b.Navigation("Archivo");
+
+                    b.Navigation("Justificante");
+
+                    b.Navigation("Sociedad");
 
                     b.Navigation("UsuarioCreador");
 

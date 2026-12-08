@@ -252,6 +252,8 @@ namespace SistemaDeElementos.Inicializador
             public static readonly string Infantes = enumNegocio.Infante.Plural();
             public static readonly string Cursos = enumNegocio.CursoDeGuarderia.Plural();
             public static readonly string InfantesDeUnCurso = $"{enumNegocio.Infante.Plural()} de un {enumNegocio.CursoDeGuarderia.Singular(true)}";
+            public static readonly string Modelo233 = "Modelo 233";
+            public static readonly string AutorizacionesModelo233 = "Autorizaciones Modelo 233";
         }
     }
 
@@ -458,6 +460,8 @@ namespace SistemaDeElementos.Inicializador
             gestor.CrearVistaSiNoExiste(enumVistas.Guarderias.Infantes, enumNegocio.Infante.Controlador(), enumVistasGuarderias.CrudInfantes, modal: false, typeof(InfanteDto).FullName);
             gestor.CrearVistaSiNoExiste(enumVistas.Guarderias.Cursos, enumNegocio.CursoDeGuarderia.Controlador(), enumVistasGuarderias.CrudCursosDeGuarderia, modal: false, typeof(CursoDeGuarderiaDto).FullName);
             gestor.CrearVistaSiNoExiste(enumVistas.Guarderias.InfantesDeUnCurso, enumControladoresGuarderias.InfantesDeUnCurso, enumVistasGuarderias.CrudInfantesDeUnCurso, true, typeof(InfanteDeUnCursoDto).FullName);
+            gestor.CrearVistaSiNoExiste(enumVistas.Guarderias.Modelo233, enumControladoresGuarderias.Modelo233, enumVistasGuarderias.CrudModelo233, modal: false, typeof(Modelo233Dto).FullName);
+            gestor.CrearVistaSiNoExiste(enumVistas.Guarderias.AutorizacionesModelo233, enumControladoresGuarderias.AutorizacionesModelo233, enumVistasGuarderias.CrudAutorizacionesModelo233, modal: true, typeof(AutorizacionDelModelo233Dto).FullName);
         }
 
         private static void CrearVistasDelModuloMaestrosTecnicos(GestorDeVistaMvc gestor)

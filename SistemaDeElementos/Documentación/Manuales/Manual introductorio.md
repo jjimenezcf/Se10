@@ -25,6 +25,8 @@ Cada negocio parametrizable expone siempre el mismo patrón de menús y de panta
 
 Esta homogeneidad es la que permite que un usuario que ya sabe manejar "Facturas emitidas" entienda de inmediato cómo se gestionan "Pedidos" o "Pleitos": el esqueleto es idéntico, solo cambian los campos propios de cada negocio.
 
+Más detalle: [El mantenimiento](../../wwwroot/ayuda/manuales/Crud_1_Mantenimiento.md) · [La creación](../../wwwroot/ayuda/manuales/Crud_2_Creacion.md) · [La edición](../../wwwroot/ayuda/manuales/Crud_3_Edicion.md) · [Cómo escribir en los filtros](../../wwwroot/ayuda/manuales/Crud_4_Filtro.md) · [Panel de control](../../wwwroot/ayuda/manuales/Entorno/Home/PanelDeControl.md)
+
 ## 3. Mapa de módulos
 
 ### Configuración
@@ -60,8 +62,9 @@ El núcleo de gestión "de propósito general": **expedientes**, **tareas** y **
 Trabajadores y **fichadas** (la jornada de cada trabajador). Se explica en [RRHH: trabajadores y fichadas](#10-rrhh-trabajadores-y-fichadas).
 
 ### Módulo de Guarderías
-Un ejemplo de cómo el motor genérico se adapta a un sector distinto: aulas, cursos, infantes y matrículas (contratos de una clase
-propia). Se explica en [Guarderías: aulas, cursos, infantes y matrículas](#11-guarderías-aulas-cursos-infantes-y-matrículas).
+Un ejemplo de cómo el motor genérico se adapta a un sector distinto: aulas, cursos, infantes, matrículas (contratos de una clase
+propia) y la declaración del modelo 233 a la AEAT. Se explica en
+[Guarderías: aulas, cursos, infantes, matrículas y modelo 233](#11-guarderías-aulas-cursos-infantes-matrículas-y-modelo-233).
 
 ### Módulo Jurídico
 Contratos de compra y venta (con su motor de fechas y prórrogas), pleitos y procedimientos judiciales. Se explica en
@@ -99,6 +102,8 @@ etapas, centros gestores, archivador, hitos), así que se manejan igual que cual
   directamente, se saca material a una obra o se **prepara un recuento** (un Excel que se rellena y se importa).
 - **Regularizaciones**: inventario inicial, recuentos (cuadran el stock con lo contado) y ajustes de precio.
 
+Más detalle: [Almacenes](../../wwwroot/ayuda/manuales/Logistica/Almacenes/CrudAlmacenes.md) · [Inventario](../../wwwroot/ayuda/manuales/Logistica/Inventario/CrudInventario.md) · [Regularizaciones](../../wwwroot/ayuda/manuales/Logistica/Regularizaciones/CrudRegularizaciones.md)
+
 ### 4.2 Contabilidad del almacén
 
 - Cada movimiento genera su **preasiento** contra las cuentas del almacén, que después se contabiliza en lotes.
@@ -109,6 +114,8 @@ etapas, centros gestores, archivador, hitos), así que se manejan igual que cual
 - El **cierre contable** de una sociedad bloquea los movimientos y documentos anteriores o iguales a su fecha. Lo que haya que
   corregir después se hace con un documento nuevo (una devolución, una regularización), nunca tocando el pasado.
 
+Más detalle: [Preasientos](../../wwwroot/ayuda/manuales/Contabilidad/Preasientos/CrudPreasientos.md) · [Cierres contables](../../wwwroot/ayuda/manuales/Contabilidad/CierresContables/CrudCierresContables.md)
+
 ### 4.3 Compras: pedidos a proveedor
 
 El **pedido** se cumplimenta y se solicita al proveedor (se genera y envía su pdf). Después se registran:
@@ -117,6 +124,8 @@ El **pedido** se cumplimenta y se solicita al proveedor (se genera y envía su p
 - las **devoluciones** al proveedor.
 
 Al terminar, el pedido se cierra. Las entregas valoran el almacén al precio de compra y alimentan el precio medio.
+
+Más detalle: [Pedidos](../../wwwroot/ayuda/manuales/Logistica/Pedidos/CrudPedidos.md) · [Proceso de compra de materiales y servicios](An%C3%A1lisis/Proceso%20de%20compra%20de%20materiales%20y%20servicios.md)
 
 ### 4.4 Ventas de material
 
@@ -127,6 +136,8 @@ Al terminar, el pedido se cierra. Las entregas valoran el almacén al precio de 
   corregir antes de facturar, y si la prefactura se anula el documento vuelve a servido.
 - **Devoluciones de venta**: lo que el cliente devuelve vuelve al almacén al aceptarla, y la factura se regulariza (rectificativa o
   prefactura de sustitución). Una factura no se emite mientras tenga devoluciones pendientes.
+
+Más detalle: [Ventas de material](../../wwwroot/ayuda/manuales/Logistica/Ventas/CrudVentas.md) · [Devoluciones de venta](../../wwwroot/ayuda/manuales/Logistica/DevolucionesDeVenta/CrudDevolucionesDeVenta.md) · [Proceso de venta de materiales y servicios](An%C3%A1lisis/Proceso%20de%20venta%20de%20materiales%20y%20servicios.md)
 
 ### 4.5 Obra: salidas y devoluciones
 
@@ -143,6 +154,8 @@ Pensado para empresas que consumen material propio en las obras de sus expedient
   Así el coste real de la obra está siempre al día.
 - Las cabeceras muestran lo solicitado, servido, devuelto y pendiente **en euros**.
 
+Más detalle: [Salidas de obra](../../wwwroot/ayuda/manuales/Logistica/SalidasDeObra/CrudSalidasDeObra.md) · [Devoluciones de obra](../../wwwroot/ayuda/manuales/Logistica/DevolucionesDeObra/CrudDevolucionesDeObra.md) · [Proceso de salida de material a obra](An%C3%A1lisis/Proceso%20de%20salida%20de%20material%20a%20obra.md)
+
 ### 4.6 El almacenero
 
 Mover stock es una responsabilidad. Sólo quien tiene la característica **`CARACTERISTICA: Almacenero`** (y gestiona el almacén) sirve
@@ -156,6 +169,8 @@ prepara y solicita, y el sistema les explica por qué no pueden hacer lo demás.
   filtrado.
 - Cada pantalla tiene su manual (el **?** del pie) y la IA puede contestar preguntas sobre los datos de logística como en cualquier
   otro negocio.
+
+Más detalle: [Movimientos de almacén](../../wwwroot/ayuda/manuales/Logistica/MovimientosDeAlmacen/CrudMovimientosDeAlmacen.md) · [Inventario](../../wwwroot/ayuda/manuales/Logistica/Inventario/CrudInventario.md)
 
 ## 5. Gastos: facturas recibidas, pagos y remesas
 
@@ -176,6 +191,8 @@ Una factura puede entrar de varias maneras, y siempre llega a **cumplimentación
 
 Cada factura lleva su **archivo** (el pdf del proveedor) en el sistema documental, y se puede **imputar** a un **expediente** (el gasto
 suma en el coste de la obra o del asunto) o a un **contrato de compra** (avance de lo facturado y lo pagado).
+
+Más detalle: [Facturas recibidas](../../wwwroot/ayuda/manuales/Gastos/FacturasRec/CrudFacturasRec.md) · [Proceso de una factura recibida](An%C3%A1lisis/Proceso%20de%20una%20factura%20recibida.md)
 
 ### 5.2 El ciclo de la factura
 
@@ -210,6 +227,8 @@ anula su preasiento y la factura vuelve a pendiente de pago.
 
 Con el mismo negocio se gestionan los **abonos** a clientes (devoluciones por facturas emitidas rectificativas), con un flujo más corto.
 
+Más detalle: [Pagos](../../wwwroot/ayuda/manuales/Gastos/Pagos/CrudPagos.md)
+
 ### 5.4 Remesas de pago (SEPA)
 
 Para pagar muchas facturas con una sola transferencia:
@@ -221,6 +240,8 @@ Para pagar muchas facturas con una sola transferencia:
 
 La fecha de pago crea un **evento en la agenda** de la sociedad. Si el banco no ejecuta algún pago, se **anula** ese pago y su factura
 vuelve a pendiente de pago. Un interventor puede adelantar o retroceder el pago de la remesa.
+
+Más detalle: [Remesas de pago](../../wwwroot/ayuda/manuales/Gastos/RemesasPag/CrudRemesasPag.md) · [Pagos de una remesa](../../wwwroot/ayuda/manuales/Gastos/PagosDeUnaRemesa/CrudPagosDeUnaRemesa.md)
 
 ### 5.5 Contabilidad, control y consultas
 
@@ -245,6 +266,8 @@ alzadas**, con cantidad, precio, descuento e IVA (el precio puede incluir el IVA
 vez aceptado, se ejecuta con **partes de trabajo** y se **factura**. Puede pertenecer a un expediente como presupuesto o como
 **valoración**, y se puede copiar de otro presupuesto o de una plantilla.
 
+Más detalle: [Presupuestos](../../wwwroot/ayuda/manuales/Presupuesto/Presupuestos/CrudPresupuestos.md)
+
 ### 6.2 Partes de trabajo y asignaciones
 
 - El **parte de trabajo** recoge un servicio que hay que prestar: qué se hace (sus **líneas**) y quién lo hace y cuándo (sus
@@ -255,12 +278,16 @@ vez aceptado, se ejecuta con **partes de trabajo** y se **factura**. Puede perte
 - Las **asignaciones** organizan el trabajo del día de cada trabajador y se dan por realizadas una a una o en bloque. Se anotan en una
   **agenda**.
 
+Más detalle: [Partes de trabajo](../../wwwroot/ayuda/manuales/Venta/PartesTr/CrudPartesDeTrabajo.md) · [Asignaciones](../../wwwroot/ayuda/manuales/Venta/AsignacionesDePtr/CrudAsignacionesPtr.md)
+
 ### 6.3 Ventas periódicas: planificador y planificaciones
 
 A un **contrato de venta** se le define un **planificador de ventas**: qué se hace o se factura (sus líneas), cada cuánto y entre qué
 fechas. El planificador genera las **planificaciones de venta**, una por ejecución prevista, y cada una, al llegar su fecha (o a
 demanda), genera su **parte de trabajo** o su **prefactura**. Un trabajo diario ejecuta las planificaciones vencidas, así que las
 cuotas mensuales o los servicios periódicos de un contrato salen solos.
+
+Más detalle: [Planificador de ventas](../../wwwroot/ayuda/manuales/Juridico/PlanificadorDeVentas/CrudPlanificadorDeVentas.md) · [Planificaciones de venta](../../wwwroot/ayuda/manuales/Venta/PlanificacionesDeVenta/CrudPlanificacionesDeVenta.md)
 
 ### 6.4 Facturas emitidas
 
@@ -284,6 +311,8 @@ cuotas mensuales o los servicios periódicos de un contrato salen solos.
 - Para corregir una factura emitida se usa una **rectificativa**. Sólo la última de su serie, sin cobros y sin comunicar, puede volver
   a prefactura.
 
+Más detalle: [Facturas emitidas](../../wwwroot/ayuda/manuales/Venta/FacturasEmt/CrudFacturasEmt.md) · [Consultar en la AEAT](../../wwwroot/ayuda/manuales/Venta/FacturasEmt/CrudFacturasAeat.md) · [Proceso de una factura emitida](An%C3%A1lisis/Proceso%20de%20una%20factura%20emitida.md)
+
 ### 6.5 Cobros y remesas de cobro
 
 Los **cobros** saldan la factura total o parcialmente y generan su preasiento. Para cobrar por domiciliación:
@@ -292,6 +321,8 @@ Los **cobros** saldan la factura total o parcialmente y generan su preasiento. P
 2. Se **genera** el fichero **SEPA pain.008**, que queda anexo a la remesa con su **fecha de cargo**.
 3. Se **presenta** al banco. Los recibos que el cliente devuelve se registran como **devoluciones** y su factura pasa a *Devuelta*.
 4. Pasado el plazo en que el cliente aún puede devolver cargos, la remesa se **cierra**.
+
+Más detalle: [Remesas de cobro](../../wwwroot/ayuda/manuales/Venta/RemesasFae/CrudRemesasFae.md) · [Facturas de una remesa](../../wwwroot/ayuda/manuales/Venta/FacturasEmtDeUnaRemesa/CrudFacturasEmtDeUnaRemesa.md)
 
 ### 6.6 Consultas
 
@@ -313,6 +344,8 @@ programa contable de cada sociedad (NCS o ContaSol), sin que nadie tenga que vol
   con su cuenta.
 - **IRPF**: tipos de retención con su porcentaje y su cuenta.
 
+Más detalle: [Cuentas](../../wwwroot/ayuda/manuales/Contabilidad/Cuentas/CrudCuentas.md) · [IVA repercutido](../../wwwroot/ayuda/manuales/Contabilidad/IvasRepercutido/CrudIvasRepercutido.md) · [IVA soportado](../../wwwroot/ayuda/manuales/Contabilidad/IvasSoportado/CrudIvasSoportado.md) · [IRPF](../../wwwroot/ayuda/manuales/Contabilidad/Irpfs/CrudIrpfs.md)
+
 ### 7.2 Preasientos
 
 Un **preasiento** es el asiento contable que genera un documento antes de pasar a la contabilidad. Hay cinco tipos:
@@ -328,6 +361,8 @@ Un **preasiento** es el asiento contable que genera un documento antes de pasar 
 Los preasientos se generan y se cancelan solos con sus documentos (si una factura vuelve atrás, su preasiento se anula). Quedan
 **pendientes** hasta que un cierre los **contabiliza**.
 
+Más detalle: [Preasientos](../../wwwroot/ayuda/manuales/Contabilidad/Preasientos/CrudPreasientos.md)
+
 ### 7.3 Cierres contables y lotes
 
 - El **cierre contable** de una sociedad traspasa los preasientos pendientes hasta una fecha: genera el **lote contable** (el
@@ -338,10 +373,14 @@ Los preasientos se generan y se cancelan solos con sus documentos (si una factur
   [Contabilidad del almacén](#42-contabilidad-del-almacén)).
 - Sólo se puede deshacer el **último cierre**: su lote se anula y sus preasientos vuelven a pendientes.
 
+Más detalle: [Cierres contables](../../wwwroot/ayuda/manuales/Contabilidad/CierresContables/CrudCierresContables.md) · [Lotes contables](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudLotesContables.md) · [Proceso de cierre contable](An%C3%A1lisis/Proceso%20de%20cierre%20contable.md) · [Exportación de preasientos a NCS y ContaSol](../Preasientos/Manual%20de%20exportaci%C3%B3n%20de%20preasientos.md)
+
 ### 7.4 Estimación directa
 
 Para las sociedades de un **autónomo**, el **lote de estimación directa** agrupa las facturas emitidas, las recibidas y los pagos de un
 ejercicio para su declaración.
+
+Más detalle: [Estimaciones directas](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudEstimacionesDirectas.md)
 
 ## 8. Gestión administrativa: expedientes, tareas y registro
 
@@ -367,6 +406,8 @@ Cada **tipo** de expediente tiene su propio flujo, y con el mismo negocio se cub
 | **Contabilización**, **Facturación**, **Renta**, **Impuestos** | Servicios de asesoría a un cliente; al crearlos se crean sus archivadores del año. |
 | **Sprint** | Tareas evolutivas y correctivas planificadas y valoradas de una vez. |
 
+Más detalle: [Expedientes](../../wwwroot/ayuda/manuales/Administracion/Expedientes/CrudExpedientes.md) · [Actividades](../../wwwroot/ayuda/manuales/Administracion/Expedientes/CrudActividades.md)
+
 ### 8.2 Tareas
 
 Una **tarea** es un trabajo a realizar: se **asigna** a un responsable, se **planifica** (cuándo iniciarla y terminarla), se
@@ -374,12 +415,16 @@ Una **tarea** es un trabajo a realizar: se **asigna** a un responsable, se **pla
 registro de entrada, **encadenarse** con otras (una antes o después de otra) e incluirse en una factura si es facturable. Los tipos de
 tarea definen flujos distintos: tareas planificadas, soporte, correctivos, evolutivos, resolución de registros...
 
+Más detalle: [Tareas](../../wwwroot/ayuda/manuales/Administracion/Tareas/CrudTareas.md)
+
 ### 8.3 Registro de entrada/salida
 
 El **registro de entrada** recoge las peticiones que llegan a la organización. Un administrativo **asigna** cada entrada al servicio
 que ha de resolverla; al hacerlo se crea una **tarea de resolución** y el puesto de ese servicio recibe permiso para consultarla. El
 registro **avanza solo** a medida que se mueve su tarea, hasta que se responde y se cierra. Las entradas pueden llegar desde el
 **correo**: un mensaje se archiva como registro con sus adjuntos.
+
+Más detalle: [Registro de entrada/salida](../../wwwroot/ayuda/manuales/Administracion/RegistrosEs/CrudRegistrosEs.md)
 
 ## 9. Jurídico: contratos, pleitos y procedimientos
 
@@ -396,6 +441,8 @@ adendas, bloqueos, prórrogas, avales y la información jurídica.
 - A los de **compra** se les **imputan facturas recibidas**.
 - El **avance** del contrato acumula lo realizado, lo facturado y lo cobrado, y un trabajo avisa a los responsables según evoluciona.
 
+Más detalle: [Contratos](../../wwwroot/ayuda/manuales/Juridico/Contratos/CrudContratos.md) · [Lotes de un contrato](../../wwwroot/ayuda/manuales/Juridico/LotesDeUnContrato/CrudLotes.md) · [Unitarios de un lote](../../wwwroot/ayuda/manuales/Juridico/UnitariosDeUnLote/CrudUnitariosDeUnLote.md) · [Planificador de ventas](../../wwwroot/ayuda/manuales/Juridico/PlanificadorDeVentas/CrudPlanificadorDeVentas.md)
+
 ### 9.2 Pleitos y procedimientos judiciales
 
 - El **pleito** recoge un procedimiento judicial: quién lo solicita, el responsable interno, la parte contraria (abogado y procurador
@@ -405,6 +452,8 @@ adendas, bloqueos, prórrogas, avales y la información jurídica.
 - Juzgados, clases de juzgado, abogados y procuradores son maestros compartidos (ver [Maestros](#14-maestros-terceros-callejero-y-maestros-técnicos)),
   y los juzgados se pueden **importar** del catálogo judicial.
 
+Más detalle: [Pleitos](../../wwwroot/ayuda/manuales/Juridico/Pleitos/CrudPleitos.md) · [Juzgados](../../wwwroot/ayuda/manuales/Terceros/Juzgados/CrudJuzgados.md) · [Clases de juzgado](../../wwwroot/ayuda/manuales/Terceros/ClasesDeJuzgado/CrudClasesDeJuzgado.md) · [Abogados](../../wwwroot/ayuda/manuales/Terceros/Abogados/CrudAbogados.md) · [Procuradores](../../wwwroot/ayuda/manuales/Terceros/Procuradores/CrudProcuradores.md)
+
 ## 10. RRHH: trabajadores y fichadas
 
 - El **trabajador** es una persona de la organización que **realiza trabajos**: se le asignan partes de trabajo, ficha su jornada y se
@@ -413,7 +462,9 @@ adendas, bloqueos, prórrogas, avales y la información jurídica.
   las que se quedaron abiertas (ocho horas después de la entrada, sin pasar de la hora de cierre configurada), y una fichada cerrada se
   puede reabrir para corregirla.
 
-## 11. Guarderías: aulas, cursos, infantes y matrículas
+Más detalle: [Trabajadores](../../wwwroot/ayuda/manuales/Terceros/Trabajadores/CrudTrabajadores.md) · [Fichadas](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudFichadas.md)
+
+## 11. Guarderías: aulas, cursos, infantes, matrículas y modelo 233
 
 Es el ejemplo más claro de cómo el motor genérico se adapta a otro sector sin código nuevo para lo común:
 
@@ -422,6 +473,19 @@ Es el ejemplo más claro de cómo el motor genérico se adapta a otro sector sin
 - Cada **infante** guarda sus datos, su fotografía, su madre y su padre, las direcciones de los familiares y su **curso asignado**
   (se cambia de curso desde el propio niño).
 - La **matrícula** de cada niño se gestiona como un **contrato** de una clase propia, con sus fechas, su importe y su avance.
+- El **modelo 233** (declaración informativa de gastos en guarderías) se **genera** cada enero para el ejercicio anterior a partir de
+  las facturas emitidas a los padres: un trabajo en segundo plano calcula los gastos y los meses de cada niño y deja el fichero listo
+  para importar en la sede de la AEAT. Una vez presentado se le asocian el **CSV** y el **justificante**, y ya no se puede regenerar.
+  La **autorización** de cada guardería como centro de educación infantil, que va en el fichero, se define en **Autorizaciones
+  Modelo 233** (la mantiene un administrador parametrizador; el resto la consulta).
+
+Más detalle: [Autorizaciones Modelo 233](../../wwwroot/ayuda/manuales/Guarderias/AutorizacionesModelo233/CrudAutorizacionesModelo233.md) ·
+[Aulas](../../wwwroot/ayuda/manuales/Guarderias/AulasDeGuarderia/CrudAulasDeGuarderia.md) ·
+[Cursos](../../wwwroot/ayuda/manuales/Guarderias/CursosDeGuarderia/CrudCursosDeGuarderia.md) ·
+[Infantes](../../wwwroot/ayuda/manuales/Guarderias/Infantes/CrudInfantes.md) ·
+[Infantes de un curso](../../wwwroot/ayuda/manuales/Guarderias/InfantesDeUnCurso/CrudInfantesDeUnCurso.md) ·
+[Matrículas (contratos)](../../wwwroot/ayuda/manuales/Juridico/Contratos/CrudContratos.md) ·
+[Modelo 233](../../wwwroot/ayuda/manuales/Guarderias/Modelo233/CrudModelo233.md)
 
 ## 12. Sistema documental: archivadores y circuitos
 
@@ -435,6 +499,8 @@ expediente de asesoría. Desde el archivador:
 - se **crean facturas recibidas con IA** a partir de sus documentos;
 - se abre el **visor de archivos**, que hace **OCR**, **resume** el documento o **contesta preguntas** sobre él con la IA.
 
+Más detalle: [Archivadores](../../wwwroot/ayuda/manuales/SistemaDocumental/Archivadores/CrudArchivadores.md) · [Carpetas](../../wwwroot/ayuda/manuales/SistemaDocumental/Carpetas/CrudCarpetas.md)
+
 ### 12.2 Circuitos documentales
 
 Un **circuito documental** agrupa documentos que siguen un mismo recorrido, y es la pieza que reutilizan otros negocios:
@@ -446,6 +512,8 @@ Un **circuito documental** agrupa documentos que siguen un mismo recorrido, y es
 | **Fichada** | La jornada de un trabajador (ver [RRHH](#10-rrhh-trabajadores-y-fichadas)). |
 | **Estimación directa** | Las facturas y pagos de un ejercicio de un autónomo. |
 | **Lote contable** | Los preasientos que se envían a la contabilidad. |
+
+Más detalle: [Circuitos documentales](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudCircuitosDoc.md) · [Actividades formativas](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudActividadesFormativas.md) · [Fichadas](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudFichadas.md) · [Estimaciones directas](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudEstimacionesDirectas.md) · [Lotes contables](../../wwwroot/ayuda/manuales/SistemaDocumental/CircuitosDoc/CrudLotesContables.md)
 
 ## 13. Configuración: negocios, seguridad y entorno
 
@@ -464,12 +532,16 @@ Lo que en otras aplicaciones exige un desarrollo, en SE10 se configura desde pan
 - Desde el **panel de control** (la página de inicio) se ve una tarjeta por negocio con cuántos elementos hay en cada tipo y estado,
   y desde ella se crea, se consulta la ayuda del proceso o se pregunta a la IA.
 
+Más detalle: [Negocios](../../wwwroot/ayuda/manuales/Negocio/Negocio/CrudDeNegocios.md) · [Estados](../../wwwroot/ayuda/manuales/Negocio/Estados/CrudDeEstados.md) · [Transiciones](../../wwwroot/ayuda/manuales/Negocio/Transiciones/CrudDeTransiciones.md) · [Parámetros del negocio](../../wwwroot/ayuda/manuales/Negocio/ParametrosDeNegocio/CrudDeParametrosDeNegocio.md) · [Acciones](../../wwwroot/ayuda/manuales/Entorno/Acciones/CrudDeAcciones.md) · [Acciones de relación](../../wwwroot/ayuda/manuales/Negocio/AccionesDeRelacion/CrudDeAccionesDeRelacion.md) · [Plantillas de exportación](../../wwwroot/ayuda/manuales/Negocio/PlantillasDeExportacion/CrudDePlantillasDeExportacion.md) · [Auditoría](../../wwwroot/ayuda/manuales/Negocio/Auditoria/CrudDeAuditoria.md) · [Panel de control](../../wwwroot/ayuda/manuales/Entorno/Home/PanelDeControl.md)
+
 ### 13.2 Seguridad
 
 Usuarios, **puestos de trabajo**, **roles** y **permisos**. Los permisos los crea el sistema al crear cada objeto (vistas, negocios,
 tipos, centros gestores, estados, transiciones, elementos, agendas, certificados, buzones, plantillas...); el administrador sólo los
 agrupa en roles y asigna roles a puestos. Desde un usuario, un puesto o un permiso se ve quién tiene qué y por qué. Se amplía en
 [Seguridad y adaptabilidad multiempresa](#19-seguridad-y-adaptabilidad-multiempresa).
+
+Más detalle: [Usuarios](../../wwwroot/ayuda/manuales/Entorno/Usuarios/CrudUsuario.md) · [Permisos de un usuario](../../wwwroot/ayuda/manuales/Entorno/PermisosDeUnUsuario/CrudPermisosDeUnUsuario.md) · [Puestos de trabajo](../../wwwroot/ayuda/manuales/Seguridad/PuestoDeTrabajo/CrudPuestoDeTrabajo.md) · [Roles](../../wwwroot/ayuda/manuales/Seguridad/Rol/CrudRol.md) · [Permisos](../../wwwroot/ayuda/manuales/Seguridad/Permisos/CrudPermiso.md) · [Clases de permiso](../../wwwroot/ayuda/manuales/Seguridad/ClaseDePermiso/CrudClaseDePermiso.md)
 
 ### 13.3 Entorno
 
@@ -479,6 +551,8 @@ agrupa en roles y asigna roles a puestos. Desde un usuario, un puesto o un permi
 - **Trabajos sometidos**: el catálogo de lo que se ejecuta en segundo plano y cada ejecución (*trabajos de usuario*), con sus trazas,
   sus errores y la posibilidad de **resometerlos**; y los **correos** que envía la aplicación.
 - **Inicializadores** de la base de datos y de los maestros de cada negocio (tipos, estados, transiciones y roles de partida).
+
+Más detalle: [Menús](../../wwwroot/ayuda/manuales/Entorno/Menus/CrudMenu.md) · [Árbol de menús](../../wwwroot/ayuda/manuales/Entorno/JerarqiaMenus/CrudJerarqiaMenus.md) · [Vistas](../../wwwroot/ayuda/manuales/Entorno/VistaMvc/CrudVistaMvc.md) · [Variables](../../wwwroot/ayuda/manuales/Entorno/Variables/CrudVariable.md) · [Agendas](../../wwwroot/ayuda/manuales/Entorno/Agendas/CrudAgendas.md) · [Certificados](../../wwwroot/ayuda/manuales/Entorno/Certificados/CrudCertificados.md) · [Mi correo](../../wwwroot/ayuda/manuales/Entorno/MiCorreo/CrudDeMiCorreo.md) · [Trabajos sometidos](../../wwwroot/ayuda/manuales/TrabajosSometidos/TrabajosSometido/CrudDeTrabajosSometido.md) · [Trabajos de usuario](../../wwwroot/ayuda/manuales/TrabajosSometidos/TrabajosDeUsuario/CrudDeTrabajosDeUsuario.md) · [Correos](../../wwwroot/ayuda/manuales/TrabajosSometidos/Correos/CrudDeCorreos.md)
 
 ## 14. Maestros: terceros, callejero y maestros técnicos
 
@@ -494,11 +568,15 @@ agrupa en roles y asigna roles a puestos. Desde un usuario, un puesto o un permi
 - **Bancos**, con su BIC y su código de entidad, para las cuentas y los ficheros SEPA.
 - **Jurídico**: clases de juzgado, juzgados, abogados y procuradores.
 
+Más detalle: [Personas](../../wwwroot/ayuda/manuales/Terceros/Personas/CrudPersonas.md) · [Sociedades](../../wwwroot/ayuda/manuales/Terceros/Sociedades/CrudSociedades.md) · [Interlocutores](../../wwwroot/ayuda/manuales/Terceros/Interlocutores/CrudInterlocutores.md) · [Clientes](../../wwwroot/ayuda/manuales/Terceros/Clientes/CrudClientes.md) · [Proveedores](../../wwwroot/ayuda/manuales/Terceros/Proveedores/CrudProveedores.md) · [Trabajadores](../../wwwroot/ayuda/manuales/Terceros/Trabajadores/CrudTrabajadores.md) · [Centros gestores](../../wwwroot/ayuda/manuales/Terceros/CentrosGestores/CrudCentrosGestores.md) · [Bancos](../../wwwroot/ayuda/manuales/Terceros/Bancos/CrudBancos.md)
+
 ### 14.2 Callejero
 
 Países, provincias, municipios, códigos postales, tipos de vía, calles (con sus tramos de números por código postal, barrio y zona),
 barrios y zonas. Municipios y juzgados se **importan** de catálogos oficiales y las calles se pueden **validar en el Catastro**. Toda
 dirección del sistema se apoya en el callejero, no en texto libre.
+
+Más detalle: [Países](../../wwwroot/ayuda/manuales/Callejero/Paises/CrudPaises.md) · [Provincias](../../wwwroot/ayuda/manuales/Callejero/Provincias/CrudProvincias.md) · [Municipios](../../wwwroot/ayuda/manuales/Callejero/Municipios/CrudMunicipios.md) · [Códigos postales](../../wwwroot/ayuda/manuales/Callejero/CodigosPostales/CrudCodigosPostales.md) · [Tipos de vía](../../wwwroot/ayuda/manuales/Callejero/TiposDeVia/CrudTiposDeVia.md) · [Calles](../../wwwroot/ayuda/manuales/Callejero/Calles/CrudCalles.md) · [Barrios](../../wwwroot/ayuda/manuales/Callejero/Barrios/CrudBarrios.md) · [Zonas](../../wwwroot/ayuda/manuales/Callejero/Zonas/CrudZonas.md)
 
 ### 14.3 Maestros técnicos
 
@@ -507,6 +585,8 @@ dirección del sistema se apoya en el callejero, no en texto libre.
   clase distingue, por ejemplo, los **materiales** (que entran en los almacenes) de los servicios.
 - **Unitarios**: el catálogo de materiales y servicios, con referencia, naturaleza, unidad, coste, precio de venta y referencia en la
   tarifa del proveedor. Se usan en presupuestos, partes, pedidos, documentos de venta, salidas de obra, facturas y almacenes.
+
+Más detalle: [Unidades](../../wwwroot/ayuda/manuales/MaestrosTecnicos/Unidades/CrudUnidades.md) · [Naturalezas](../../wwwroot/ayuda/manuales/MaestrosTecnicos/Naturalezas/CrudNaturalezas.md) · [Unitarios](../../wwwroot/ayuda/manuales/MaestrosTecnicos/Unitarios/CrudUnitarios.md)
 
 ## 15. Inteligencia Artificial integrada
 
@@ -523,15 +603,21 @@ SE10 no usa la IA como un añadido cosmético: la tiene integrada en el propio m
 - Integración con **Veri*Factu**: generación de huella/hash de los registros de facturación, firma electrónica y comunicación con el sistema de facturación de la AEAT, con su propia sección de "Facturas registradas en la AEAT" dentro de Ventas.
 - Códigos QR de factura (QRCoder) conforme a la normativa.
 
+Más detalle: [Facturas emitidas](../../wwwroot/ayuda/manuales/Venta/FacturasEmt/CrudFacturasEmt.md) · [Consultar en la AEAT](../../wwwroot/ayuda/manuales/Venta/FacturasEmt/CrudFacturasAeat.md) · [Certificados](../../wwwroot/ayuda/manuales/Entorno/Certificados/CrudCertificados.md) · [API del facturador (para programadores)](Facturador.md)
+
 ## 17. Remesas bancarias (SEPA)
 
 Tanto en Ventas (remesas de facturas emitidas, cobro) como en Gastos (remesas de pago), el sistema genera ficheros **SEPA** normalizados (transferencias, adeudos, nóminas) listos para presentar en banca electrónica, y es capaz de leer remesas devueltas.
+
+Más detalle: [Remesas de cobro](../../wwwroot/ayuda/manuales/Venta/RemesasFae/CrudRemesasFae.md) · [Remesas de pago](../../wwwroot/ayuda/manuales/Gastos/RemesasPag/CrudRemesasPag.md)
 
 ## 18. Exportación e informes
 
 - **Exportación a Excel** con estilos (cabeceras, totales, formato de columnas) mediante un motor propio sobre EPPlus, disponible desde cualquier grid del sistema.
 - **Plantillas de exportación parametrizables**: cada negocio puede tener registradas sus propias plantillas de exportación (a Excel u otros formatos), asociadas a un permiso concreto, de forma que un cliente puede tener exportaciones a medida sin tocar el núcleo de la aplicación.
 - **Motor de plantillas de impresión** (sobre QuestPDF): presupuestos, facturas emitidas, facturas recibidas, pagos y partes de trabajo se imprimen mediante plantillas con cabecera, logo de la sociedad, pie de página y bloques de detalle reutilizables — así como etiquetas y documentos Word (.docx) generados por plantilla para casos concretos (por ejemplo, plantillas de facturas en Word).
+
+Más detalle: [Plantillas de exportación](../../wwwroot/ayuda/manuales/Negocio/PlantillasDeExportacion/CrudDePlantillasDeExportacion.md) · [Diseño de plantillas de impresión](Dise%C3%B1o%20de%20Plantillas.md)
 
 ## 19. Seguridad y adaptabilidad multiempresa
 
@@ -546,6 +632,8 @@ Tanto en Ventas (remesas de facturas emitidas, cobro) como en Gastos (remesas de
 - **Almacén de certificados**: gestión centralizada de certificados digitales (X.509) usados para firma electrónica de documentos y para la comunicación con la AEAT (Veri*Factu).
 - **Gestor de agendas**: cada agenda del sistema se publica como un fichero `.ics` en vivo al que se puede **suscribir** un cliente externo (Google Calendar, Outlook...), de forma que los eventos gestionados en SE10 aparecen automáticamente en el calendario habitual del usuario sin duplicar la introducción de datos. Además, cada evento puede enviarse como invitación `.ics` individual (`METHOD:REQUEST`) para convocar reuniones directamente por correo.
 - **Doble factor de autenticación (2FA)**: envío de código de verificación por correo como segundo factor en el acceso al sistema.
+
+Más detalle: [Trabajos sometidos](../../wwwroot/ayuda/manuales/TrabajosSometidos/TrabajosSometido/CrudDeTrabajosSometido.md) · [Mi correo](../../wwwroot/ayuda/manuales/Entorno/MiCorreo/CrudDeMiCorreo.md) · [Certificados](../../wwwroot/ayuda/manuales/Entorno/Certificados/CrudCertificados.md) · [Agendas](../../wwwroot/ayuda/manuales/Entorno/Agendas/CrudAgendas.md)
 
 ## 21. Y esto es solo el principio...
 

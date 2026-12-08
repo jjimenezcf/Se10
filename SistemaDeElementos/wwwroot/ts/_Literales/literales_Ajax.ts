@@ -274,6 +274,11 @@ const Ajax = {
             Infantes: {
                 AsociarCurso: 'epAsociarCurso'
             },
+            Modelo233: {
+                CrearModelo233: 'epCrearModelo233',
+                AsociarCsv: 'epAsociarCsvAlModelo233',
+                DescargarArchivo: 'epDescargarArchivoDelModelo233'
+            },
         },
         SisDoc: {
             EstimacionesDirectas: {

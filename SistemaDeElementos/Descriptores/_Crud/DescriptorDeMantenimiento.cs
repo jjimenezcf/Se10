@@ -56,7 +56,9 @@ namespace MVCSistemaDeElementos.Descriptores
             Filtro = new ZonaDeFiltro<TElemento>(padre: this);
             Datos = new ZonaDeDatos<TElemento>(padre: this);
 
-            DescriptorDeEdicion<TElemento>.DefinirMfIndividual(crud.Contexto, crud.Negocio, OpcionesPorElemento);
+            // una consulta no edita: sus opciones por elemento son sólo las que añada el descriptor (ver RenderMenuDeConsulta)
+            if (crud.Modo != ModoDescriptor.Consulta)
+                DescriptorDeEdicion<TElemento>.DefinirMfIndividual(crud.Contexto, crud.Negocio, OpcionesPorElemento);
             DefinirMfContextual();
             DefinirMfDeFiltro();
             var p = crud.AtributosJson.Find(x => x.propiedad.Equals(nameof(OrdenacionInicial), StringComparison.CurrentCultureIgnoreCase));
@@ -357,9 +359,14 @@ namespace MVCSistemaDeElementos.Descriptores
                 $"<div id='{IdHtml}.{DescriptorDeCrud<TElemento>.menuContextual}' class='{ExtensorDeCss.Render(enumCssMnt.MenuContextual)}' offset-x = 110 menu-flotante='{DescriptorDeCrud<TElemento>.menuContextual}'> </div>";
             var conMenuContextual = OpcionesContextuales.Count == 0 ? "" : "con-menu-contextual";
 
+            // y si ha añadido opciones por elemento (p.e. las del modelo 233), el icono del menú individual, que se activa al seleccionar filas
+            var iconoDelMenuIndividual = OpcionesPorElemento.Count == 0 ? "" :
+                $"<div id='{IdHtml}.{DescriptorDeCrud<TElemento>.menuIndividual}' class='{ExtensorDeCss.Render(enumCssMnt.MenuIndividual)}' offset-x = 150 menu-flotante='{DescriptorDeCrud<TElemento>.menuIndividual}'> </div>";
+            var conMenuIndividual = OpcionesPorElemento.Count == 0 ? "" : "con-menu-individual";
+
             return $@"
             <!--  ******************* menú de consulta ******************* -->
-            <div id = ¨contenedor.{IdHtml}.MenuDelMnt¨ class=¨{ExtensorDeCss.Render(enumCssMnt.MntMenuContenedor)} sin-mfs menu-de-consulta {conMenuContextual}¨>
+            <div id = ¨contenedor.{IdHtml}.MenuDelMnt¨ class=¨{ExtensorDeCss.Render(enumCssMnt.MntMenuContenedor)} sin-mfs menu-de-consulta {conMenuContextual} {conMenuIndividual}¨>
                 <div class=¨{ExtensorDeCss.Render(enumCssDiv.DivVisible)} {ExtensorDeCss.Render(enumCssMnt.MntMenuZona)}¨> </div>
                 <div id=¨{IdHtml}.menu.del.flujo¨ class='{ExtensorDeCss.Render(enumCssMnt.MenuDelProceso)} {ExtensorDeCss.Render(enumCssEdicion.Titulo)}'>
                 {Etiqueta}
@@ -369,6 +376,7 @@ namespace MVCSistemaDeElementos.Descriptores
                   <input id=¨expandir.{IdHtml}¨ type=¨hidden¨ value=¨1¨ >
                 </div>
                 {iconoDelMenuContextual}
+                {iconoDelMenuIndividual}
             </div>";
         }
 

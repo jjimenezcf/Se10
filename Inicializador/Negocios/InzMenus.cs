@@ -440,6 +440,11 @@ namespace SistemaDeElementos.Inicializador
         {
             GestorDeMenus.CrearMenuSiNoExiste(gestor, nombre: ModuloDeGuarderias, descripcion: enumMenu.ModuloDeGuarderias.Descripcion(), icono: enumMenu.ModuloDeGuarderias.Icono(), padre: null, vista: "", orden: 17);
 
+            // autorización de cada guardería que se declara en el modelo 233 (la mantiene un parametrizador, ver DescriptorDeAutorizacionesModelo233)
+            GestorDeMenus.CrearMenuSiNoExiste(gestor, nombre: enumVistas.Guarderias.AutorizacionesModelo233,
+                descripcion: "Autorizaciones de las guarderías para el modelo 233",
+                icono: "configuracion.svg", padre: ModuloDeGuarderias, vista: enumVistas.Guarderias.AutorizacionesModelo233, orden: 5);
+
             GestorDeMenus.CrearMenuSiNoExiste(gestor
                 , nombre: enumMenu.Aulas.ToString()
                 , descripcion: enumMenu.Aulas.Descripcion()
@@ -465,6 +470,11 @@ namespace SistemaDeElementos.Inicializador
             GestorDeMenus.CrearMenuSiNoExiste(gestor, nombre: $"Matrículas",
                 descripcion: "Matrículas de alumnos",
                 icono: "matrículas.svg", padre: ModuloDeGuarderias, vista: enumVistas.Juridico.Contratos, orden: 40, parametros);
+
+            // declaración informativa de gastos en guarderías (ver DescriptorModelo233)
+            GestorDeMenus.CrearMenuSiNoExiste(gestor, nombre: enumVistas.Guarderias.Modelo233,
+                descripcion: "Declaración informativa del modelo 233",
+                icono: "Modelo233.svg", padre: ModuloDeGuarderias, vista: enumVistas.Guarderias.Modelo233, orden: 50);
         }
 
         private static void MenusDeConfiguracionDePpts(GestorDeMenus gestor)

@@ -293,6 +293,9 @@ namespace Utilidades
         CierreContable_TrasBlanquearSociedad,
         CierreContable_TrasCambiarContabilidad,
 
+        Modelo233_DescargarDeclaracion,
+        Modelo233_DescargarJustificante,
+
         Cli_InicializarModalParaCrearCuentas,
         Cli_RecargarGridDeArchivos,
         Cli_RecargarGridDeTrazas,
@@ -1105,6 +1108,10 @@ namespace Utilidades
         public const string Alm_IrAMovimientos = "ir-a-movimientos-del-almacen";
 
         public const string Infantes_AsociarCurso = "asociar-curso";
+        // opciones del crud del modelo 233 (ver DescriptorModelo233)
+        public const string Gua_CrearModelo233 = "crear-modelo-233";
+        public const string Gua_CsvModelo233 = "csv-modelo-233";
+        public const string Gua_FacturasDelModelo233 = "facturas-modelo-233";
 
         public const string Spr_CrearLote = "crear-lote";
         public const string Spr_AnularLote = "anular-lote";

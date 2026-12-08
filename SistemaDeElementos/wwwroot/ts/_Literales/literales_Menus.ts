@@ -264,6 +264,11 @@ const ltrMenus = {
         Guarderias: {
             Infante: {
                 AsociarCurso: 'asociar-curso'
+            },
+            Modelo233: {
+                CrearModelo233: 'crear-modelo-233',
+                CsvModelo233: 'csv-modelo-233',
+                FacturasDelModelo233: 'facturas-modelo-233'
             }
         },
         Juridico: {

@@ -457,7 +457,9 @@ namespace Utilidades
         AulasDeGuarderia,
         Infantes,
         CursosDeGuarderia,
-        InfantesDeUnCurso
+        InfantesDeUnCurso,
+        Modelo233,
+        AutorizacionesModelo233
     }
 
     public enum enumControladoresLogistica
@@ -559,6 +561,8 @@ namespace Utilidades
         public const string CrudInfantes = nameof(CrudInfantes);
         public const string CrudInfantesDeUnCurso = nameof(CrudInfantesDeUnCurso);
         public const string DescriptorDeConsultaDeInfante = nameof(DescriptorDeConsultaDeInfante);
+        public const string CrudModelo233 = nameof(CrudModelo233);
+        public const string CrudAutorizacionesModelo233 = nameof(CrudAutorizacionesModelo233);
     }
     
     public static class enumVistasMts

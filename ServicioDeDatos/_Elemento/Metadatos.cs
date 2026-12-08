@@ -263,7 +263,10 @@ namespace ServicioDeDatos.Elemento
         internal const string AULA = nameof(AULA);
         internal const string INFANTE = nameof(INFANTE);
         internal const string CURSO = nameof(CURSO);
-        internal const string CURSO_INFANTE = nameof(CURSO_INFANTE);        
+        internal const string CURSO_INFANTE = nameof(CURSO_INFANTE);
+        internal const string MODELO_233 = nameof(MODELO_233);
+        internal const string MODELO_233_FACTURA = nameof(MODELO_233_FACTURA);
+        internal const string AUTORIZACIONES = nameof(AUTORIZACIONES);
     }
 
     public static class Esquemas
@@ -595,6 +598,13 @@ namespace ServicioDeDatos.Elemento
         internal const string ID_TIPO_FAR = nameof(ID_TIPO_FAR);
         internal const string ID_TIPO_PARTE = nameof(ID_TIPO_PARTE);
         internal const string ID_FACTURA_EMT = nameof(ID_FACTURA_EMT);
+        internal const string ID_MODELO_233 = nameof(ID_MODELO_233);
+        internal const string TIPO_AUTORIZACION = nameof(TIPO_AUTORIZACION);
+        internal const string AUTORIZACION = nameof(AUTORIZACION);
+        internal const string CCAA = nameof(CCAA);
+        internal const string FECHA_FIN = nameof(FECHA_FIN);
+        internal const string NIF_TITULAR = nameof(NIF_TITULAR);
+        internal const string ID_JUSTIFICANTE = nameof(ID_JUSTIFICANTE);
         internal const string ID_FACTURA_REC = nameof(ID_FACTURA_REC);
         internal const string ID_PARTE_TR = nameof(ID_PARTE_TR);
         internal const string EJECUTAR_EL = nameof(EJECUTAR_EL);

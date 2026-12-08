@@ -941,6 +941,12 @@
 
         private SiHayErrorAlLeerElemento(peticion: ApiDeAjax.DescriptorAjax) {
             this.OcultarPanelDeGraficos();
+            if (peticion instanceof Error) {
+                // no ha fallado la petición sino el código que pinta el elemento leído: se muestra la excepción real
+                console.error(peticion);
+                MensajesSe.Error("SiHayErrorAlLeerElemento", `Error al mostrar el elemento leído: ${(peticion as Error).message}`, (peticion as Error).stack);
+                return;
+            }
             if (Definido(peticion.resultado))
                 MensajesSe.Error("SiHayErrorAlLeerElemento", peticion.resultado.mensaje, peticion.resultado.consola);
             else

@@ -729,7 +729,7 @@ namespace MVCSistemaDeElementos.Descriptores
 
                     // una consulta no pinta el menú contextual salvo que el descriptor haya añadido opciones propias (p.e. Preparar recuento del inventario);
                     // las modales se pintan con esas opciones o si es un grid de consulta, que tiene la de columnas visibles
-                    if (Mnt.OpcionesContextuales.Count > 0 || EsConsultaDeGrid)
+                    if (Mnt.OpcionesContextuales.Count > 0 || Mnt.OpcionesPorElemento.Count > 0 || EsConsultaDeGrid)
                     {
                         renderCrud = $@"{renderCrud}
                                    {renderModales}";
@@ -738,6 +738,12 @@ namespace MVCSistemaDeElementos.Descriptores
                     {
                         renderCrud = $@"{renderCrud}
                                    {Mnt.RenderMenuFlotanteContextual(menuContextual)}";
+                    }
+                    // y el menú por elemento si el descriptor ha añadido opciones por elemento (ver DescriptorDeMantenimiento.RenderMenuDeConsulta)
+                    if (Mnt.OpcionesPorElemento.Count > 0)
+                    {
+                        renderCrud = $@"{renderCrud}
+                                   {Mnt.RenderMenuFlotanteIndividual(menuIndividual)}";
                     }
                 }
                 if (Negocio.UsaDirecciones())

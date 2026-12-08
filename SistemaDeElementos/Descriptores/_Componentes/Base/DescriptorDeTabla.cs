@@ -284,6 +284,13 @@ namespace MVCSistemaDeElementos.Descriptores
 
             EsVinculado = esVinculado;
             NoRenderizar = noRenderizar;
+            // el propio Dto puede indicar propiedades que no se renderizan (p. ej. las de un módulo no activo)
+            if (typeof(IPropiedadesNoRenderizables).IsAssignableFrom(tipo) && Activator.CreateInstance(tipo) is IPropiedadesNoRenderizables conNoRenderizables)
+            {
+                var delDto = conNoRenderizables.PropiedadesNoRenderizables();
+                if (delDto.Count > 0)
+                    NoRenderizar = (noRenderizar ?? new List<string>()).Concat(delDto).ToList();
+            }
             Negocio = NegociosDeSe.NegocioDeUnDto(tipo);
             Controlador = controlador.Replace(ltrEndPoint.Controller, "");
             ModoDeTrabajo = ApiDeInterfaceDto.ImplementaRelacionDto(tipo) && modoDeTrabajo == enumModoDeTrabajo.Nuevo ? enumModoDeTrabajo.NuevaRelacion : modoDeTrabajo;

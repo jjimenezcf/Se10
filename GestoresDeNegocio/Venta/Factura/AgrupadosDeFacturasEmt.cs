@@ -90,6 +90,20 @@ namespace GestoresDeNegocio.Ventas
                 return bi != 0 ? bi : (decimal?)null;
             }
 
+            // importe sujeto al modelo 233 (subvencionable): suma de las líneas de las naturalezas del modelo 233, como los gastos que
+            // GeneradorDelModelo233 declara de cada niño
+            if (campo == nameof(ImporteModelo233).ToLowerInvariant())
+            {
+                var naturalezas = GestoresDeNegocio.Guarderias.GeneradorDelModelo233.NaturalezasDelModelo233(contexto, errorSiNoHay: false);
+                if (naturalezas.Count == 0)
+                    return null;
+                var importe = contexto.Set<LineaDeUnaFaeDtm>()
+                    .Where(l => l.IdElemento == factura.Id && l.IdNaturaleza != null && naturalezas.Contains((int)l.IdNaturaleza))
+                    .ToList()
+                    .Sum(l => l.ImporteDeLinea ?? 0);
+                return importe != 0 ? importe : (decimal?)null;
+            }
+
             if (campo == nameof(BiIvaExento).ToLowerInvariant() || campo is "biexento" or "baseexenta")
             {
                 // Suma la BI de todas las líneas cuyo IVA repercutido sea exento (Porcentaje == 0)

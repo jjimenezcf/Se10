@@ -123,6 +123,9 @@ namespace MVCSistemaDeElementos.Descriptores
             FiltroPorRemesa(modalDeRelacion);
             FiltroPorEstimacionDirecta(modalDeRelacion);
             FiltroPorLoteContable(modalDeRelacion);
+            // el modelo 233 sólo tiene sentido si se usan guarderías
+            if (ExtensorDeGuarderias.ModuloActivo(Contexto))
+                FiltroPorModelo233(modalDeRelacion);
             FiltroPorRectificativa(modalDeRelacion);
 
         }
@@ -420,6 +423,20 @@ namespace MVCSistemaDeElementos.Descriptores
                 filtrarPor: ltrDeUnaEstimacion.VinculosAUnaEstimacion,
                 ayuda: "Filtros de facturas por estimación directa"
                 ));
+        }
+
+        // facturas presentadas en una declaración del modelo 233; se llega desde la opción "Facturas presentadas" del crud del modelo 233
+        private static void FiltroPorModelo233(ModalDeFiltrado<FacturaEmtDto> modal)
+        {
+            modal.ControlesDeFiltrado.Add(new RestrictorDeFiltro<FacturaEmtDto>(modal,
+                etiqueta: "Modelo 233",
+                propiedad: ServicioDeDatos.Guarderias.ltrDelModelo233.FiltroPorModelo233,
+                ayuda: "facturas presentadas en la declaración del modelo 233",
+                posicion: new Posicion(1, 0))
+            {
+                Controlador = nameof(Modelo233Controller),
+                VistaDondeNavegar = nameof(Modelo233Controller.CrudModelo233)
+            });
         }
 
         private static void FiltroPorLoteContable(ModalDeFiltrado<FacturaEmtDto> modal)

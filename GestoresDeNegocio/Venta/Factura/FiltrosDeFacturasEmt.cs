@@ -3,6 +3,7 @@ using GestorDeElementos;
 using ServicioDeDatos;
 using ServicioDeDatos.Contabilidad;
 using ServicioDeDatos.Elemento;
+using ServicioDeDatos.Guarderias;
 using ServicioDeDatos.Juridico;
 using ServicioDeDatos.Logistica;
 using ServicioDeDatos.MaestrosTecnico;
@@ -308,6 +309,87 @@ namespace GestoresDeNegocio.Ventas
                 return consulta;
             }
             return consulta.FiltroDeElementosConVinculosA<FacturaEmtDtm, CircuitoDocDeUnaFacturaEmtDtm>(contexto, filtros, ltrDeUnaFacturaEmt.IdEstimacionDirecta, ltrDeUnaEstimacion.VinculosAUnaEstimacion);
+        }
+
+        // Facturas presentadas en una declaración del modelo 233 de guarderías (se navega desde la consulta del modelo 233)
+        public static IQueryable<FacturaEmtDtm> FiltroPorModelo233(this IQueryable<FacturaEmtDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        {
+            var filtro = filtros.FirstOrDefault(x => x.Clausula.ToLower() == ltrDelModelo233.FiltroPorModelo233.ToLower() && !x.Aplicado);
+            if (filtro != null)
+            {
+                var idModelo233 = filtro.Valor.Entero();
+                consulta = consulta.Where(f => contexto.Set<FacturaDelModelo233Dtm>().Any(m => m.IdModelo233 == idModelo233 && m.IdFacturaEmt == f.Id));
+                filtros.MostrarTodos();
+                filtro.Aplicado = true;
+            }
+            return consulta;
+        }
+
+        // Facturas sujetas al modelo 233 (subvencionables): con alguna línea de las naturalezas del parámetro GUARDERIA_NATURALEZAS_DEL_MODELO233,
+        // ni prefacturas ni anuladas. Si el valor es un ejercicio, las facturadas ese año (igual que las toma GeneradorDelModelo233)
+        public static IQueryable<FacturaEmtDtm> FiltroPorSujetaAlModelo233(this IQueryable<FacturaEmtDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        {
+            var filtro = filtros.FirstOrDefault(x => x.Clausula.ToLower() == ltrDelModelo233.SujetaAlModelo233.ToLower() && !x.Aplicado);
+            if (filtro == null)
+                return consulta;
+
+            var naturalezas = GestoresDeNegocio.Guarderias.GeneradorDelModelo233.NaturalezasDelModelo233(contexto, errorSiNoHay: true);
+            consulta = consulta.Where(f => contexto.Set<LineaDeUnaFaeDtm>().Any(l => l.IdElemento == f.Id && l.IdNaturaleza != null && naturalezas.Contains((int)l.IdNaturaleza)));
+            consulta = consulta.Where(f => !(f.Estado.Inicial || f.Estado.Cancelado));
+
+            var ejercicio = EjercicioDelModelo233(filtro.Valor);
+            if (ejercicio > 0)
+            {
+                var desde = new DateTime(ejercicio, 1, 1);
+                var hasta = desde.AddYears(1);
+                consulta = consulta.Where(f => f.FacturadaEl >= desde && f.FacturadaEl < hasta);
+            }
+            filtro.Aplicado = true;
+            return consulta;
+        }
+
+        // Facturas incluidas en alguna declaración del modelo 233; si el valor es un ejercicio, en la declaración de ese ejercicio
+        public static IQueryable<FacturaEmtDtm> FiltroPorIncluidaEnElModelo233(this IQueryable<FacturaEmtDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        {
+            var filtro = filtros.FirstOrDefault(x => x.Clausula.ToLower() == ltrDelModelo233.IncluidaEnElModelo233.ToLower() && !x.Aplicado);
+            if (filtro == null)
+                return consulta;
+
+            var ejercicio = EjercicioDelModelo233(filtro.Valor);
+            var declaraciones = contexto.Set<Modelo233Dtm>().Where(d => ejercicio == 0 || d.Ejercicio == ejercicio).Select(d => d.Id);
+            consulta = consulta.Where(f => contexto.Set<FacturaDelModelo233Dtm>().Any(m => m.IdFacturaEmt == f.Id && declaraciones.Contains(m.IdModelo233)));
+            filtros.MostrarTodos();
+            filtro.Aplicado = true;
+            return consulta;
+        }
+
+        // Facturas atribuidas a un niño de la guardería cuyo nombre contiene el valor: las de un contrato con su matrícula y las emitidas a su
+        // madre o a su padre (el mismo criterio con el que GeneradorDelModelo233 atribuye las facturas a cada niño)
+        public static IQueryable<FacturaEmtDtm> FiltroPorInfanteDelModelo233(this IQueryable<FacturaEmtDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros)
+        {
+            var filtro = filtros.FirstOrDefault(x => x.Clausula.ToLower() == ltrDelModelo233.InfanteDelModelo233.ToLower() && !x.Aplicado);
+            if (filtro == null || filtro.Valor.IsNullOrEmpty())
+                return consulta;
+
+            var busqueda = filtro.Valor.Trim().ToLower();
+            var infantes = contexto.Set<InfanteDtm>().Where(i => i.Nombre.ToLower().Contains(busqueda));
+            var contratos = contexto.Set<MatriculaDeGuarderiaDtm>().Where(m => m.IdInfante != null && infantes.Any(i => i.Id == m.IdInfante)).Select(m => m.IdElemento);
+            var progenitores = infantes.Where(i => i.IdMadre != null).Select(i => (int)i.IdMadre)
+                .Concat(infantes.Where(i => i.IdPadre != null).Select(i => (int)i.IdPadre));
+            var clientes = contexto.Set<ClienteDtm>()
+                .Where(c => contexto.Set<InterlocutorDtm>().Any(it => it.Id == c.IdInterlocutor && it.IdPersona != null && progenitores.Contains((int)it.IdPersona)))
+                .Select(c => c.Id);
+
+            consulta = consulta.Where(f => (f.IdContrato != null && contratos.Contains((int)f.IdContrato)) || clientes.Contains(f.IdCliente));
+            filtro.Aplicado = true;
+            return consulta;
+        }
+
+        // el valor del filtro es el ejercicio (año de 4 cifras) o vacío / "5" (con relación, sin ejercicio)
+        private static int EjercicioDelModelo233(string valor)
+        {
+            var ejercicio = valor.Entero();
+            return ejercicio >= 2000 && ejercicio <= 2100 ? ejercicio : 0;
         }
 
         public static IQueryable<FacturaEmtDtm> FiltroFacturasEnUnLoteContable(this IQueryable<FacturaEmtDtm> consulta, ContextoSe contexto, List<ClausulaDeFiltrado> filtros, ParametrosDeNegocio parametros)

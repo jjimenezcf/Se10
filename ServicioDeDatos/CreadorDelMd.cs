@@ -837,6 +837,10 @@ namespace ServicioDeDatos
             ModeloDeGuarderias.ArchivadoresDeUnCursoDeGuarderia(modelBuilder);
             ModeloDeGuarderias.AgendaDeUnCurso(modelBuilder);
             ModeloDeGuarderias.ProfesoresDeUnCurso(modelBuilder);
+
+            ModeloDeGuarderias.Modelo233(modelBuilder);
+            ModeloDeGuarderias.FacturasDelModelo233(modelBuilder);
+            ModeloDeGuarderias.AutorizacionesDelModelo233(modelBuilder);
         }
     }
 }

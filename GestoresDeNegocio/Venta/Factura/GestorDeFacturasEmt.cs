@@ -181,6 +181,10 @@ namespace GestoresDeNegocio.Ventas
             consulta = consulta.FiltroPorConceptoDeLinea(Contexto, filtros);
             consulta = consulta.FiltroFacturasEnUnaEstimacion(Contexto, filtros, parametros);
             consulta = consulta.FiltroFacturasEnUnLoteContable(Contexto, filtros, parametros);
+            consulta = consulta.FiltroPorModelo233(Contexto, filtros);
+            consulta = consulta.FiltroPorSujetaAlModelo233(Contexto, filtros);
+            consulta = consulta.FiltroPorIncluidaEnElModelo233(Contexto, filtros);
+            consulta = consulta.FiltroPorInfanteDelModelo233(Contexto, filtros);
             //consulta = consulta.FiltroPorEtapa(filtros);
             consulta = consulta.FiltroPorExpresion(filtros);
             consulta = consulta.FiltroPorSociedad(filtros);

@@ -8,6 +8,19 @@ namespace ltrPropiedades {
             IdCurso: 'idcurso',
             IdInfante: 'idInfante'
         },
+        Modelo233: {
+            IdSociedad: 'IdSociedad',
+            IdArchivo: 'IdArchivo',
+            IdJustificante: 'IdJustificante',
+            Presentado: 'Presentado',
+            EsInterventor: 'EsInterventor',
+            Nombre: 'Nombre',
+            FiltroPorSociedad: 'FiltroPorSociedad',
+            FiltroPorEjercicio: 'FiltroPorEjercicio',
+            FiltroPorModelo233: 'FiltroPorModelo233',
+            Sociedad: 'Sociedad',
+            Ejercicio: 'Ejercicio'
+        },
     };
 
     export const Juridico = {
