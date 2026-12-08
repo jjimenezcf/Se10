@@ -1834,6 +1834,9 @@ namespace GestorDeElementos
             if (parametros.LeerPorIdParaEditar && Negocio.UsaArchivadores())
                 elemento.IdPapelera = Negocio.IdPapelera(Contexto, registro.Id);
 
+            if (Negocio.UsaFlujo())
+                elemento.EsFavorito = ApiDeFavoritos.EsFavorito(Contexto, Negocio, registro.Id);
+
             if (Negocio.UsaTipo() && typeof(TRegistro).ImplementaElementoConTipo())
             {
                 var tipo = ((IUsaTipo)registro).Tipo(Contexto);

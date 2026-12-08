@@ -39,6 +39,10 @@ namespace ModeloDeDto
         [IUPropiedad(Visible = false)]
         public bool DelSistema { get; set; }
 
+        // el usuario conectado lo tiene marcado como favorito (ver GestorDeElementos.DespuesDeMapearElElemento)
+        [IUPropiedad(Visible = false)]
+        public bool EsFavorito { get; set; }
+
         // archivador papelera con los archivos eliminados del elemento (sólo al leerlo para editar; ver ExtensorDePapeleras)
         [IUPropiedad(Visible = false)]
         public int? IdPapelera { get; set; }

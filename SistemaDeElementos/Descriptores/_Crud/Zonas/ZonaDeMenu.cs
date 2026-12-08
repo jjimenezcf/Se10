@@ -242,6 +242,13 @@ namespace MVCSistemaDeElementos.Descriptores
         }
         #endregion
 
+        // estrella junto a Cerrar: el elemento que se edita lo pone EntornoSe.PintarFavorito al cargarlo
+        internal void AnadirBotonDeFavorito(int idNegocio) =>
+            Menu.HtmlTrasLasOpciones =
+                $@"<button type='button' class='boton-favorito' id-negocio='{idNegocio}' title='Marcar como favorito' onclick='{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.CambiarFavorito}(this)'>
+                      <svg viewBox='0 0 24 24'><path d='M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6-5.9-3.3-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z'/></svg>
+                   </button>";
+
         internal void AnadirOpcionDeCerrarHistorial()
         {
             var cerrarHistorial = new CerrarHistorial();

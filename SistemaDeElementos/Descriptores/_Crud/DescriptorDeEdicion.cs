@@ -78,6 +78,7 @@ namespace MVCSistemaDeElementos.Descriptores
             MenuDeEdicion.AnadirOpcionDeModificarElemento();
             if (typeof(TElemento).ImplementaProcesoDto()) MenuDeEdicion.AnadirOpcionDeIrAHistorial();
             MenuDeEdicion.AnadirOpcionDeCancelarEdicion();
+            if (_negocio.UsaFlujo()) MenuDeEdicion.AnadirBotonDeFavorito(IdNegocio);
 
             DefinirMfIndividual(crud.Contexto, crud.Negocio, OpcionesMf);
         }

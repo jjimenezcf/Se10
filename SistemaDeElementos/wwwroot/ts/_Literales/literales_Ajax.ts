@@ -196,7 +196,10 @@ const Ajax = {
             },
             ArbolMenu: {
                 GuardarMenuAccedido: 'epGuardarMenuAccedido',
-                GuardarRegistroAccedido: 'epGuardarRegistroAccedido'
+                GuardarRegistroAccedido: 'epGuardarRegistroAccedido',
+                LeerFavoritos: 'epLeerFavoritos',
+                EsFavorito: 'epEsFavorito',
+                CambiarFavorito: 'epCambiarFavorito'
             },
             Menu: {
                 SeleccionarIa: 'epSeleccionarIa'

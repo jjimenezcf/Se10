@@ -1198,3 +1198,11 @@ ul, ol {
     opacity: 0.4;
     pointer-events: none;
 }
+
+/* estrella de los favoritos del usuario, en la columna de selección */
+.estrella-de-favorito {
+    width: 16px;
+    height: 16px;
+    display: block;
+    margin: 0 auto;
+}

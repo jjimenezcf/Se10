@@ -23,6 +23,9 @@ namespace MVCSistemaDeElementos.Descriptores
             Tipo = enumTipoControl.Menu;
         }
 
+        // html que se pinta dentro del menú, a continuación de la última opción
+        internal string HtmlTrasLasOpciones { get; set; } = "";
+
         internal void Add(OpcionDeMenu<TElemento> opcion)
         {
             OpcionesDeMenu.Add(opcion);
@@ -41,6 +44,8 @@ namespace MVCSistemaDeElementos.Descriptores
                 htmlOpciones = htmlOpciones + opcion.RenderControl() + Environment.NewLine;
             }
             
+            htmlOpciones = htmlOpciones + HtmlTrasLasOpciones;
+
             return htmlMenu.Replace("{idMenu}", IdHtml).Replace("{clase}", enumCssOpcionMenu.BotonesDeMenu.Render()).Replace("{hmlOpciones}", $"{Environment.NewLine}{htmlOpciones}");
         }
 

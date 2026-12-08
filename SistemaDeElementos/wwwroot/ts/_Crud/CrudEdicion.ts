@@ -1570,6 +1570,7 @@
                 const urlSinParametros: string = window.location.origin + window.location.pathname;
                 let url: string = `${urlSinParametros}?id=${this.ElementoEditado.Id}`;
                 GuardarRegistroAccedido(this.CrudDeMnt.EnumeradoDeNegocio as string, this.CrudDeMnt.IdVista, this.ElementoEditado.Id, url);
+                EntornoSe.PintarFavorito(this.PanelDeEditar, this.ElementoEditado.Id);
             }
         }
 

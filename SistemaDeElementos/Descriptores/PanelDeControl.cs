@@ -178,6 +178,8 @@ namespace MVCSistemaDeElementos.Descriptores
             <div class='contenedor-menu-derecho-cabecera'>
                 <!-- Mis filtros Button -->
                 {MenuDeMisFiltros(contexto)}
+                <!-- Elementos favoritos Button -->
+                {MenuDeElementosFavoritos()}
                 <!-- Ultimos registros Button -->
                 {MenuDeUltimosRegistros(contexto)}
                 <!-- Ultimos accesos Button -->
@@ -265,6 +267,13 @@ namespace MVCSistemaDeElementos.Descriptores
                                </div>";
             return menu;
         }
+
+        // la lista se pide al desplegar el menú (ver EntornoSe.MostrarElementosFavoritos): la página se cachea por usuario y aquí quedaría anticuada
+        private static string MenuDeElementosFavoritos() =>
+            CabeceraDeMenu(id: "opcion-elementos-favoritos", clase: "btn-ultimos-registros", onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostrarElementosFavoritos}()", imagen: "MisFavoritos.svg", ayuda: "elementos favoritos") +
+            @"<div id='contenedor-menu-elementos-favoritos' class='menu-pnlctr-oculto contenedor-menu-ultimos-registros'>
+                 <ul id='elementos-favoritos-menu-1'></ul>
+              </div>";
 
         private static string RenderFiltro(MisFiltros filtro)
         {

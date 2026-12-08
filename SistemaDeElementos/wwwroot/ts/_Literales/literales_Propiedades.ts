@@ -70,6 +70,7 @@ namespace ltrPropiedades {
         RowVersion: 'RowVersion',
         Elemento: 'elemento',
         EstaCancelada: 'estacancelada',
+        EsFavorito: 'esfavorito',
         EstaTerminada: 'estaterminada',
         IdElemento: atControl.idElemento,
         ModoDeAcceso: literal.ModoDeAcceso,

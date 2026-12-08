@@ -18854,6 +18854,47 @@ namespace Migraciones.Migrations
                     b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
+            modelBuilder.Entity("ServicioDeDatos.Negocio.FavoritoDtm", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INT")
+                        .HasColumnName("ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("IdElemento")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_ELEMENTO");
+
+                    b.Property<int>("IdNegocio")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_NEGOCIO");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("INT")
+                        .HasColumnName("ID_USUARIO");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IdNegocio")
+                        .HasDatabaseName("I_FAVORITOS_ID_NEGOCIO");
+
+                    b.HasIndex("IdUsuario")
+                        .HasDatabaseName("I_FAVORITOS_ID_USUARIO");
+
+                    b.HasIndex("IdUsuario", "IdNegocio", "IdElemento")
+                        .IsUnique()
+                        .HasDatabaseName("I_FAVORITOS_ID_USUARIO_ID_NEGOCIO_ID_ELEMENTO");
+
+                    b.ToTable("FAVORITOS", "NEGOCIO", t =>
+                        {
+                            t.HasTrigger("FAVORITOS_Trigger");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
+                });
+
             modelBuilder.Entity("ServicioDeDatos.Negocio.LibroDtm", b =>
                 {
                     b.Property<int>("Id")
@@ -43031,6 +43072,27 @@ namespace Migraciones.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("FK_CONSULTA_CON_GUID_ID_USUARIO");
+
+                    b.Navigation("Negocio");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("ServicioDeDatos.Negocio.FavoritoDtm", b =>
+                {
+                    b.HasOne("ServicioDeDatos.Negocio.NegocioDtm", "Negocio")
+                        .WithMany()
+                        .HasForeignKey("IdNegocio")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_FAVORITOS_ID_NEGOCIO");
+
+                    b.HasOne("ServicioDeDatos.Entorno.UsuarioDtm", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_FAVORITOS_ID_USUARIO");
 
                     b.Navigation("Negocio");
 

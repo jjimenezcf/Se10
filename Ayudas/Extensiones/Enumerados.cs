@@ -138,6 +138,8 @@ namespace Utilidades
         Logout,
         ResetearDashBoard,
         MostarMisFiltros,
+        MostrarElementosFavoritos,
+        CambiarFavorito,
 
         MiCorreo_ComoArchivar,
         MiCorreo_ComoVincular,

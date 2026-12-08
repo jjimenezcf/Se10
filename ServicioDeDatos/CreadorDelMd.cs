@@ -370,6 +370,7 @@ namespace ServicioDeDatos
             ModeloDeNegocio.DefinirCamposDePlantillaDeNegocioDtm(modelBuilder);
             ModeloDeNegocio.ClasesDelDeNegocio(modelBuilder);
             ModeloDeNegocio.ConsultasConGuid(modelBuilder);
+            ModeloDeNegocio.Favoritos(modelBuilder);
         }
 
         private static void DefinirTablasDelEsquemaDeTrabajosSometidos(ModelBuilder modelBuilder)

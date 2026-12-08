@@ -1923,6 +1923,9 @@
 
             fila.setAttribute(atControl.idDelElemento, idDelElemento.toString());
 
+            if (ObtenerPropiedad(registro, ltrPropiedades.Elemento.EsFavorito, false))
+                EntornoSe.MarcarFilaComoFavorita(fila, true);
+
             return fila;
         }
 

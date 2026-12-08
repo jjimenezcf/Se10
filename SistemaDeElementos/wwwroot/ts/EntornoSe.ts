@@ -168,6 +168,8 @@ namespace EntornoSe {
 
     function cerrarMenusFlotantes() {
 
+        ocultarElementosFavoritos();
+
         let estaElModuloCargado = typeof Crud !== 'undefined';
         if (estaElModuloCargado && Definido(Crud.crudMnt)) {
             if (Crud.crudMnt.EstoyEditandoConsultando) {
@@ -184,6 +186,109 @@ namespace EntornoSe {
             }
         }
     }
+    function ocultarElementosFavoritos() {
+        const menu = document.getElementById('contenedor-menu-elementos-favoritos') as HTMLDivElement;
+        if (menu) ApiControl.IncluirCss(menu, ltrCss.PanelDeControl.Menu.Oculto);
+    }
+
+    function urlDeFavoritos(accion: string, parametros: Record<string, string> = {}): string {
+        return `/${ltrControladores.Entorno.ArbolDeMenu}/${accion}?${new URLSearchParams(parametros)}`;
+    }
+
+    async function pedirFavoritos(url: string, method: string = 'GET'): Promise<any> {
+        const response = await fetch(url, { method: method });
+        if (!response.ok)
+            throw new Error(`Error HTTP: ${response.status} - ${response.statusText}`);
+
+        const resultado = await response.json();
+        if (resultado['estado'] !== 'Ok')
+            throw new Error(resultado['mensaje']);
+        return resultado;
+    }
+
+    export async function MostrarElementosFavoritos(): Promise<void> {
+        const menu = document.getElementById('contenedor-menu-elementos-favoritos') as HTMLDivElement;
+        const abrir = menu.classList.contains(ltrCss.PanelDeControl.Menu.Oculto);
+        ArbolDeMenu.CerrarMenu();
+        cerrarMenusFlotantes();
+        OcultarMenusRapidos();
+        if (!abrir) return;
+
+        try {
+            const resultado = await pedirFavoritos(urlDeFavoritos(Ajax.EndPoint.Entorno.ArbolMenu.LeerFavoritos));
+            document.getElementById('elementos-favoritos-menu-1').innerHTML = resultado['html'];
+            ApiControl.ExcluirCss(menu, ltrCss.PanelDeControl.Menu.Oculto);
+        } catch (error) {
+            MensajesSe.Error('MostrarElementosFavoritos', error.message);
+        }
+    }
+
+    function pintarEstrella(boton: HTMLButtonElement, marcado: boolean) {
+        boton.classList.toggle('es-favorito', marcado);
+        boton.title = marcado ? 'Quitar de favoritos' : 'Marcar como favorito';
+    }
+
+    // estrella en la columna de selección del grid
+    export function MarcarFilaComoFavorita(fila: HTMLDivElement, marcada: boolean): void {
+        const celda = fila.querySelector(`[${atControl.propiedad}="${ltrMantenimiento.CheckDeSeleccion}"].div-td`) as HTMLDivElement;
+        if (!celda) return;
+
+        const estrella = celda.querySelector('img.estrella-de-favorito');
+        if (marcada && !estrella) {
+            const imagen = document.createElement('img');
+            imagen.className = 'estrella-de-favorito';
+            imagen.src = '/images/MisFavoritos.svg';
+            imagen.title = 'Favorito';
+            celda.append(imagen);
+        }
+        else if (!marcada && estrella)
+            estrella.remove();
+    }
+
+    // al marcar o desmarcar en la edición, la fila del grid ya leída ha de reflejarlo sin volver a buscar
+    function marcarFilasDelGrid(idElemento: string, marcada: boolean) {
+        if (typeof Crud === 'undefined' || !Definido(Crud.crudMnt)) return;
+
+        document.getElementById(Crud.crudMnt.IdGrid)?.querySelectorAll(`[${atControl.idDelElemento}="${idElemento}"]`)
+            .forEach(fila => MarcarFilaComoFavorita(fila as HTMLDivElement, marcada));
+    }
+
+    // se llama cada vez que se carga un elemento en el panel de edición
+    export async function PintarFavorito(panel: HTMLDivElement, idElemento: number): Promise<void> {
+        const boton = panel.querySelector('button.boton-favorito') as HTMLButtonElement;
+        if (!boton) return;
+
+        boton.setAttribute('id-elemento', idElemento.toString());
+        pintarEstrella(boton, false);
+        try {
+            const resultado = await pedirFavoritos(urlDeFavoritos(Ajax.EndPoint.Entorno.ArbolMenu.EsFavorito, { idNegocio: boton.getAttribute('id-negocio'), idElemento: idElemento.toString() }));
+            // mientras llegaba la respuesta se ha podido pasar a otro elemento
+            if (boton.getAttribute('id-elemento') === idElemento.toString())
+                pintarEstrella(boton, resultado['datos'] === true);
+        } catch (error) {
+            MensajesSe.Error('PintarFavorito', error.message);
+        }
+    }
+
+    export async function CambiarFavorito(boton: HTMLButtonElement): Promise<void> {
+        const idElemento = boton.getAttribute('id-elemento');
+        if (!idElemento || boton.disabled) return;
+
+        const marcar = !boton.classList.contains('es-favorito');
+        boton.disabled = true;
+        try {
+            await pedirFavoritos(urlDeFavoritos(Ajax.EndPoint.Entorno.ArbolMenu.CambiarFavorito, { idNegocio: boton.getAttribute('id-negocio'), idElemento: idElemento, marcar: marcar.toString() }), 'POST');
+            if (boton.getAttribute('id-elemento') === idElemento)
+                pintarEstrella(boton, marcar);
+            marcarFilasDelGrid(idElemento, marcar);
+            ocultarElementosFavoritos();
+        } catch (error) {
+            MensajesSe.Error('CambiarFavorito', error.message);
+        } finally {
+            boton.disabled = false;
+        }
+    }
+
     export function MostarMisFiltros(): void {
         let { menuUltimosAccesos, menuFavoritos, menuAbout, menuUltimosRegistros, menuMisFiltros }:
             { menuUltimosAccesos: HTMLDivElement; menuFavoritos: HTMLDivElement; menuAbout: HTMLDivElement; menuUltimosRegistros: HTMLDivElement; menuMisFiltros: HTMLDivElement; }
@@ -345,6 +450,7 @@ namespace EntornoSe {
         let { menuUltimosAccesos, menuFavoritos, menuAbout, menuUltimosRegistros, menuMisFiltros }:
             { menuUltimosAccesos: HTMLDivElement; menuFavoritos: HTMLDivElement; menuAbout: HTMLDivElement; menuUltimosRegistros: HTMLDivElement; menuMisFiltros: HTMLDivElement; }
             = ContenedoresDeMenus();
+        ocultarElementosFavoritos();
         ApiControl.IncluirCss(menuFavoritos, ltrCss.PanelDeControl.Menu.Oculto);
         ApiControl.IncluirCss(menuUltimosRegistros, ltrCss.PanelDeControl.Menu.Oculto);
         ApiControl.IncluirCss(menuUltimosAccesos, ltrCss.PanelDeControl.Menu.Oculto);

@@ -149,6 +149,7 @@ namespace ServicioDeDatos.Elemento
         public const string PLANTILLA_FILTRADO = nameof(PLANTILLA_FILTRADO);
         public const string CLASE = nameof(CLASE);
         public const string CONSULTA_CON_GUID = nameof(CONSULTA_CON_GUID);
+        public const string FAVORITOS = nameof(FAVORITOS);
 
 
         public const string CLASE_PERMISO = nameof(CLASE_PERMISO);

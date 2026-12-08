@@ -13,6 +13,7 @@ using SistemaDeElementos.Inicializador;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using Utilidades;
 
 namespace SistemaDeElementos.Controllers.Entorno
@@ -212,6 +213,82 @@ namespace SistemaDeElementos.Controllers.Entorno
             return new JsonResult(r);
         }
 
+
+        //END-POINT: Desde EntornoSe.ts
+        public JsonResult epLeerFavoritos()
+        {
+            var r = new ResultadoHtml();
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                var favoritos = ApiDeFavoritos.Leer(Contexto);
+                r.Html = favoritos.Count == 0
+                    ? "<li><a>No tiene elementos favoritos</a></li>"
+                    : string.Join(Environment.NewLine, favoritos.Select(RenderFavorito));
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, $"error al leer los favoritos");
+            }
+            return new JsonResult(r);
+        }
+
+        public JsonResult epEsFavorito(int idNegocio, int idElemento)
+        {
+            var r = new Resultado();
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                r.Datos = ApiDeFavoritos.EsFavorito(Contexto, NegociosDeSe.ToEnumerado(idNegocio), idElemento);
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, $"error al comprobar si es un favorito");
+            }
+            return new JsonResult(r);
+        }
+
+        [HttpPost]
+        public JsonResult epCambiarFavorito(int idNegocio, int idElemento, bool marcar)
+        {
+            var r = new Resultado();
+            Contexto.IniciarTraza(GetType().Name + "_" + nameof(epCambiarFavorito));
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                var negocio = NegociosDeSe.ToEnumerado(idNegocio);
+                if (marcar)
+                    ApiDeFavoritos.Guardar(Contexto, negocio, idElemento);
+                else
+                    ApiDeFavoritos.Eliminar(Contexto, negocio, idElemento);
+                r.Datos = marcar;
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, $"error al {(marcar ? "marcar" : "desmarcar")} el favorito");
+            }
+            finally
+            {
+                Contexto.CerrarTraza();
+            }
+            return new JsonResult(r);
+        }
+
+        private static string RenderFavorito(ElementoFavorito favorito)
+        {
+            var referencia = WebUtility.HtmlEncode(favorito.Referencia);
+            var hint = WebUtility.HtmlEncode($"{favorito.Negocio.Singular()}: {favorito.Nombre}");
+            return
+            $@"<li title=""{hint}"">" +
+            $@"  <a style=""display: flex; padding-top: 2px;padding-bottom: 2px;"">" +
+            $@"    <img src=""/images/menu/{favorito.Negocio.Icono()}"" style=""margin-top: 6px; width: 20px; height: 20px;"" alt=""{favorito.Negocio.Singular()}""/>" +
+            $@"    <input type=""button"" class=""menu-opcion"" value=""{referencia}"" style=""padding-left: 3px;"" onclick=""{enumNameSpaceTs.ArbolDeMenu}.UrlSeleccionada('{favorito.Url}', event)"" />" +
+            $@"  </a>" +
+            $@"</li>";
+        }
 
         [HttpPost]
         public JsonResult epGuardarRegistroAccedido(int idUsuario)
