@@ -106,7 +106,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
             var orden = 0;
             foreach (var apunte in preasiento.Detalles<ApunteDeUnPreasientoDtm>(Contexto).OrderBy(a => a.Orden))
             {
-                var importe = Math.Round(apunte.Importe, 2);
+                var importe = (decimal)(apunte.Importe).Redondear();
                 var esDelTercero = apunte.Clase == enumClaseDeApunte.Far_Proveedor || apunte.Clase == enumClaseDeApunte.Fae_Cliente;
                 var fila = new object[17];
                 fila[0] = Diario(preasiento);
@@ -161,7 +161,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
             fila[7] = direccion is not null && direccion.IntraComunitaria ? 2 : direccion is not null && direccion.ExtraComunitaria ? 1 : 0; // H tipo de operación
             fila[8] = 0;                                                                    // I  deducible
             EscribirBases(fila, bases, columnasBase: new[] { 9, 10, 11, 88, 98 }, columnasPorcentaje: new[] { 12, 13, 14, 89, 99 }, columnasCuota: new[] { 18, 19, 20, 90, 100 });
-            fila[24] = Math.Round(factura.TotalDelPago, 2);                                 // Y  total
+            fila[24] = (decimal)(factura.TotalDelPago).Redondear();                                 // Y  total
             EscribirRetencion(fila, apuntes.Where(a => a.Clase == enumClaseDeApunte.Far_Irpf), columnaPorcentaje: 45, columnaImporte: 46); // AT, AU
             fila[49] = factura.FacturadaEl.Date;                                            // AX fecha de expedición
             fila[53] = bases.Any(b => b.esIsp) ? 8 : factura.EsRectificativa ? 4 : 0;       // BB clave de operación
@@ -209,7 +209,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
                     : direccion is not null && direccion.ExtraComunitaria ? 2
                     : bases.All(b => b.porcentaje == 0) ? 3 : 0;                            // H  tipo de operación
             EscribirBases(fila, bases, columnasBase: new[] { 8, 9, 10, 82, 92 }, columnasPorcentaje: new[] { 11, 12, 13, 83, 93 }, columnasCuota: new[] { 17, 18, 19, 84, 94 });
-            fila[23] = Math.Round(apuntes.First(a => a.Clase == enumClaseDeApunte.Fae_Cliente).Importe, 2); // X total
+            fila[23] = (decimal)(apuntes.First(a => a.Clase == enumClaseDeApunte.Fae_Cliente).Importe).Redondear(); // X total
             EscribirRetencion(fila, apuntes.Where(a => a.Clase == enumClaseDeApunte.Fae_Irpf), columnaPorcentaje: 43, columnaImporte: 44); // AR, AS
             fila[47] = factura.FacturadaEl?.Date;                                           // AV fecha de expedición
             fila[49] = bases.Any(b => b.esIsp) ? 8 : factura.EsRectificativa ? 4 : 0;       // AX clave de operación
@@ -251,10 +251,10 @@ namespace GestorDeElementos.Extensores.Contabilidad
         {
             for (var i = 0; i < bases.Count; i++)
             {
-                fila[columnasBase[i]] = Math.Round(bases[i].bi, 2);
+                fila[columnasBase[i]] = (decimal)(bases[i].bi).Redondear();
                 fila[columnasPorcentaje[i]] = bases[i].porcentaje;
                 // la cuota lleva el signo de su base (en las rectificativas ambas en negativo)
-                fila[columnasCuota[i]] = Math.Round(bases[i].bi < 0 ? -Math.Abs(bases[i].cuota) : Math.Abs(bases[i].cuota), 2);
+                fila[columnasCuota[i]] = (decimal)(bases[i].bi < 0 ? -Math.Abs(bases[i].cuota) : Math.Abs(bases[i].cuota)).Redondear();
             }
         }
 
@@ -265,8 +265,8 @@ namespace GestorDeElementos.Extensores.Contabilidad
                 return;
 
             var baseDeLaRetencion = retenciones.Sum(r => r.BaseDelImporte ?? 0);
-            fila[columnaPorcentaje] = baseDeLaRetencion == 0 ? 0 : Math.Round(importe * 100 / baseDeLaRetencion, 2);
-            fila[columnaImporte] = Math.Round(importe, 2);
+            fila[columnaPorcentaje] = baseDeLaRetencion == 0 ? 0 : (decimal)(importe * 100 / baseDeLaRetencion).Redondear();
+            fila[columnaImporte] = (decimal)(importe).Redondear();
         }
 
         private static int Diario(PreasientoDtm preasiento)

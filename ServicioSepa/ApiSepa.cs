@@ -25,7 +25,8 @@ namespace ServicioXml
             var generadaEl = remesa.GeneradaEl.Fecha();
             var sociedad = remesa.Sociedad(contexto);
             var facturas = remesa.Detalles<FacturaEmtDeUnaRemesaDtm>(contexto);
-            var total = FormatearImporte(remesa.Total(contexto));
+            // CtrlSum: suma de los importes tal como se escriben en cada adeudo (ya a céntimos), no el total redondeado al final
+            var total = FormatearImporte(facturas.Sum(f => (decimal)f.Factura(contexto).APagar(contexto).Redondear()));
             var cuentaDelAcreedor = remesa.CuentaDeAbono(contexto).Cuenta(contexto);
             var bicDelAcreedor = NormalizarBic(cuentaDelAcreedor.Banco(contexto, errorSiNoHay: false)?.BicSwift);
 

@@ -87,18 +87,18 @@ namespace ModeloXml.eFactura.Facturae322
             foreach (var iva in ivas.Where(i => i.Porcentaje > 0))
             {
                 var impuesto = new TaxOutputType { TaxTypeCode = TaxTypeCodeType.Item01 };
-                impuesto.TaxRate = Math.Round(Convert.ToDouble(iva.Porcentaje), 2);
-                impuesto.TaxableBase = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(iva.BI), 2) };
-                impuesto.TaxAmount = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(iva.Importe), 2) };
+                impuesto.TaxRate = (iva.Porcentaje).Redondear(8);
+                impuesto.TaxableBase = new AmountType { TotalAmount = (iva.BI).Redondear(8) };
+                impuesto.TaxAmount = new AmountType { TotalAmount = (iva.Importe).Redondear(8) };
                 impuestos.Add(impuesto);
             }
 
             foreach (var iva in ivas.Where(i => i.Porcentaje == 0))
             {
                 var exencion = new TaxOutputType { TaxTypeCode = TaxTypeCodeType.Item05 };
-                exencion.TaxRate = Math.Round(Convert.ToDouble(iva.Porcentaje), 2);
-                exencion.TaxableBase = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(iva.BI), 2) };
-                exencion.TaxAmount = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(iva.Importe), 2) };
+                exencion.TaxRate = (iva.Porcentaje).Redondear(8);
+                exencion.TaxableBase = new AmountType { TotalAmount = (iva.BI).Redondear(8) };
+                exencion.TaxAmount = new AmountType { TotalAmount = (iva.Importe).Redondear(8) };
                 impuestos.Add(exencion);
             }
 
@@ -113,9 +113,9 @@ namespace ModeloXml.eFactura.Facturae322
             foreach (var irpf in irpfs.Where(i => i.Porcentaje > 0))
             {
                 var impuesto = new TaxType { TaxTypeCode = TaxTypeCodeType.Item04 };
-                impuesto.TaxRate = Math.Round(Convert.ToDouble(irpf.Porcentaje), 2);
-                impuesto.TaxableBase = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(irpf.BI), 2) };
-                impuesto.TaxAmount = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(irpf.Importe), 2) };
+                impuesto.TaxRate = (irpf.Porcentaje).Redondear(8);
+                impuesto.TaxableBase = new AmountType { TotalAmount = (irpf.BI).Redondear(8) };
+                impuesto.TaxAmount = new AmountType { TotalAmount = (irpf.Importe).Redondear(8) };
                 impuestos.Add(impuesto);
             }
 
@@ -129,20 +129,20 @@ namespace ModeloXml.eFactura.Facturae322
             invoiceLine.ReceiverContractReference = factura.Contrato(contexto)?.Referencia ?? factura.Presupuesto(contexto)?.Referencia ?? "";
             invoiceLine.ReceiverTransactionReference = linea.ParteTr(contexto)?.Referencia ?? factura.ParteTr(contexto)?.Referencia ?? factura.Contrato(contexto)?.Referencia ?? factura.Presupuesto(contexto)?.Referencia ?? "";
 
-            invoiceLine.Quantity = Math.Round(Convert.ToDouble(linea.Cantidad), 2);
+            invoiceLine.Quantity = (linea.Cantidad).Redondear(8);
             invoiceLine.UnitOfMeasure = enumUnidadDeMedidaToXml.ObtenerDesdeSigla(linea.Unidad.Sigla);
-            invoiceLine.UnitPriceWithoutTax = Math.Round(Convert.ToDouble(linea.Precio), 2);
+            invoiceLine.UnitPriceWithoutTax = (linea.Precio).Redondear(8);
             if (linea.ImporteDeDto > 0)
             {
                 var disconts = new List<DiscountType>();
                 var discont = new DiscountType();
-                discont.DiscountAmount = Math.Round(Convert.ToDouble(linea.ImporteDeDto), 2);
-                discont.DiscountRate = Math.Round(Convert.ToDouble(linea.Descuento), 2);
+                discont.DiscountAmount = (linea.ImporteDeDto).Redondear(8);
+                discont.DiscountRate = (linea.Descuento).Redondear(8);
                 disconts.Add(discont);
                 invoiceLine.DiscountsAndRebates = disconts.ToArray();
             }
-            invoiceLine.TotalCost = Math.Round(Convert.ToDouble(linea.ImporteSinDto), 2);
-            invoiceLine.GrossAmount = Math.Round(Convert.ToDouble(linea.ImporteConDto), 2);
+            invoiceLine.TotalCost = (linea.ImporteSinDto).Redondear(8);
+            invoiceLine.GrossAmount = (linea.ImporteConDto).Redondear(8);
 
 
             if (linea.IdIvaR.Entero() > 0 && linea.IvaRepercutido.Clase != ServicioDeDatos.Contabilidad.enumClasesDeIvaRep.NSJ)
@@ -170,14 +170,14 @@ namespace ModeloXml.eFactura.Facturae322
             var impuesto = new InvoiceLineTypeTax
             {
                 TaxTypeCode = linea.IvaRepercutido.Exento ? TaxTypeCodeType.Item05 : TaxTypeCodeType.Item01,
-                TaxRate = Math.Round(Convert.ToDouble(linea.IvaRepercutido.Porcentaje), 2),
-                TaxableBase = new AmountType { TotalAmount = Math.Round(Convert.ToDouble(linea.ImporteConDto), 2) },
+                TaxRate = (linea.IvaRepercutido.Porcentaje).Redondear(8),
+                TaxableBase = new AmountType { TotalAmount = (linea.ImporteConDto).Redondear(8) },
 
                 TaxAmount = new AmountType
                 {
                     TotalAmount = linea.IvaRepercutido.Clase == ServicioDeDatos.Contabilidad.enumClasesDeIvaRep.ISP
                 ? 0.00d
-                : Math.Round(Convert.ToDouble(linea.ImporteDeIva), 2)
+                : (linea.ImporteDeIva).Redondear(8)
                 }
             };
 

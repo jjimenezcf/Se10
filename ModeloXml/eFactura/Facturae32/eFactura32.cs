@@ -79,21 +79,21 @@ namespace ModeloXml.eFactura.Facturae32
             invoiceLine.ReceiverContractReference = factura.Contrato(contexto)?.Referencia ?? factura.Presupuesto(contexto)?.Referencia ?? "";
             invoiceLine.ReceiverTransactionReference = linea.ParteTr(contexto)?.Referencia ?? factura.ParteTr(contexto)?.Referencia ?? factura.Contrato(contexto)?.Referencia ?? factura.Presupuesto(contexto)?.Referencia ?? "";
 
-            invoiceLine.Quantity = Math.Round(Convert.ToDouble(linea.Cantidad), 2);
+            invoiceLine.Quantity = (linea.Cantidad).Redondear(2);
             invoiceLine.UnitOfMeasure = enumUnidadDeMedidaToXml.ObtenerDesdeSigla(linea.Unidad.Sigla);
-            invoiceLine.UnitPriceWithoutTax = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.Precio), 6) };
+            invoiceLine.UnitPriceWithoutTax = new DoubleSixDecimalType { Value = (linea.Precio).Redondear(6) };
             if (linea.ImporteDeDto > 0)
             {
                 var disconts = new List<DiscountType>();
                 var discont = new DiscountType();
-                discont.DiscountAmount = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteDeDto), 6) };
-                discont.DiscountRate = new DoubleFourDecimalType { Value = Math.Round(Convert.ToDouble(linea.Descuento), 4) };
+                discont.DiscountAmount = new DoubleSixDecimalType { Value = (linea.ImporteDeDto).Redondear(6) };
+                discont.DiscountRate = new DoubleFourDecimalType { Value = (linea.Descuento).Redondear(4) };
                 disconts.Add(discont);
                 invoiceLine.DiscountsAndRebates = disconts.ToArray();
             }
 
-            invoiceLine.TotalCost = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteConDto), 6) };
-            invoiceLine.GrossAmount = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteSinDto), 6) };
+            invoiceLine.TotalCost = new DoubleSixDecimalType { Value = (linea.ImporteConDto).Redondear(6) };
+            invoiceLine.GrossAmount = new DoubleSixDecimalType { Value = (linea.ImporteSinDto).Redondear(6) };
 
             if (linea.IdIvaR.Entero() > 0 && linea.IvaRepercutido.Clase != ServicioDeDatos.Contabilidad.enumClasesDeIvaRep.NSJ)
             {
@@ -124,15 +124,15 @@ namespace ModeloXml.eFactura.Facturae32
 
                 TaxRate = linea.IvaRepercutido.Exento
                 ? new DoubleTwoDecimalType { Value = 0.00 }
-                : new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(linea.IvaRepercutido.Porcentaje), 2) },
+                : new DoubleTwoDecimalType { Value = (linea.IvaRepercutido.Porcentaje).Redondear(2) },
 
-                TaxableBase = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteConDto), 2) } },
+                TaxableBase = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = (linea.ImporteConDto).Redondear(2) } },
 
                 TaxAmount = new AmountType
                 {
                     TotalAmount = linea.IvaRepercutido.Clase == ServicioDeDatos.Contabilidad.enumClasesDeIvaRep.ISP
                 ? new DoubleTwoDecimalType { Value = 0.00 }
-                : new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteDeIva), 2) }
+                : new DoubleTwoDecimalType { Value = (linea.ImporteDeIva).Redondear(2) }
                 }
             };
 
@@ -173,7 +173,7 @@ namespace ModeloXml.eFactura.Facturae32
             var plazo = new InstallmentType
             {
                 InstallmentDueDate = factura.VenceEl.Fecha(),
-                InstallmentAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(factura.APagar(contexto)), 2) },
+                InstallmentAmount = new DoubleTwoDecimalType { Value = (factura.APagar(contexto)).Redondear(2) },
                 PaymentMeans = modoDePago == enumClaseDeCobro.Transferencia
                 ? PaymentMeansType.Item04
                 : modoDePago == enumClaseDeCobro.Contado
@@ -214,9 +214,9 @@ namespace ModeloXml.eFactura.Facturae32
             foreach (var irpf in irpfs.Where(i => i.Porcentaje > 0))
             {
                 var retencion = new TaxType { TaxTypeCode = TaxTypeCodeType.Item04 };
-                retencion.TaxRate = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(irpf.Porcentaje), 2) };
-                retencion.TaxableBase = new AmountType { TotalAmount = { Value = Math.Round(Convert.ToDouble(irpf.BI), 2) } };
-                retencion.TaxAmount = new AmountType { TotalAmount = { Value = Math.Round(Convert.ToDouble(irpf.Importe), 2) } };
+                retencion.TaxRate = new DoubleTwoDecimalType { Value = (irpf.Porcentaje).Redondear(2) };
+                retencion.TaxableBase = new AmountType { TotalAmount = { Value = (irpf.BI).Redondear(2) } };
+                retencion.TaxAmount = new AmountType { TotalAmount = { Value = (irpf.Importe).Redondear(2) } };
                 impuestos.Add(retencion);
             }
 

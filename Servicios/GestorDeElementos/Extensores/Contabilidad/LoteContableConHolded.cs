@@ -118,7 +118,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
             var notas = $"{preasiento.Referencia} {preasiento.Nombre}".Left(250);
             foreach (var apunte in preasiento.Detalles<ApunteDeUnPreasientoDtm>(Contexto).OrderBy(a => a.Orden))
             {
-                var importe = Math.Round(apunte.Importe, 2);
+                var importe = (decimal)(apunte.Importe).Redondear();
                 var alDebe = (apunte.Posicion == enumPosicionContable.Debe) == (importe >= 0);
                 var cuenta = Cuenta(apunte.Cuenta);
 

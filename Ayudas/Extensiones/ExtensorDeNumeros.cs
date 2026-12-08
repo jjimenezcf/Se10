@@ -124,6 +124,13 @@ namespace Utilidades
             return valor.Formatear(formato, longitud, decimales, alineacion, cultura, separadorDecimal);
         }
 
+        // Valor numérico para las salidas que piden double (Facturae, UBL): internamente se trabaja con todos los decimales y sólo se
+        // redondea al sacar el dato, con la misma regla que Formatear (pantalla e impresión): el medio hacia arriba, 13,125 -> 13,13
+        public static double Redondear(this decimal numero, int decimales = 2)
+        => double.Parse(numero.Formatear(decimales: decimales, alineacion: false, cultura: CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+
+        public static double Redondear(this decimal? numero, int decimales = 2) => (numero ?? 0).Redondear(decimales);
+
         public static string Formatear(this decimal numero, string formato = "F", int longitud = 12, int decimales = 2, bool alineacion = true, CultureInfo cultura = null, string separadorDecimal = null)
         {
             if (cultura is null) cultura = new CultureInfo("es-ES");

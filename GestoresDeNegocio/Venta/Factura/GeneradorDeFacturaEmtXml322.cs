@@ -117,14 +117,14 @@ namespace GestoresDeNegocio.Ventas
             if (Factura.TienenIrpf(Contexto)) invoice.TaxesWithheld = efactura.Retenciones(Contexto, Factura);
             invoice.InvoiceTotals = new InvoiceTotalsType
             {
-                TotalGrossAmount = Math.Round(Convert.ToDouble(Factura.SinDescuento(Contexto)), 2),
-                TotalGrossAmountBeforeTaxes = Math.Round(Convert.ToDouble(Factura.Bi(Contexto)), 2),
-                TotalTaxOutputs = Math.Round(Convert.ToDouble(Factura.Ivas(Contexto).Sum(x => x.Importe)), 2),
-                TotalTaxesWithheld = Math.Round(Convert.ToDouble(Factura.Irpf(Contexto)), 2),
+                TotalGrossAmount = (Factura.SinDescuento(Contexto)).Redondear(8),
+                TotalGrossAmountBeforeTaxes = (Factura.Bi(Contexto)).Redondear(8),
+                TotalTaxOutputs = (Factura.Ivas(Contexto).Sum(x => x.Importe)).Redondear(8),
+                TotalTaxesWithheld = (Factura.Irpf(Contexto)).Redondear(8),
             };
-            invoice.InvoiceTotals.InvoiceTotal = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
-            invoice.InvoiceTotals.TotalOutstandingAmount = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
-            invoice.InvoiceTotals.TotalExecutableAmount = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
+            invoice.InvoiceTotals.InvoiceTotal = (Factura.APagar(Contexto)).Redondear(8);
+            invoice.InvoiceTotals.TotalOutstandingAmount = (Factura.APagar(Contexto)).Redondear(8);
+            invoice.InvoiceTotals.TotalExecutableAmount = (Factura.APagar(Contexto)).Redondear(8);
 
             var lineas = Factura.Detalles<LineaDeUnaFaeDtm>(Contexto, aplicarJoin: true);
             var invoiceLines = new List<InvoiceLineType>();
@@ -256,9 +256,9 @@ namespace GestoresDeNegocio.Ventas
         {
             efactura.FileHeader.Batch.BatchIdentifier = $"{Emisor.NIFConIsoEs}-{Factura.Id}";
             efactura.FileHeader.Batch.InvoicesCount = 1;
-            efactura.FileHeader.Batch.TotalInvoicesAmount.TotalAmount = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
-            efactura.FileHeader.Batch.TotalOutstandingAmount.TotalAmount = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
-            efactura.FileHeader.Batch.TotalExecutableAmount.TotalAmount = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
+            efactura.FileHeader.Batch.TotalInvoicesAmount.TotalAmount = (Factura.APagar(Contexto)).Redondear(8);
+            efactura.FileHeader.Batch.TotalOutstandingAmount.TotalAmount = (Factura.APagar(Contexto)).Redondear(8);
+            efactura.FileHeader.Batch.TotalExecutableAmount.TotalAmount = (Factura.APagar(Contexto)).Redondear(8);
             efactura.FileHeader.Batch.InvoiceCurrencyCode = ApiDeEnsamblados.ToEnumerado<CurrencyCodeType>(Factura.Moneda);
         }
 

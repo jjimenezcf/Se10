@@ -73,9 +73,9 @@ namespace GestoresDeNegocio.Ventas
         {
             efactura.FileHeader.Batch.BatchIdentifier = $"{Emisor.NIFConIsoEs}-{Factura.Id}";
             efactura.FileHeader.Batch.InvoicesCount = 1;
-            efactura.FileHeader.Batch.TotalInvoicesAmount.TotalAmount.Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
-            efactura.FileHeader.Batch.TotalOutstandingAmount.TotalAmount.Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
-            efactura.FileHeader.Batch.TotalExecutableAmount.TotalAmount.Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
+            efactura.FileHeader.Batch.TotalInvoicesAmount.TotalAmount.Value = (Factura.APagar(Contexto)).Redondear(2);
+            efactura.FileHeader.Batch.TotalOutstandingAmount.TotalAmount.Value = (Factura.APagar(Contexto)).Redondear(2);
+            efactura.FileHeader.Batch.TotalExecutableAmount.TotalAmount.Value = (Factura.APagar(Contexto)).Redondear(2);
             efactura.FileHeader.Batch.InvoiceCurrencyCode = ApiDeEnsamblados.ToEnumerado<CurrencyCodeType>(Factura.Moneda);
         }
 
@@ -169,14 +169,14 @@ namespace GestoresDeNegocio.Ventas
             if (Factura.TienenIrpf(Contexto)) invoice.TaxesWithheld = efactura.Retenciones(Contexto, Factura);
             invoice.InvoiceTotals = new InvoiceTotalsType
             {
-                TotalGrossAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.SinDescuento(Contexto)), 2) },
-                TotalGrossAmountBeforeTaxes = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.Bi(Contexto)), 2) },
-                TotalTaxOutputs = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.Ivas(Contexto).Sum(x => x.Importe)), 2) },
-                TotalTaxesWithheld = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.Irpf(Contexto)), 2) },
+                TotalGrossAmount = new DoubleTwoDecimalType { Value = (Factura.SinDescuento(Contexto)).Redondear(2) },
+                TotalGrossAmountBeforeTaxes = new DoubleTwoDecimalType { Value = (Factura.Bi(Contexto)).Redondear(2) },
+                TotalTaxOutputs = new DoubleTwoDecimalType { Value = (Factura.Ivas(Contexto).Sum(x => x.Importe)).Redondear(2) },
+                TotalTaxesWithheld = new DoubleTwoDecimalType { Value = (Factura.Irpf(Contexto)).Redondear(2) },
             };
-            invoice.InvoiceTotals.InvoiceTotal = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2) };
-            invoice.InvoiceTotals.TotalOutstandingAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2) };
-            invoice.InvoiceTotals.TotalExecutableAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2) };
+            invoice.InvoiceTotals.InvoiceTotal = new DoubleTwoDecimalType { Value = (Factura.APagar(Contexto)).Redondear(2) };
+            invoice.InvoiceTotals.TotalOutstandingAmount = new DoubleTwoDecimalType { Value = (Factura.APagar(Contexto)).Redondear(2) };
+            invoice.InvoiceTotals.TotalExecutableAmount = new DoubleTwoDecimalType { Value = (Factura.APagar(Contexto)).Redondear(2) };
 
             var lineas = Factura.Detalles<LineaDeUnaFaeDtm>(Contexto, aplicarJoin: true);
             var invoiceLines = new List<InvoiceLineType>();
@@ -216,7 +216,7 @@ namespace GestoresDeNegocio.Ventas
                 var impuesto = new TaxOutputType
                 {
                     TaxTypeCode = TaxTypeCodeType.Item01,
-                    TaxableBase = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(iva.BI), 2) } }
+                    TaxableBase = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = (iva.BI).Redondear(2) } }
                 };
 
 
@@ -229,14 +229,14 @@ namespace GestoresDeNegocio.Ventas
                 else if (iva.EsIsp)
                 {
                     // CASO: INVERSIÓN DEL SUJETO PASIVO (ISP)
-                    impuesto.TaxRate = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(iva.Porcentaje), 2) };
+                    impuesto.TaxRate = new DoubleTwoDecimalType { Value = (iva.Porcentaje).Redondear(2) };
                     impuesto.TaxAmount = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = 0.00 } };
                 }
                 else
                 {
                     // CASO: IVA NORMAL
-                    impuesto.TaxRate = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(iva.Porcentaje), 2) };
-                    impuesto.TaxAmount = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(iva.Importe), 2) } };
+                    impuesto.TaxRate = new DoubleTwoDecimalType { Value = (iva.Porcentaje).Redondear(2) };
+                    impuesto.TaxAmount = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = (iva.Importe).Redondear(2) } };
                 }
 
                 impuestos.Add(impuesto);
@@ -253,21 +253,21 @@ namespace GestoresDeNegocio.Ventas
             invoiceLine.ReceiverContractReference = Factura.Contrato(Contexto)?.Referencia ?? Factura.Presupuesto(Contexto)?.Referencia ?? "";
             invoiceLine.ReceiverTransactionReference = linea.ParteTr(Contexto)?.Referencia ?? Factura.ParteTr(Contexto)?.Referencia ?? Factura.Contrato(Contexto)?.Referencia ?? Factura.Presupuesto(Contexto)?.Referencia ?? "";
 
-            invoiceLine.Quantity = Math.Round(Convert.ToDouble(linea.Cantidad), 2);
+            invoiceLine.Quantity = (linea.Cantidad).Redondear(2);
             invoiceLine.UnitOfMeasure = enumUnidadDeMedidaToXml.ObtenerDesdeSigla(linea.Unidad.Sigla);
-            invoiceLine.UnitPriceWithoutTax = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.Precio), 6) };
+            invoiceLine.UnitPriceWithoutTax = new DoubleSixDecimalType { Value = (linea.Precio).Redondear(6) };
             if (linea.ImporteDeDto > 0)
             {
                 var disconts = new List<DiscountType>();
                 var discont = new DiscountType();
-                discont.DiscountAmount = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteDeDto), 6) };
-                discont.DiscountRate = new DoubleFourDecimalType { Value = Math.Round(Convert.ToDouble(linea.Descuento), 4) };
+                discont.DiscountAmount = new DoubleSixDecimalType { Value = (linea.ImporteDeDto).Redondear(6) };
+                discont.DiscountRate = new DoubleFourDecimalType { Value = (linea.Descuento).Redondear(4) };
                 disconts.Add(discont);
                 invoiceLine.DiscountsAndRebates = disconts.ToArray();
             }
 
-            invoiceLine.TotalCost = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteConDto), 6) };
-            invoiceLine.GrossAmount = new DoubleSixDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteSinDto), 6) };
+            invoiceLine.TotalCost = new DoubleSixDecimalType { Value = (linea.ImporteConDto).Redondear(6) };
+            invoiceLine.GrossAmount = new DoubleSixDecimalType { Value = (linea.ImporteSinDto).Redondear(6) };
 
             if (linea.IdIvaR.Entero() > 0 && linea.IvaRepercutido.Clase != ServicioDeDatos.Contabilidad.enumClasesDeIvaRep.NSJ)
             {
@@ -298,7 +298,7 @@ namespace GestoresDeNegocio.Ventas
             var plazo = new InstallmentType
             {
                 InstallmentDueDate = Factura.VenceEl.Fecha(),
-                InstallmentAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2) },
+                InstallmentAmount = new DoubleTwoDecimalType { Value = (Factura.APagar(Contexto)).Redondear(2) },
                 PaymentMeans = modoDePago == enumClaseDeCobro.Transferencia
                 ? PaymentMeansType.Item04
                 : modoDePago == enumClaseDeCobro.Contado
@@ -340,15 +340,15 @@ namespace GestoresDeNegocio.Ventas
 
                 TaxRate = linea.IvaRepercutido.Exento
                 ? new DoubleTwoDecimalType { Value = 0.00 }
-                : new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(linea.IvaRepercutido.Porcentaje), 2) },
+                : new DoubleTwoDecimalType { Value = (linea.IvaRepercutido.Porcentaje).Redondear(2) },
 
-                TaxableBase = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteConDto), 2) } },
+                TaxableBase = new AmountType { TotalAmount = new DoubleTwoDecimalType { Value = (linea.ImporteConDto).Redondear(2) } },
 
                 TaxAmount = new AmountType
                 {
                     TotalAmount = linea.IvaRepercutido.Clase == ServicioDeDatos.Contabilidad.enumClasesDeIvaRep.ISP
                 ? new DoubleTwoDecimalType { Value = 0.00 }
-                : new DoubleTwoDecimalType { Value = Math.Round(Convert.ToDouble(linea.ImporteDeIva), 2) }
+                : new DoubleTwoDecimalType { Value = (linea.ImporteDeIva).Redondear(2) }
                 }
             };
 

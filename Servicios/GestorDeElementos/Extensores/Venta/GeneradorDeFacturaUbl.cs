@@ -400,7 +400,7 @@ namespace GestorDeElementos.Extensores
         private void AgregarTotalesImpuestos(XmlDocument doc, XmlElement root)
         {
             var ivas = Factura.Ivas(Contexto);
-            var totalIva = Math.Round(Convert.ToDouble(ivas.Sum(x => x.Importe)), 2);
+            var totalIva = (ivas.Sum(x => x.Importe)).Redondear(2);
 
             var taxTotal = Cac(doc, root, "TaxTotal");
             CbcConAtributo(doc, taxTotal, "TaxAmount", Fmt(totalIva), "currencyID", Factura.Moneda);
@@ -411,13 +411,13 @@ namespace GestorDeElementos.Extensores
 
                 var taxSubtotal = Cac(doc, taxTotal, "TaxSubtotal");
                 CbcConAtributo(doc, taxSubtotal, "TaxableAmount",
-                    Fmt(Math.Round(Convert.ToDouble(iva.BI), 2)), "currencyID", Factura.Moneda);
+                    Fmt((iva.BI).Redondear(2)), "currencyID", Factura.Moneda);
                 CbcConAtributo(doc, taxSubtotal, "TaxAmount",
-                    Fmt(Math.Round(Convert.ToDouble(iva.Importe), 2)), "currencyID", Factura.Moneda);
+                    Fmt((iva.Importe).Redondear(2)), "currencyID", Factura.Moneda);
 
                 var taxCategory = Cac(doc, taxSubtotal, "TaxCategory");
                 Cbc(doc, taxCategory, "ID", CodigoCategoriaIva(iva));
-                Cbc(doc, taxCategory, "Percent", Fmt(Math.Round(Convert.ToDouble(iva.Porcentaje), 2)));
+                Cbc(doc, taxCategory, "Percent", Fmt((iva.Porcentaje).Redondear(2)));
                 if (iva.EsIsp)
                     Cbc(doc, taxCategory, "TaxExemptionReasonCode", "VATEX-EU-AE");
                 var taxScheme = Cac(doc, taxCategory, "TaxScheme");
@@ -433,7 +433,7 @@ namespace GestorDeElementos.Extensores
                 var withholdingTaxTotal = Cac(doc, root, "WithholdingTaxTotal");
                 // TaxAmount [1..1] a nivel de WithholdingTaxTotal
                 CbcConAtributo(doc, withholdingTaxTotal, "TaxAmount",
-                    Fmt(Math.Round(Convert.ToDouble(irpf), 2)), "currencyID", Factura.Moneda);
+                    Fmt((irpf).Redondear(2)), "currencyID", Factura.Moneda);
 
                 var taxSubtotal = Cac(doc, withholdingTaxTotal, "TaxSubtotal");
                 // TaxableAmount [0..1] — base imponible sujeta a retención
@@ -442,7 +442,7 @@ namespace GestorDeElementos.Extensores
                         Fmt((decimal)irpfEmt.BiSujeta), "currencyID", Factura.Moneda);
                 // TaxAmount [1..1] — obligatorio en TaxSubtotal según XSD UBL 2.1 y 2.5
                 CbcConAtributo(doc, taxSubtotal, "TaxAmount",
-                    Fmt(Math.Round(Convert.ToDouble(irpf), 2)), "currencyID", Factura.Moneda);
+                    Fmt((irpf).Redondear(2)), "currencyID", Factura.Moneda);
 
                 var taxCategory = Cac(doc, taxSubtotal, "TaxCategory");
                 Cbc(doc, taxCategory, "ID", "S");
@@ -457,10 +457,10 @@ namespace GestorDeElementos.Extensores
         private void AgregarTotalesMonetarios(XmlDocument doc, XmlElement root)
         {
             var legalMonetaryTotal = Cac(doc, root, "LegalMonetaryTotal");
-            var bi = Math.Round(Convert.ToDouble(Factura.Bi(Contexto)), 2);
-            var biConIva = Math.Round(Convert.ToDouble(Factura.BiConIva(Contexto)), 2);
-            var sinDescuento = Math.Round(Convert.ToDouble(Factura.SinDescuento(Contexto)), 2);
-            var aPagar = Math.Round(Convert.ToDouble(Factura.APagar(Contexto)), 2);
+            var bi = (Factura.Bi(Contexto)).Redondear(2);
+            var biConIva = (Factura.BiConIva(Contexto)).Redondear(2);
+            var sinDescuento = (Factura.SinDescuento(Contexto)).Redondear(2);
+            var aPagar = (Factura.APagar(Contexto)).Redondear(2);
             var descuento = Math.Round(sinDescuento - bi, 2);
 
             CbcConAtributo(doc, legalMonetaryTotal, "LineExtensionAmount", Fmt(bi), "currencyID", Factura.Moneda);
@@ -486,20 +486,20 @@ namespace GestorDeElementos.Extensores
 
                 var unidad = ObtenerCodigoUnidad(linea.Unidad?.Sigla);
                 var qty = Cbc(doc, invoiceLine, "InvoicedQuantity",
-                                 Fmt(Math.Round(Convert.ToDouble(linea.Cantidad ?? 0), 2)));
+                                 Fmt((linea.Cantidad ?? 0).Redondear(2)));
                 qty.SetAttribute("unitCode", unidad);
 
                 CbcConAtributo(doc, invoiceLine, "LineExtensionAmount",
-                    Fmt(Math.Round(Convert.ToDouble(linea.ImporteConDto), 2)), "currencyID", Factura.Moneda);
+                    Fmt((linea.ImporteConDto).Redondear(2)), "currencyID", Factura.Moneda);
 
                 if (linea.ImporteDeDto > 0)
                 {
                     var allowanceCharge = Cac(doc, invoiceLine, "AllowanceCharge");
                     Cbc(doc, allowanceCharge, "ChargeIndicator", "false");
                     CbcConAtributo(doc, allowanceCharge, "Amount",
-                        Fmt(Math.Round(Convert.ToDouble(linea.ImporteDeDto), 2)), "currencyID", Factura.Moneda);
+                        Fmt((linea.ImporteDeDto).Redondear(2)), "currencyID", Factura.Moneda);
                     CbcConAtributo(doc, allowanceCharge, "BaseAmount",
-                        Fmt(Math.Round(Convert.ToDouble(linea.ImporteSinDto), 2)), "currencyID", Factura.Moneda);
+                        Fmt((linea.ImporteSinDto).Redondear(2)), "currencyID", Factura.Moneda);
                 }
 
                 var item = Cac(doc, invoiceLine, "Item");
@@ -513,14 +513,14 @@ namespace GestorDeElementos.Extensores
                     var classifiedTaxCategory = Cac(doc, item, "ClassifiedTaxCategory");
                     Cbc(doc, classifiedTaxCategory, "ID", CodigoCategoriaIvaLinea(linea));
                     Cbc(doc, classifiedTaxCategory, "Percent",
-                        Fmt(Math.Round(Convert.ToDouble(linea.IvaRepercutido.Porcentaje), 2)));
+                        Fmt((linea.IvaRepercutido.Porcentaje).Redondear(2)));
                     var taxScheme = Cac(doc, classifiedTaxCategory, "TaxScheme");
                     Cbc(doc, taxScheme, "ID", "VAT");
                 }
 
                 var price = Cac(doc, invoiceLine, "Price");
                 CbcConAtributo(doc, price, "PriceAmount",
-                    Fmt(Math.Round(Convert.ToDouble(linea.Precio ?? 0), 6), 6), "currencyID", Factura.Moneda);
+                    Fmt((linea.Precio ?? 0).Redondear(6), 6), "currencyID", Factura.Moneda);
             }
         }
 

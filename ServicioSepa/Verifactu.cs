@@ -242,8 +242,8 @@ namespace ServicioXml
             var bi = facturaEmt.RectificaA(contexto).Ivas(contexto).Sum(i => i.BI);
             var iva = facturaEmt.RectificaA(contexto).Ivas(contexto).Sum(i => i.Importe);
             var invoice = CrearInvoiceRectificativa(facturaEmt, contexto, certificado, numeroDeInstalacion, TipoFactura.R1, TipoRectificativa.S);
-            invoice.RectificationTaxBase = Math.Round(bi, 2);
-            invoice.RectificationTaxAmount = Math.Round(iva, 2);
+            invoice.RectificationTaxBase = (decimal)(bi).Redondear();
+            invoice.RectificationTaxAmount = (decimal)(iva).Redondear();
             return EnvioAEAT(contexto, invoice, crearTraza);
         }
 
@@ -484,11 +484,11 @@ namespace ServicioXml
                     tasa.TaxScheme = ClaveRegimen.RegimenGeneral;
                     tasa.TaxType = iva.EsIsp ? CalificacionOperacion.S2 : CalificacionOperacion.S1;
                     tasa.TaxException = iva.EsExento && !iva.EsIsp ? CausaExencion.E1 : CausaExencion.NA;
-                    tasa.TaxRate = Math.Round(iva.Porcentaje, 2);
-                    tasa.TaxAmount = Math.Round(iva.Importe, 2);
+                    tasa.TaxRate = (decimal)(iva.Porcentaje).Redondear();
+                    tasa.TaxAmount = (decimal)(iva.Importe).Redondear();
                 }
 
-                tasa.TaxBase = Math.Round(iva.BI, 2);
+                tasa.TaxBase = (decimal)(iva.BI).Redondear();
                 impuestos.Add(tasa);
             }
 
@@ -505,7 +505,7 @@ namespace ServicioXml
                     tasa.Tax = Impuesto.OTROS;
                     tasa.TaxType = CalificacionOperacion.N1;
                     tasa.TaxException = CausaExencion.NA;
-                    tasa.TaxBase = -1 * Math.Round(retencion.Importe, 2);
+                    tasa.TaxBase = -1 * (decimal)(retencion.Importe).Redondear();
                     taxas.Add(tasa);
                 }
             }

@@ -175,7 +175,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
                 fila[9] = (apunte.Concepto.IsNullOrEmpty() ? preasiento.Nombre : apunte.Concepto).Left(250);
                 fila[10] = Cuenta(apunte.Cuenta);
                 fila[11] = 1;
-                fila[12] = Math.Round(Math.Abs(apunte.Importe), 2);
+                fila[12] = (decimal)(Math.Abs(apunte.Importe)).Redondear();
                 fila[13] = string.Join(",", new[] { ImpuestoDeIva(apunte, esRecibida, ambito), retencion }.Where(i => !i.IsNullOrEmpty()));
                 filas.Add(fila);
             }
@@ -214,7 +214,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
             if (Math.Abs(Math.Abs(baseDeLaRetencion) - Math.Abs(baseDeLaFactura)) > 0.01m)
                 GestorDeErrores.Emitir($"La retención se aplica sobre {baseDeLaRetencion:0.00} y la base de la factura es {baseDeLaFactura:0.00}: en Odoo la retención se aplica a todas las líneas");
 
-            var porcentaje = Math.Round(Math.Abs(importe) * 100 / Math.Abs(baseDeLaRetencion), 2);
+            var porcentaje = (decimal)(Math.Abs(importe) * 100 / Math.Abs(baseDeLaRetencion)).Redondear();
             var clase = esRecibida ? enumClaseDeImpuestoDeOdoo.RetencionSoportada : enumClaseDeImpuestoDeOdoo.RetencionRepercutida;
             var impuesto = Impuestos.FirstOrDefault(i => i.Clase == clase && i.Porcentaje == porcentaje);
             if (impuesto is null)
@@ -230,7 +230,7 @@ namespace GestorDeElementos.Extensores.Contabilidad
             var filas = new List<object[]>();
             foreach (var apunte in preasiento.Detalles<ApunteDeUnPreasientoDtm>(Contexto).OrderBy(a => a.Orden))
             {
-                var importe = Math.Round(apunte.Importe, 2);
+                var importe = (decimal)(apunte.Importe).Redondear();
                 var alDebe = (apunte.Posicion == enumPosicionContable.Debe) == (importe >= 0);
                 var idTercero = IdDelTerceroDelApunte(preasiento, apunte);
 
