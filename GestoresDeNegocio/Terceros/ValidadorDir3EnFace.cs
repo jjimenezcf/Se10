@@ -33,6 +33,15 @@ namespace GestoresDeNegocio.Terceros
         /// </summary>
         public static List<string> Validar(CentroAdministrativoDtm centro)
         {
+            // un código con espacios, símbolos o más de 10 caracteres hace que FACe rechace la factura por esquema
+            // (INVALID_INVOICE-105) sin llegar a mirar los centros: se detecta aquí con un mensaje claro
+            var erroresDeFormato = ErroresDeFormato(
+                ("de la oficina contable", centro.Dir3DeLaOficinaContable()),
+                ("del órgano gestor", centro.Dir3DelOrganoGestor()),
+                ("de la unidad tramitadora", centro.Dir3DeLaUnidadTramitadora()));
+            if (erroresDeFormato.Count > 0)
+                return erroresDeFormato;
+
             var xml = FacturaMinima(centro.Dir3DeLaOficinaContable(), centro.Dir3DelOrganoGestor(), centro.Dir3DeLaUnidadTramitadora());
             var peticion = new JObject
             {
@@ -70,15 +79,26 @@ namespace GestoresDeNegocio.Terceros
 
             return errores.OfType<JObject>()
                           .SelectMany(e => e.Properties())
-                          .Where(p => EsErrorDeCentros(p.Name))
+                          .Where(p => EsErrorDeCentros(p.Name, p.Value.ToString()))
                           .Select(p => p.Value.ToString())
                           .Distinct()
                           .ToList();
         }
 
-        private static bool EsErrorDeCentros(string codigo) =>
+        private static bool EsErrorDeCentros(string codigo, string mensaje) =>
             PrefijosDeErroresDeCentros.Any(p => codigo.StartsWith(p, StringComparison.OrdinalIgnoreCase))
-            || ErroresDeDatosDeCentros.Contains(codigo, StringComparer.OrdinalIgnoreCase);
+            || ErroresDeDatosDeCentros.Contains(codigo, StringComparer.OrdinalIgnoreCase)
+            // error de esquema provocado por los códigos de los centros
+            || (codigo.Equals(ErrorDeEsquema, StringComparison.OrdinalIgnoreCase) && mensaje.Contains("CentreCode", StringComparison.OrdinalIgnoreCase));
+
+        private const string ErrorDeEsquema = "INVALID_INVOICE-105";
+
+        private static List<string> ErroresDeFormato(params (string centro, string codigo)[] codigos) =>
+            codigos.Where(c => string.IsNullOrWhiteSpace(c.codigo) || c.codigo.Length > 10 || !c.codigo.All(char.IsLetterOrDigit))
+                   .Select(c => string.IsNullOrWhiteSpace(c.codigo)
+                       ? $"Falta el código DIR3 {c.centro}"
+                       : $"El código DIR3 {c.centro} ('{c.codigo}') no es válido: debe tener como máximo 10 letras o números, sin espacios")
+                   .ToList();
 
         private static string FacturaMinima(string oficinaContable, string organoGestor, string unidadTramitadora)
         {
