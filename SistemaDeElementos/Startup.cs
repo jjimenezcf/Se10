@@ -171,10 +171,12 @@ public class Startup
             app.UseWebOptimizer();
         }
         // los manuales (.md de wwwroot/ayuda) no se descargan como ficheros, que sería sin usuario: sólo los sirven los controladores
-        // (BaseController.epManual y epManualDeLaVista), que lo exigen
+        // (BaseController.epManual y epManualDeLaVista), que lo exigen. Tampoco las copias comprimidas (.md.gz y .md.br) que deja la publicación
         app.Use(async (context, siguiente) =>
         {
-            if (context.Request.Path.StartsWithSegments("/ayuda") && context.Request.Path.Value.TrimEnd('.', ' ', '/').EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            string[] extensionesVetadas = [".md", ".gz", ".br"];
+            if (context.Request.Path.StartsWithSegments("/ayuda") &&
+                extensionesVetadas.Any(extension => context.Request.Path.Value.TrimEnd('.', ' ', '/').EndsWith(extension, StringComparison.OrdinalIgnoreCase)))
             {
                 context.Response.StatusCode = StatusCodes.Status404NotFound;
                 return;
