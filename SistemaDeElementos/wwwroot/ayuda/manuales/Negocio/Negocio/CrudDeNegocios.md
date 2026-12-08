@@ -17,6 +17,12 @@ Asigne a un rol los permisos del negocio (*Administrador*, *Gestión*, *Consulta
 
 Desmarque **Negocio activo**: no se podrán crear, editar ni borrar sus elementos.
 
+### ...para definir las clases de un negocio o sus plantillas?
+
+Hay que ser **parametrizador**. Edite el negocio: en **Clases** se dan de alta las clases que luego se relacionan con los tipos, y en **Plantillas** los documentos de
+impresión válidos para cualquier elemento del negocio. Ver
+[Cómo definir tipos, estados y flujos](../TiposDeElemento/TiposDeElemento.md).
+
 Los negocios los crea **Inicializar entorno**.
 
 ---

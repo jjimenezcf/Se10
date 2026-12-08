@@ -4,6 +4,8 @@ Los **estados del flujo** de un negocio: nombre, **orden**, su **permiso** y si 
 todos los negocios con flujo: se abre desde el menú de configuración de cada negocio y filtra por él (filtro **Negocio**). Los estados se
 agrupan en **etapas** (parámetros del negocio) que son las que usa el código para decidir qué se puede hacer.
 
+Para crear o modificar estados hay que ser **parametrizador**.
+
 ## ¿Cómo hago...?
 
 ### ...para ver el flujo de un negocio?

@@ -6,7 +6,9 @@ incluyen en facturas emitidas (*Facturar tareas*). Las tareas se pueden **encade
 
 ## Tipos de tarea y su ciclo de vida
 
-Cada tipo tiene su flujo; el detalle de cada uno está en la ayuda del proceso (el **?** de la ficha *Tareas* del panel de control):
+Los tipos **se configuran en cada implantación**: no son una lista cerrada ni tienen por qué estar todos en la suya. Cada tipo tiene su
+flujo; el detalle de cada uno está en la ayuda del proceso (el **?** de la ficha *Tareas* del panel de control). Como **ejemplos que se
+han usado en diferentes implementaciones**:
 **PLF: Tarea planificada**, **SSII: Evolutivo**, **SSII: Correctivo**, **SSII: Soporte** (facturable), **TRR: Resolución de REE** (al asignar
 un registro de entrada a un servicio). El flujo típico (correctivo / evolutivo):
 

@@ -5,6 +5,8 @@ Las **transiciones del flujo** de un negocio: de qué estado a qué estado, nomb
 **por defecto** (flechas de transitar / devolver), si **inicia** o **termina** el proceso, si **cancela** y si está **activa**. Vista común a
 todos los negocios con flujo, filtrada por **Negocio** y **Estado**.
 
+Para crear o modificar transiciones hay que ser **parametrizador**.
+
 ## ¿Cómo hago...?
 
 ### ...para que un usuario pueda aplicar una transición?

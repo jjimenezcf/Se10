@@ -12,6 +12,7 @@ wwwroot/ayuda/manuales/
 ├── Crud_3_Edicion.md                ← común: la edición, ampliaciones, visor de archivos (Crud.CrudEdicion)
 ├── Consulta_PorGuid.md              ← páginas de consulta por guid (enlaces a clientes sin usuario): un manual para todas (ver más abajo)
 ├── Crud_4_Filtro.md                 ← común: cómo escribir en los filtros de texto (botón de criterio y símbolos =, |, %, _, ;, !), reglas de Filtrar.cs
+├── Crud_5_TiposYFlujo.md            ← común: definir tipos, estados y transiciones (resumen de Negocio/TiposDeElemento/TiposDeElemento.md)
 ├── {módulo funcional}/{controlador}/{vista}.md
 │   p. ej. Venta/FacturasEmt/CrudFacturasEmt.md
 └── Entorno/Home/PanelDeControl.md   ← página que no sigue el estándar: el panel de control (ver más abajo)

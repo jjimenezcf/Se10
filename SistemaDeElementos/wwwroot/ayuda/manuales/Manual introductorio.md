@@ -394,7 +394,8 @@ registros de entrada/salida, facturas recibidas y emitidas, apuntes de gastos e 
 desde los almacenes** a su obra. Su **resumen económico** muestra lo presupuestado, los gastos, los ingresos, lo pagado y lo cobrado,
 así que el coste y el margen del asunto están siempre al día.
 
-Cada **tipo** de expediente tiene su propio flujo, y con el mismo negocio se cubren sectores muy distintos:
+Cada **tipo** de expediente tiene su propio flujo, y con el mismo negocio se cubren sectores muy distintos. Los tipos se configuran en
+cada implantación; los siguientes son **ejemplos que se han usado en diferentes implementaciones**, no una lista cerrada:
 
 | Tipo | Para qué sirve |
 |---|---|
@@ -413,7 +414,8 @@ Más detalle: [Expedientes](Administracion/Expedientes/CrudExpedientes.md) · [A
 Una **tarea** es un trabajo a realizar: se **asigna** a un responsable, se **planifica** (cuándo iniciarla y terminarla), se
 **inicia**, se puede **parar**, se **resuelve** y otro la **valida**. Puede pertenecer a un expediente o a un presupuesto, venir de un
 registro de entrada, **encadenarse** con otras (una antes o después de otra) e incluirse en una factura si es facturable. Los tipos de
-tarea definen flujos distintos: tareas planificadas, soporte, correctivos, evolutivos, resolución de registros...
+tarea definen flujos distintos y se configuran en cada implantación; como **ejemplos usados en diferentes implementaciones**: tareas
+planificadas, soporte, correctivos, evolutivos, resolución de registros...
 
 Más detalle: [Tareas](Administracion/Tareas/CrudTareas.md)
 
@@ -520,6 +522,8 @@ Más detalle: [Circuitos documentales](SistemaDocumental/CircuitosDoc/CrudCircui
 Lo que en otras aplicaciones exige un desarrollo, en SE10 se configura desde pantallas.
 
 ### 13.1 Negocios
+
+Paso a paso: [Cómo definir un tipo y su flujo de estados](Negocio/TiposDeElemento/TiposDeElemento.md).
 
 - **Negocios**: cada tipo de elemento que gestiona la aplicación, con su icono, sus permisos de administración, gestión y consulta, y si
   usa seguridad o centro gestor.

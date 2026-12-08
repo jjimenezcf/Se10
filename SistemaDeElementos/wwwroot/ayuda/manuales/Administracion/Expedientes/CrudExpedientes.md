@@ -6,6 +6,9 @@ imputadas y el **material servido desde los almacenes** a su obra (salidas de ob
 
 ## Tipos de expediente
 
+Los tipos **se configuran en cada implantación**: no son una lista cerrada ni tienen por qué estar todos en la suya. Los que siguen son
+**ejemplos que se han usado en diferentes implementaciones**, y sirven para ver hasta dónde llega el negocio.
+
 Cada tipo tiene su propio flujo; el detalle de cada uno está en la ayuda del proceso (el **?** de la ficha *Expedientes* del panel de
 control, un documento por tipo). En resumen:
 
@@ -19,6 +22,8 @@ control, un documento por tipo). En resumen:
 | **CIV: Procedimiento civil** / **JUR: Jurídico** | Asuntos jurídicos, con datos jurídicos (NIG, procedimiento). |
 | **CGI: Contabilización**, **FCT: Facturación**, **IRPF: Renta**, **PIM: Impuestos** | Servicios de asesoría a un cliente; al crearlos se crean sus archivadores del año. |
 | **SPR: Sprint** | Tareas evolutivas y correctivas planificadas y valoradas de una vez. |
+
+Para crear tipos nuevos, ver [Cómo definir un tipo y su flujo de estados](../../Negocio/TiposDeElemento/TiposDeElemento.md).
 
 ## ¿Cómo hago...?
 
