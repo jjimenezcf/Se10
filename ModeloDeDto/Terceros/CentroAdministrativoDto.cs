@@ -39,7 +39,7 @@ namespace ModeloDeDto.Terceros
         //------------------------------------------------------------------------------------------------------
         [IUPropiedad(
             Etiqueta = "Organo Gestor",
-            Ayuda = "Nombre del órgano gestor",
+            Ayuda = "código DIR3 del órgano gestor",
             TipoDeControl = enumTipoControl.Editor,
             EditableAlEditar = false,
             Obligatorio = true,
@@ -54,7 +54,7 @@ namespace ModeloDeDto.Terceros
         //------------------------------------------------------------------------------------------------------
         [IUPropiedad(
             Etiqueta = "Unidad Tramitadora",
-            Ayuda = "Nombre de la unidad de tramitación",
+            Ayuda = "código DIR3 de la unidad tramitadora; si está vacío se usa el código DIR3 del centro",
             TipoDeControl = enumTipoControl.Editor,
             EditableAlEditar = false,
             Obligatorio = false,
@@ -69,7 +69,7 @@ namespace ModeloDeDto.Terceros
         //------------------------------------------------------------------------------------------------------
         [IUPropiedad(
             Etiqueta = "Oficina contable",
-            Ayuda = "Nombre de la oficina contable",
+            Ayuda = "código DIR3 de la oficina contable; si está vacío se usa el código DIR3 del centro",
             TipoDeControl = enumTipoControl.Editor,
             EditableAlEditar = false,
             Obligatorio = false,
@@ -136,6 +136,29 @@ namespace ModeloDeDto.Terceros
            EditableAlEditar = true
            )]
         public bool Activa { get; set; }
+
+        //------------------------------------------------------------------------
+        // No se guarda: al crear o modificar, si está marcado se comprueban en FACe los tres códigos DIR3. Si FACe los rechaza y
+        // aun así se quieren usar, basta con desmarcarlo
+        [IUPropiedad(
+           Etiqueta = "Validar en FACe",
+           Ayuda = "comprueba en FACe que los códigos DIR3 existen, están adheridos y forman una relación válida; desmárquelo para guardarlos sin validar",
+           TipoDeControl = enumTipoControl.Check,
+           CssDelContenedor = enumCssControles.ContenedorCheckRight,
+           css = enumCssControles.CheckApilado,
+           Alineada = enumAliniacion.derecha,
+           ValorPorDefecto = true,
+           VisibleAlCrear = true,
+           EditableAlCrear = true,
+           VisibleAlEditar = true,
+           EditableAlEditar = true,
+           VisibleEnGrid = false,
+           Obligatorio = false,
+           MantenerHuecoDeLaIzquierda = true,
+           Fila = 5,
+           Columna = 2
+           )]
+        public bool ValidarEnFace { get; set; }
 
         [IUPropiedad(Visible = false)]
         public string Expresion { get; set; }
