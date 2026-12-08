@@ -52,6 +52,13 @@ namespace ServicioDeDatos.Terceros
 
         public bool Activa { get; set; }
 
+        // Códigos DIR3 que se envían a FACe (eFactura, UBL y validación). Si un rol no tiene código propio se usa el DIR3
+        // del centro: en los ayuntamientos pequeños oficina contable, órgano gestor y unidad tramitadora son el mismo
+        public string Dir3DeLaOficinaContable() => Dir3(OficinaContable);
+        public string Dir3DelOrganoGestor() => Dir3(OrganoGestor);
+        public string Dir3DeLaUnidadTramitadora() => Dir3(UnidadTramitadora);
+        private string Dir3(string codigo) => (string.IsNullOrWhiteSpace(codigo) ? CodigoDir3 : codigo)?.Trim();
+
         public enumNegocio Negocio => enumNegocio.Cliente;
 
         public string Expresion => Rol == enumRolCentroAdministrativo.OrganoGestor 

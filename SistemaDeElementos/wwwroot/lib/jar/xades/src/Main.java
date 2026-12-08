@@ -4,6 +4,8 @@ import java.io.FileOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.Base64;
+import java.util.Collections;
 import java.util.List;
 
 // Importaciones esenciales del motor eIDAS DSS de la Unión Europea
@@ -12,12 +14,15 @@ import eu.europa.esig.dss.enumerations.SignatureLevel;
 import eu.europa.esig.dss.enumerations.SignaturePackaging;
 import eu.europa.esig.dss.model.DSSDocument;
 import eu.europa.esig.dss.model.InMemoryDocument;
+import eu.europa.esig.dss.model.Policy;
 import eu.europa.esig.dss.model.SignatureValue;
 import eu.europa.esig.dss.model.ToBeSigned;
 import eu.europa.esig.dss.spi.validation.CommonCertificateVerifier;
 import eu.europa.esig.dss.token.KeyStoreSignatureTokenConnection;
 import eu.europa.esig.dss.token.DSSPrivateKeyEntry;
 import eu.europa.esig.dss.xades.XAdESSignatureParameters;
+import eu.europa.esig.dss.xades.reference.DSSReference;
+import eu.europa.esig.dss.xades.reference.EnvelopedSignatureTransform;
 import eu.europa.esig.dss.xades.signature.XAdESService;
 
 // Para manipular el XML antes de firmar (inyectar la cuna UBL)
@@ -39,6 +44,11 @@ public class Main {
     // Namespaces UBL — igual que en el C#
     private static final String NS_INVOICE = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2";
     private static final String NS_EXT     = "urn:oasis:names:specification:ubl:schema:xsd:CommonExtensionComponents-2";
+
+    // Política de firma Facturae v3.1 exigida por FACe (identificador y huella SHA-1 publicados en facturae.gob.es)
+    private static final String POLITICA_FACTURAE_ID        = "http://www.facturae.es/politica_de_firma_formato_facturae/politica_de_firma_formato_facturae_v3_1.pdf";
+    private static final String POLITICA_FACTURAE_HASH_SHA1 = "Ohixl6upD6av8N7pEvDABhEL6hM=";
+    private static final String C14N_INCLUSIVA              = "http://www.w3.org/TR/2001/REC-xml-c14n-20010315";
 
     public static void main(String[] args) {
         // 1. Validar parámetros obligatorios
@@ -167,6 +177,34 @@ public class Main {
             parameters.setDigestAlgorithm(DigestAlgorithm.SHA256);
             parameters.setSigningCertificate(privateKey.getCertificate());
             parameters.setCertificateChain(privateKey.getCertificateChain());
+
+            // Facturae (FACe): XAdES-EPES con la política de firma Facturae v3.1, SigningCertificate clásico (XAdES 1.3.2,
+            // no el V2 de EN 319 132) y rol de firmante "emisor". Sin esto FACe responde 104, 118 y 122.
+            boolean esFacturae = "Facturae".equals(root.getLocalName());
+            if (esFacturae) {
+                System.out.println("Documento Facturae detectado. Se aplica la política de firma Facturae v3.1 (XAdES-EPES).");
+                Policy politica = new Policy();
+                politica.setId(POLITICA_FACTURAE_ID);
+                politica.setDescription("Política de firma electrónica para facturación electrónica con formato Facturae");
+                politica.setDigestAlgorithm(DigestAlgorithm.SHA1);
+                politica.setDigestValue(Base64.getDecoder().decode(POLITICA_FACTURAE_HASH_SHA1));
+                parameters.bLevel().setSignaturePolicy(politica);
+                parameters.bLevel().setClaimedSignerRoles(Collections.singletonList("emisor"));
+                parameters.setEn319132(false);
+                parameters.setTokenReferencesDigestAlgorithm(DigestAlgorithm.SHA256);
+
+                // Referencia al documento con la transformada enveloped clásica (no XPath Filter 2.0) y C14N inclusiva,
+                // tal como la firman las herramientas oficiales de Facturae
+                DSSReference referencia = new DSSReference();
+                referencia.setId("r-documento");
+                referencia.setUri("");
+                referencia.setContents(toSignDocument);
+                referencia.setDigestMethodAlgorithm(DigestAlgorithm.SHA256);
+                referencia.setTransforms(Collections.singletonList(new EnvelopedSignatureTransform()));
+                parameters.setReferences(Collections.singletonList(referencia));
+                parameters.setSignedInfoCanonicalizationMethod(C14N_INCLUSIVA);
+                parameters.setSignedPropertiesCanonicalizationMethod(C14N_INCLUSIVA);
+            }
 
             // Si es UBL, indicar a DSS el XPath exacto donde debe colocar la firma.
             // En DSS 6.4 se usan dos métodos separados:

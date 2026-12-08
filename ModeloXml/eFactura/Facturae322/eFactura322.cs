@@ -49,19 +49,15 @@ namespace ModeloXml.eFactura.Facturae322
 
         public object[] AdministrativeCentres(ContextoSe contexto, FacturaEmtDtm factura)
         {
-            var centros = new List<AdministrativeCentreType>();
+            // FACe exige los tres DIR3: 01 oficina contable, 02 órgano gestor y 03 unidad tramitadora (si falta alguno responde
+            // INVALID_INVOICE-119/120/121)
             var centro = factura.CentroAdministrativo(contexto);
             var contacto = contexto.SeleccionarPorId<InterlocutorDtm>(centro.IdContacto).Contacto(contexto);
-            var centroAdm = new AdministrativeCentreType
+
+            AdministrativeCentreType Centro(string codigo, RoleTypeCodeType rol) => new AdministrativeCentreType
             {
-                CentreCode = centro.CodigoDir3,
-                RoleTypeCode = centro.Rol == enumRolCentroAdministrativo.OficinaContable
-                               ? RoleTypeCodeType.Item01 :
-                               centro.Rol == enumRolCentroAdministrativo.UnidadTramitadora
-                               ? RoleTypeCodeType.Item02 :
-                               centro.Rol == enumRolCentroAdministrativo.OrganoGestor
-                               ? RoleTypeCodeType.Item03
-                               : RoleTypeCodeType.Item04,
+                CentreCode = codigo,
+                RoleTypeCode = rol,
                 RoleTypeCodeSpecified = true,
                 Name = centro.Alias,
                 Item = Address(contexto, factura.DireccionFiscal(contexto)),
@@ -72,11 +68,14 @@ namespace ModeloXml.eFactura.Facturae322
                     ContactPersons = contacto.Nombre
                 }
             };
-            //if (!centro.UnidadTramitadora.IsNullOrEmpty()) centroAdm.FirstSurname = centro.UnidadTramitadora;
-            //if (!centro.OficinaContable.IsNullOrEmpty()) centroAdm.SecondSurname = centro.OficinaContable;
-            //if (!centro.Alias.IsNullOrEmpty()) centroAdm.CentreDescription = centro.Alias;
-            centros.Add(centroAdm);
-            return centros.ToArray();
+
+            // el llamador lo convierte a AdministrativeCentreType[]: el array tiene que ser de ese tipo, no object[]
+            return new AdministrativeCentreType[]
+            {
+                Centro(centro.Dir3DeLaOficinaContable(), RoleTypeCodeType.Item01),
+                Centro(centro.Dir3DelOrganoGestor(), RoleTypeCodeType.Item02),
+                Centro(centro.Dir3DeLaUnidadTramitadora(), RoleTypeCodeType.Item03)
+            };
         }
 
         public object[] TaxesOutputs(ContextoSe contexto, FacturaEmtDtm factura)

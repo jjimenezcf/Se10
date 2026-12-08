@@ -253,7 +253,8 @@ namespace GestorDeElementos.Extensores
             Cbc(doc, root, "DocumentCurrencyCode", Factura.Moneda);
 
             // PEPPOL-EN16931-R003: BuyerReference o OrderReference obligatorio en Peppol
-            Cbc(doc, root, "BuyerReference", Factura.Cliente(Contexto).Id.ToString());
+            // Para una administración pública FACe enruta la factura con los códigos DIR3 en BuyerReference: 01|oficina contable|02|órgano gestor|03|unidad tramitadora
+            Cbc(doc, root, "BuyerReference", ReferenciaDelComprador());
 
             if (Factura.EsRectificativa)
                 AgregarReferenciaFacturaRectificada(doc, root);
@@ -280,6 +281,16 @@ namespace GestorDeElementos.Extensores
         }
 
         // ── Secciones del documento ───────────────────────────────────────────
+
+        // Sin centro administrativo: el id del cliente. Con centro: los tres DIR3 en la sintaxis de FACe
+        private string ReferenciaDelComprador()
+        {
+            var centro = Factura.CentroAdministrativo(Contexto);
+            if (centro == null)
+                return Factura.Cliente(Contexto).Id.ToString();
+
+            return $"01|{centro.Dir3DeLaOficinaContable()}|02|{centro.Dir3DelOrganoGestor()}|03|{centro.Dir3DeLaUnidadTramitadora()}";
+        }
 
         private void AgregarReferenciaFacturaRectificada(XmlDocument doc, XmlElement root)
         {
