@@ -167,6 +167,16 @@ Tu usuario de Windows (el de `Trusted_Connection`) debe poder crear bases de dat
 
 La firma de XML la hace un programa Java (`FirmaDss.jar`, basado en la librería europea DSS) que SE10 lanza como subproceso (`Ayudas/Extensiones/FirmadorXadesService.cs`). **Los `.jar` y el JRE no están en Git** y hay que generarlos una vez en cada equipo. Si no existen, la firma falla con *"No se encontró el archivo 'FirmaDss.jar'"*.
 
+`Main.java` firma según el tipo de documento:
+
+| Documento | Firma | Detalles |
+|-----------|-------|----------|
+| **Facturae** (3.2 y 3.2.2) | XAdES-EPES | Política de firma Facturae v3.1 (`SigPolicyHash` SHA-1 `Ohixl6upD6av8N7pEvDABhEL6hM=`), `SigningCertificate` clásico (no el `V2`), rol de firmante `emisor`, transformada *enveloped* y C14N inclusiva. Es lo que exige FACe: sin ello responde `INVALID_INVOICE-104`, `-118` y `-122`. |
+| **UBL** (2.1 y 2.5) | XAdES-BASELINE-B | La firma va dentro de `ext:UBLExtensions/ext:UBLExtension/ext:ExtensionContent`, como primer hijo de `Invoice`. |
+| Cualquier otro XML | XAdES-BASELINE-B | *Enveloped*, al final del documento. |
+
+El programa deja un `.log` junto al XML de origen con el detalle de cada firma.
+
 Estructura final que debe quedar (todo dentro de `SistemaDeElementos\wwwroot\lib\`):
 
 ```
@@ -193,7 +203,7 @@ robocopy "$origen\jar" "$destino\jar" /E
 robocopy "$origen\jre" "$destino\jre" /E
 ```
 
-Copia las dos: `FirmaDss.jar` está compilado para ese JRE. Después ve directamente al apartado 4.5 para comprobarlo. Los apartados 4.1 a 4.4 solo hacen falta si no tienes acceso a esas carpetas o si cambias de versión de DSS o de `Main.java`.
+Copia las dos: `FirmaDss.jar` está compilado para ese JRE (Java 17). Después ve directamente al apartado 4.5 para comprobarlo. Los apartados 4.1 a 4.4 solo hacen falta si no tienes acceso a esas carpetas o si cambias de versión de DSS o de `Main.java`; en este último caso basta con el 4.3 y luego el 4.6.
 
 ### 4.1 JDK 17 (o 21)
 
@@ -244,11 +254,14 @@ Si el compilador pide alguna librería más (error `package ... does not exist` 
 cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades"
 
 mkdir bin -Force | Out-Null
-javac -encoding UTF-8 -cp "lib/*" -d bin src\Main.java
+javac -encoding UTF-8 --release 17 -cp "lib/*" -d bin src\Main.java
 jar cfe FirmaDss.jar Main -C bin .
 ```
 
-Debe aparecer `FirmaDss.jar` en esa carpeta, de varios KB; si mide unos cientos de bytes es que `javac` falló y está vacío. (La carpeta `bin` es temporal; puedes borrarla.)
+Debe aparecer `FirmaDss.jar` en esa carpeta, de unos 7 KB; si mide unos cientos de bytes es que `javac` falló y está vacío. (La carpeta `bin` es temporal; puedes borrarla.)
+
+- `--release 17` es obligatorio aunque compiles con un JDK 21 o superior: el JRE de los servidores es Java 17 y no carga clases compiladas para una versión posterior (`UnsupportedClassVersionError`).
+- El `FirmaDss.jar` solo contiene `Main.class`; las librerías DSS se cargan desde `lib\` por el *classpath* (`FirmaDss.jar;lib/*`).
 
 ### 4.4 JRE portable con jlink
 
@@ -257,14 +270,14 @@ Genera un JRE mínimo (~35 MB) compartido por todos los `.jar` de `wwwroot\lib\j
 **JDK 17:**
 ```powershell
 jlink --no-header-files --no-man-pages --compress=2 `
-      --add-modules java.base,java.xml,java.logging,java.naming,java.security.jgss `
+      --add-modules java.base,java.xml,java.logging,java.naming,java.security.jgss,java.security.sasl `
       --output "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jre"
 ```
 
 **JDK 21 o superior** (cambia la sintaxis de `--compress`):
 ```powershell
 jlink --no-header-files --no-man-pages --compress=zip-6 `
-      --add-modules java.base,java.xml,java.logging,java.naming,java.security.jgss `
+      --add-modules java.base,java.xml,java.logging,java.naming,java.security.jgss,java.security.sasl `
       --output "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jre"
 ```
 
@@ -272,9 +285,36 @@ Resultado: `wwwroot\lib\jre\bin\java.exe`. Si no existe esa carpeta `jre`, la ap
 
 ### 4.5 Comprobar
 
-`FirmadorXadesService.PuedeFirmarConJar()` devuelve `true` cuando `FirmaDss.jar`, `lib\*.jar` y Java están en su sitio. Más detalle en `README_FIRMA_JAVA.md` (raíz del repositorio).
+`FirmadorXadesService.PuedeFirmarConJar()` devuelve `true` cuando `FirmaDss.jar`, `lib\*.jar` y Java están en su sitio.
 
-> Estas carpetas (`lib\jar`, `lib\jre`) **no se empaquetan** en los despliegues a producción: hay que copiarlas una vez al servidor. Ver `Z_EmpaquetarPublicacion`.
+Para probar la firma sin la aplicación, lanza el jar a mano sobre un XML cualquiera (el certificado es un `.pfx`/`.p12`):
+
+```powershell
+cd "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades"
+..\..\jre\bin\java.exe -cp "FirmaDss.jar;lib/*" Main C:\Temp\factura.xml C:\Temp\factura_firmada.xml C:\Temp\certificado.pfx <clave>
+```
+
+Debe terminar con código 0. Si falla, el motivo está en `C:\Temp\factura.log`. Una Facturae firmada debe contener `politica_de_firma_formato_facturae_v3_1`; se puede validar (firma y códigos DIR3) en el validador de FACe.
+
+### 4.6 Servidores: el jar no viaja con los despliegues
+
+Las carpetas `lib\jar` y `lib\jre` **no se empaquetan**: ni `desplieguePreProductivo.exe` ni `DespliegueTotal.exe` las copian. En una instalación nueva hay que copiarlas una vez al `wwwroot\lib` del sitio (por ejemplo desde el sitio test, con el `robocopy` de la vía rápida).
+
+Además, **cada vez que cambie `Main.java`** hay que recompilar `FirmaDss.jar` (apartado 4.3) y copiarlo a mano a todos los sitios después del despliegue; si no, los servidores seguirán firmando con el jar anterior aunque el despliegue diga *CORRECTO*. Este script lo copia a los sitios de flow0, guarda el anterior con la fecha y comprueba que quedan iguales:
+
+```powershell
+$jar   = "$env:USERPROFILE\source\repos\Se10\SistemaDeElementos\wwwroot\lib\jar\xades\FirmaDss.jar"
+$hash  = (Get-FileHash $jar).Hash
+$fecha = Get-Date -Format yyyyMMdd
+foreach ($sitio in 'Acromur','secify','test','arkenos','Caifantasia','interiorismo','femdek','futurines','albertomartinez','ceom','jhm') {
+    $destino = "\\flow0.secify.support\c$\inetpub\$sitio\wwwroot\lib\jar\xades"
+    if (-not (Test-Path "$destino\FirmaDss.jar.$fecha.anterior")) { Copy-Item "$destino\FirmaDss.jar" "$destino\FirmaDss.jar.$fecha.anterior" }
+    Copy-Item $jar "$destino\FirmaDss.jar" -Force
+    "{0,-16} {1}" -f $sitio, $(if ((Get-FileHash "$destino\FirmaDss.jar").Hash -eq $hash) { 'OK' } else { 'DISTINTO' })
+}
+```
+
+Si se añaden sitios, la lista es la misma que despliega `DespliegueTotal.exe`. Las librerías de `lib\` y el `jre\` solo hay que volver a copiarlos si cambia la versión de DSS o de Java.
 
 ---
 
@@ -342,6 +382,8 @@ No arranques a la vez desde Visual Studio (IIS Express) y con `dotnet run`: los 
 | La aplicación arranca pero `ConnectionString` viene vacía | La clave se llama `DefaultConnection` en vez de `CadenaDeConexion`. |
 | `No se encontró el archivo 'FirmaDss.jar'` | Falta el apartado 4 (compilar el jar y copiar `lib`). |
 | La firma falla porque no encuentra Java (`java` no se reconoce) | Falta `wwwroot\lib\jre` y no hay Java en el `PATH`. Haz el paso 4.4 o instala el JDK. |
+| `UnsupportedClassVersionError` al firmar | `FirmaDss.jar` se compiló para un Java más nuevo que el JRE. Recompila con `--release 17` (apartado 4.3). |
+| FACe rechaza la Facturae con `INVALID_INVOICE-104`, `-118` o `-122` (firma) | El sitio firma con un `FirmaDss.jar` anterior a la firma XAdES-EPES de Facturae. Cópialo a los sitios (apartado 4.6). |
 | Errores de TypeScript al compilar | Instala Node.js (LTS) y revisa `tsconfig.json`. Con Visual Studio el TypeScript se compila al construir el proyecto. |
 | Tras iniciar sesión redirige a `https://localhost:<otro puerto>/...` y da `ERR_CONNECTION_REFUSED` | `CFG_UrlBase` no coincide con el puerto en que arrancas. Arranca en el 44396 (`--launch-profile Local`) o corrige la variable: `UPDATE ENTORNO.VARIABLE SET VALOR='https://localhost:44396' WHERE NOMBRE='CFG_UrlBase'` y reinicia la aplicación. |
 | `SocketException (10049): La dirección solicitada no es válida` al arrancar | El perfil por defecto escucha en una IP de otro equipo: usa `dotnet run --launch-profile Local` (apartado 6). |
