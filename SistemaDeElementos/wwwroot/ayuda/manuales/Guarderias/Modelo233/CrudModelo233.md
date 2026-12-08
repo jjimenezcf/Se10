@@ -55,12 +55,17 @@ facturas se han descartado y por qué):
   único niño de la guardería (si tiene varios hijos y la factura no tiene matrícula, se descarta);
 - los **gastos** de cada niño son la suma de esas líneas; los **meses** que se marcan son los completos que cubre alguno de sus
   cursos (y nacido antes de empezar el mes); el importe subvencionado va a 0;
-- se genera el fichero (CSV separado por `;`, el formato de importación de la AEAT) y se guarda con la declaración y sus facturas.
+- se genera el fichero (CSV separado por `;`, el formato de importación de la AEAT, en ISO-8859-1 y con los textos en mayúsculas sin
+  tildes, como exige la AEAT; la Ñ y la Ç se mantienen) y se guarda con la declaración y sus facturas.
 
 ### ...para presentarla en la AEAT?
 
 Pulse la **Declaración** para descargar el fichero. En la sede electrónica de la AEAT, en el modelo 233, **importe el fichero**,
 revíselo y preséntelo. La AEAT devuelve el **CSV** y el **justificante** en pdf.
+
+> El fichero se genera **sin acentos**: los nombres y apellidos van en mayúsculas y sin tildes ni diéresis (`JIMÉNEZ` sale como
+> `JIMENEZ`), porque la AEAT no admite vocales acentuadas; sólo se conservan la **Ñ** y la **Ç**. Está codificado en ISO-8859-1
+> (ANSI), la tabla de caracteres de la AEAT: si lo abre con un editor en UTF-8, la Ñ o la Ç pueden verse mal en el editor.
 
 ### ...para dejar constancia de la presentación?
 

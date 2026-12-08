@@ -261,11 +261,29 @@ namespace GestoresDeNegocio.Guarderias
 
         private static string Importe(decimal importe) => Math.Round(importe, 2).ToString("0.00", CultureInfo.InvariantCulture);
 
-        // sin ';' (separador del fichero), en mayúsculas y recortado a la longitud del campo
+        // sin ';' (separador del fichero), en mayúsculas, sin vocales acentuadas ni diéresis (la AEAT sólo admite A-Z, 0-9, blanco, Ñ y Ç de la
+        // tabla ISO-8859-1, en la que se escribe el fichero) y recortado a la longitud del campo
         private static string Texto(string texto, int longitud = 40)
         {
-            var limpio = (texto ?? "").Replace(";", " ").Trim().ToUpper();
+            var limpio = SinTildes((texto ?? "").Replace(";", " ").Trim().ToUpper());
             return limpio.Length > longitud ? limpio.Substring(0, longitud) : limpio;
+        }
+
+        private static string SinTildes(string texto)
+        {
+            var resultado = new StringBuilder(texto.Length);
+            foreach (var caracter in texto)
+            {
+                if (caracter is 'Ñ' or 'Ç')
+                {
+                    resultado.Append(caracter);
+                    continue;
+                }
+                foreach (var parte in caracter.ToString().Normalize(NormalizationForm.FormD))
+                    if (CharUnicodeInfo.GetUnicodeCategory(parte) != UnicodeCategory.NonSpacingMark)
+                        resultado.Append(parte);
+            }
+            return resultado.ToString().Normalize(NormalizationForm.FormC);
         }
 
         // Los apellidos de la persona van en un único campo: el primero es la primera palabra y el segundo el resto
@@ -299,6 +317,19 @@ namespace GestoresDeNegocio.Guarderias
             var apellidoOtro = PartirApellidos(otro?.Apellidos).Item1;
             var ap1 = otro is null ? apellidoMadre : apellidoOtro;
             var ap2 = otro is null ? "" : apellidoMadre;
+
+            // si el nombre del niño ya lleva el primer apellido conocido ('CELIA JIMÉNEZ-CERVANTES FUSTER'), lo que va delante es el nombre y
+            // desde ahí sus apellidos (así se toma también el segundo aunque el otro progenitor no esté en el sistema)
+            if (!ap1.IsNullOrEmpty())
+            {
+                var posicion = nombre.IndexOf(" " + ap1, StringComparison.CurrentCultureIgnoreCase);
+                if (posicion > 0)
+                {
+                    var (a1, a2) = PartirApellidos(nombre.Substring(posicion + 1));
+                    return (Texto(a1), Texto(a2), Texto(nombre.Substring(0, posicion)));
+                }
+            }
+
             foreach (var apellido in new[] { ap2, ap1 }.Where(a => !a.IsNullOrEmpty()))
                 if (nombre.EndsWith(" " + apellido, StringComparison.CurrentCultureIgnoreCase))
                     nombre = nombre.Substring(0, nombre.Length - apellido.Length - 1).Trim();
