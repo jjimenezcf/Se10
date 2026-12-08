@@ -12,6 +12,9 @@
         esFecha: boolean;
         formato: string;
         accion: string;
+        // acciones que se pintan con una imagen y no con su nombre (GridDeRelacion.IncluirAccionConIcono)
+        icono: string;
+        ayuda: string;
         constructor() {
 
         }
@@ -355,7 +358,11 @@
             p.propiedad = ths[i].getAttribute(atControl.propiedad);
             p.tipo = ths[i].getAttribute(atControl.tipoColumna)
             p.esAccion = EsTrue(ths[i].getAttribute(atGridDeDetalle.EsAccion));
-            if (p.esAccion) p.accion = ths[i].getAttribute(atGridDeDetalle.Accion);
+            if (p.esAccion) {
+                p.accion = ths[i].getAttribute(atGridDeDetalle.Accion);
+                p.icono = ths[i].getAttribute('icono');
+                p.ayuda = ths[i].getAttribute('ayuda');
+            }
             p.esFecha = EsTrue(ths[i].getAttribute(atGrid.EsFecha));
             p.formato = ths[i].getAttribute(atGrid.formato);
             filaCabecera.push(p);

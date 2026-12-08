@@ -73,7 +73,8 @@ namespace GestoresDeNegocio.Ventas
             if (facturador == null)
                 GestorDeErrores.Emitir($"La sociedad '{nifEmisor}' no tiene ningún facturador para el ApiKey '{apiKey}' proporcionado");
 
-            GestorDeFacturadorDeSociedades.ValidarApiKey(facturador.IdElemento, facturador.IdCg, facturador.IdTipoDeFactura, apiKey);
+            if (!facturador.Activa)
+                GestorDeErrores.Emitir($"El facturador de la sociedad '{nifEmisor}' para el ApiKey proporcionado está desactivado");
 
             return facturador;
         }

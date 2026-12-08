@@ -36,7 +36,7 @@ namespace Utilidades
 
         public IaDeepSeek(string apiKey, string modelo)
         {
-            _apiKey = apiKey.IsNullOrEmpty() ? "sk-0034f12f2cba4c2583d2ad4bb72157fa" : apiKey;
+            _apiKey = apiKey.IsNullOrEmpty() ? "xxxx" : apiKey;
             _modelo = modelo.IsNullOrEmpty() ? modelo : "DeepSeek-V3";
         }
 

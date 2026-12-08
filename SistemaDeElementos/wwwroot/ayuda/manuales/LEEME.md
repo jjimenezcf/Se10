@@ -41,6 +41,16 @@ de `ApiDeArchivos.AbrirModalDeEditarTexto`. Si la vista no tiene manual propio s
 En la cabecera de la modal, el **robot de la IA** abre "¿Cómo se hace...?" (`ApiPreguntasIa.AbrirModalComoSeHace`): la pregunta va a
 `Archivos/epComoSeHace`, que monta en el servidor el mismo manual fusionado y se lo pasa, con la pregunta, a la IA del usuario.
 
+A la izquierda del robot, el **?** abre el `Manual introductorio.md` en la misma modal (`ApiDeArchivos.NavegarPorLosManuales`), y desde él
+se llega a los demás por sus enlaces; navegando, el ? pasa a ser una flecha que vuelve al manual anterior. Cada manual se pide a
+`/{controlador}/epManual?ruta=...` (relativa a esta carpeta). Por eso conviene enlazar los manuales entre sí con rutas relativas y
+**añadir al introductorio** el de cada vista nueva. Los enlaces a `Documentación/` (que no se publica) no se muestran en la aplicación.
+En `Procesos/` y `Guias/` están los documentos de procesos completos y las guías (facturador, plantillas, exportación). Como los lee
+cualquier usuario y la IA, no deben llevar claves ni datos reales de clientes, ni lo que falta por hacer (eso va en
+`Documentación/Manuales/Pendientes`). Los `.md` de `wwwroot/ayuda` no se pueden descargar como ficheros (ver `Startup`).
+Con el introductorio a la vista el robot responde sobre todo el sistema: la IA elige en el índice de manuales (su primer título `# `)
+los que necesita y responde con ellos.
+
 Otro robot, junto al icono del OCR en la barra del visor de archivos (edición y creación), abre "Pregúntame sobre" el archivo mostrado
 (`ApiPreguntasIa.AbrirModalPreguntameSobre`, mismo diálogo): la pregunta va a `Archivos/epPreguntameSobre`, que extrae el texto del
 archivo y se lo pasa, con la pregunta, a la IA del usuario. Se describe en `Crud_3_Edicion.md` y `Crud_2_Creacion.md`.

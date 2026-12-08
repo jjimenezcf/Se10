@@ -152,12 +152,16 @@ namespace ApiPreguntasIa {
     // Se abre con el robot de la modal del manual (ApiDeArchivos.MostrarManualDeLaVista). Mismo diálogo que el de las fichas del
     // panel de control (clases grafica-conteo-*), pero la pregunta va a Archivos/epComoSeHace, que le pasa a la IA del usuario el
     // manual de la vista (lo monta el servidor con el controlador y la vista) junto con la pregunta.
-    export function AbrirModalComoSeHace(controlador: string, vista: string, titulo: string): void {
-        AbrirModalDePregunta(`¿Cómo se hace...? ${titulo}`, '¿Cómo se hace...? p.ej.: ¿cómo registro un cobro?', Ajax.Archivos.accion.ComoSeHace, [
+    // Con manual (ruta del manual al que se ha navegado desde esa modal) se pregunta sobre él; con el introductorio, sobre todo el sistema.
+    export function AbrirModalComoSeHace(controlador: string, vista: string, titulo: string, manual?: string): void {
+        const campos: Array<[string, string]> = [
             [literal.controlador, controlador],
             [literal.vista, vista],
             [Ajax.Param.Titulo, titulo]
-        ]);
+        ];
+        if (!IsNullOrEmpty(manual))
+            campos.push(['manual', manual]);
+        AbrirModalDePregunta(`¿Cómo se hace...? ${titulo}`, '¿Cómo se hace...? p.ej.: ¿cómo registro un cobro?', Ajax.Archivos.accion.ComoSeHace, campos);
     }
 
     // ─── Pregúntame sobre el archivo mostrado en el visor ───────────────────

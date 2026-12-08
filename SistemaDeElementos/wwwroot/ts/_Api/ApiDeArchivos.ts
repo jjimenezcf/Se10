@@ -2013,6 +2013,91 @@
         AbrirModalDeEditarTexto(`Manual: ${titulo}`, '', true, url, { comoSeHace: { controlador: controlador, vista: vista, titulo: titulo } });
     }
 
+    function MostrarMarkdownEnLaModal(panel: HTMLDivElement, url: string, opciones?: Parameters<typeof ApiPanel.RenderizarMarkdown>[2]): void {
+        ApiPanel.RenderizarMarkdown(panel, url, opciones)
+            .then(() => {
+                const iframe = panel.querySelector('iframe');
+                if (iframe)
+                    iframe.style.cssText = 'width:100%; height:100%; border:0';
+            })
+            .catch(() => { panel.textContent = 'No se ha podido mostrar el documento'; });
+    }
+
+    // Navegación por los manuales dentro de la modal del manual de una vista. El ? de la cabecera abre el introductorio, y los enlaces
+    // de un manual a otro se abren en la misma modal. Al salir del manual de la vista el ? pasa a ser una flecha que vuelve al anterior
+    // (donde se estaba leyendo); de nuevo en el de la vista vuelve a ser el ?. Los manuales se piden a Controlador/epManual?ruta=...,
+    // con la ruta relativa a wwwroot/ayuda/manuales (sin ruta, el introductorio). alMostrar avisa del manual que se está viendo
+    // (null el de la vista) para que el robot de la IA pregunte sobre él.
+    function NavegarPorLosManuales(modal: HTMLDivElement, panel: HTMLDivElement, urlDeLaVista: string, controlador: string,
+        tituloDeLaModal: string, alMostrar: (manual: { ruta: string, titulo: string }) => void): void {
+        type Pagina = { url: string, deLaVista: boolean, ancla?: string, ruta?: string, titulo?: string, desplazamiento?: number };
+        // base ficticia con la que resolver los enlaces relativos entre manuales
+        const raiz = 'http://manuales/';
+        // el mismo nombre que ApiDeManuales.ManualIntroductorio
+        const introductorio = 'Manual introductorio.md';
+        const anteriores: Pagina[] = [];
+        let actual: Pagina = { url: urlDeLaVista, deLaVista: true };
+
+        const rotulo = modal.querySelector('h2');
+        const btnIa = modal.querySelector(`.${ltrCss.Modal.BotonIa}`) as HTMLButtonElement;
+        const boton = document.createElement('button') as HTMLButtonElement;
+        boton.type = 'button';
+        ApiControl.IncluirCss(boton, ltrCss.Modal.BotonAyuda);
+        btnIa.parentElement.insertBefore(boton, btnIa);
+
+        const urlDelManual = (ruta: string) => `/${controlador}/${Ajax.EndPoint.Manual}?ruta=${encodeURIComponent(ruta)}`;
+
+        const pintarLaCabecera = () => {
+            boton.innerHTML = anteriores.length > 0 ? ltrSvg.Atras : ltrSvg.Ayuda;
+            boton.title = anteriores.length > 0 ? 'Volver al manual anterior' : 'Manual introductorio: desde él se llega a los demás';
+            rotulo.textContent = actual.deLaVista ? tituloDeLaModal : `Manual: ${actual.titulo ?? ''}`;
+            btnIa.title = actual.ruta === introductorio && !actual.deLaVista
+                ? 'Pregunte a la IA cualquier cosa sobre el sistema'
+                : '¿Cómo se hace...? Pregunte a la IA sobre este manual';
+            alMostrar(actual.deLaVista ? null : { ruta: actual.ruta, titulo: actual.titulo });
+        };
+
+        const mostrar = (pagina: Pagina) => {
+            actual = pagina;
+            pintarLaCabecera();
+            MostrarMarkdownEnLaModal(panel, pagina.url, {
+                alResponder: (respuesta) => {
+                    pagina.ruta = decodeURIComponent(respuesta.headers.get('X-Manual-Ruta') ?? '');
+                    pagina.titulo = decodeURIComponent(respuesta.headers.get('X-Manual-Titulo') ?? '');
+                    pintarLaCabecera();
+                },
+                alCargar: (documento) => {
+                    if (pagina.desplazamiento)
+                        documento.defaultView.scrollTo(0, pagina.desplazamiento);
+                    else if (pagina.ancla)
+                        documento.getElementById(pagina.ancla)?.scrollIntoView();
+                },
+                alPulsarEnlace: (destino) => {
+                    const enlace = new URL(destino, raiz + (pagina.ruta ?? ''));
+                    if (!enlace.href.startsWith(raiz) || !enlace.pathname.toLowerCase().endsWith('.md'))
+                        return false;
+                    ir({ url: urlDelManual(decodeURIComponent(enlace.pathname.substring(1))), deLaVista: false, ancla: decodeURIComponent(enlace.hash.substring(1)) });
+                    return true;
+                }
+            });
+        };
+
+        const ir = (pagina: Pagina) => {
+            actual.desplazamiento = panel.querySelector('iframe')?.contentWindow?.scrollY ?? 0;
+            anteriores.push(actual);
+            mostrar(pagina);
+        };
+
+        boton.addEventListener('click', () => {
+            if (anteriores.length > 0)
+                mostrar(anteriores.pop());
+            else
+                ir({ url: urlDelManual(''), deLaVista: false });
+        });
+
+        mostrar(actual);
+    }
+
     // Modal para editar el texto que muestra el visor (se abre con el lápiz de su barra, ver CrudEdicion.EditarTexto).
     // Plantilla en ltrHtml.Modales.EditarTexto, con la cabecera común de las modales (icono, título y ×) y el botón Aceptar.
     // Devuelve el texto al pulsar Aceptar, o null si se cierra (× o Escape); si se ha modificado algo, pregunta antes de descartarlo.
@@ -2023,7 +2108,8 @@
     // Con opciones.alAceptar, al pulsar Aceptar se le pasa el texto y la modal sólo se cierra si devuelve true; si devuelve false o falla
     // sigue abierta con lo escrito (p. ej. se cancela el nombre del archivo o no se ha podido subir).
     // Con opciones.comoSeHace (manual de una vista) se pone a la izquierda de la × el robot verde de la IA, que abre el diálogo para
-    // preguntar "¿cómo se hace...?" sobre ese manual (ApiPreguntasIa.AbrirModalComoSeHace).
+    // preguntar "¿cómo se hace...?" sobre ese manual (ApiPreguntasIa.AbrirModalComoSeHace), y a su izquierda el ? que abre el manual
+    // introductorio, desde el que se navega a los demás (ver NavegarPorLosManuales).
     export function AbrirModalDeEditarTexto(nombreDelArchivo: string, texto: string, sinAceptar: boolean = false, urlDeMarkdown?: string,
         opciones?: { nuevo?: boolean, alAceptar?: (texto: string) => Promise<boolean>, comoSeHace?: { controlador: string, vista: string, titulo: string } }): Promise<string | null> {
         return new Promise((resolve) => {
@@ -2054,6 +2140,9 @@
                     icono.innerHTML = ltrSvg.ContenidoDeInformacion;
             }
 
+            // manual al que se ha navegado; sin él se está en el de la vista
+            let manualMostrado: { ruta: string, titulo: string } = null;
+
             if (opciones?.comoSeHace) {
                 const btnIa = document.createElement('button') as HTMLButtonElement;
                 btnIa.type = 'button';
@@ -2061,7 +2150,8 @@
                 btnIa.innerHTML = ltrSvg.Robot;
                 ApiControl.IncluirCss(btnIa, ltrCss.Modal.BotonIa);
                 const cs = opciones.comoSeHace;
-                btnIa.addEventListener('click', () => ApiPreguntasIa.AbrirModalComoSeHace(cs.controlador, cs.vista, cs.titulo));
+                btnIa.addEventListener('click', () => ApiPreguntasIa.AbrirModalComoSeHace(cs.controlador, cs.vista,
+                    manualMostrado?.titulo ?? cs.titulo, manualMostrado?.ruta));
                 btnCerrar.parentElement.insertBefore(btnIa, btnCerrar);
             }
 
@@ -2074,13 +2164,11 @@
                 panel.style.cssText = 'flex:1; min-height:0; width:100%; border:1px solid #ced4da; border-radius:4px; overflow:hidden';
                 editor.style.display = ltrStyle.display.none;
                 editor.parentElement.appendChild(panel);
-                ApiPanel.RenderizarMarkdown(panel, urlDeMarkdown)
-                    .then(() => {
-                        const iframe = panel.querySelector('iframe');
-                        if (iframe)
-                            iframe.style.cssText = 'width:100%; height:100%; border:0';
-                    })
-                    .catch(() => { panel.textContent = 'No se ha podido mostrar el documento'; });
+                if (opciones?.comoSeHace)
+                    NavegarPorLosManuales(modal, panel, urlDeMarkdown, opciones.comoSeHace.controlador, nombreDelArchivo,
+                        (manual) => manualMostrado = manual);
+                else
+                    MostrarMarkdownEnLaModal(panel, urlDeMarkdown);
             }
 
             let resuelta = false;

@@ -14,7 +14,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
-using System.Text;
 using Utilidades;
 
 namespace GestoresDeNegocio.Terceros
@@ -122,12 +121,19 @@ namespace GestoresDeNegocio.Terceros
                 if (cg.IdSociedad != facturador.IdElemento)
                     GestorDeErrores.Emitir($"El centro gestor '{cg.Codigo}' no pertenece a la sociedad '{Contexto.SeleccionarPorId<SociedadDtm>(facturador.IdElemento).NIF}'");
                 facturador.Activa = true;
-                facturador.ApiKey = GenerarApiKey(facturador.IdElemento, facturador.IdCg, facturador.IdTipoDeFactura);
+                facturador.ApiKey = GenerarApiKey();
             }
             else if (parametros.Modificando)
             {
-                facturador.ValidarQueSonIguales((FacturadorDeSociedadDtm)parametros.registroEnBd,
-                    excepto: new List<string> { nameof(IUsaActiva.Activa), nameof(FacturadorDeSociedadDtm.MapeosJson) });
+                var modificables = new List<string> { nameof(IUsaActiva.Activa), nameof(FacturadorDeSociedadDtm.MapeosJson) };
+                if (EstaRegenerandoLaClave(parametros))
+                {
+                    if (!((FacturadorDeSociedadDtm)parametros.registroEnBd).Activa)
+                        GestorDeErrores.Emitir("No se puede regenerar la clave de un facturador desactivado, actívelo antes");
+                    facturador.ApiKey = GenerarApiKey();
+                    modificables.Add(nameof(FacturadorDeSociedadDtm.ApiKey));
+                }
+                facturador.ValidarQueSonIguales((FacturadorDeSociedadDtm)parametros.registroEnBd, excepto: modificables);
                 //if (parametros.EstaDesactivando(facturador) || parametros.EstaActivando(facturador))
                 //else
                 //    GestorDeErrores.Emitir($"No puede modificar el registro, desactívelo o actívelo");
@@ -135,27 +141,26 @@ namespace GestoresDeNegocio.Terceros
 
         }
 
-        private static string GenerarApiKey(int IdSociedad, int idCg, int idTipoFactura)
+        // Da al facturador una clave nueva: la anterior deja de valer, así que hay que entregar la nueva al sistema externo.
+        // Sólo si está activo (ver AntesDePersistir)
+        public void RegenerarApiKey(int idFacturador)
         {
-            string input = $"{IdSociedad}-{idCg}-{idTipoFactura}";
-            using (SHA256 sha256Hash = SHA256.Create())
-            {
-                byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(input));
-
-                string base64Hash = Convert.ToBase64String(bytes)
-                                           .Replace('+', '-')
-                                           .Replace('/', '_')
-                                           .TrimEnd('=');
-                return base64Hash;
-            }
+            var facturador = LeerRegistroPorId(idFacturador, false, false, false, false);
+            var parametros = new ParametrosDeNegocio(enumTipoOperacion.Modificar);
+            parametros.Parametros[ltrParametrosNeg.RegenerarApiKey] = true;
+            PersistirRegistro(facturador, parametros);
         }
 
-        public static void ValidarApiKey(int IdSociedad, int idCg, int idTipoFactura, string apiKey)
-        {
-            var apikeyGenerada = GestorDeFacturadorDeSociedades.GenerarApiKey(IdSociedad, idCg, idTipoFactura);
-            if (apikeyGenerada != apiKey)
-                GestorDeErrores.Emitir("El apikey indicado no es válido");
-        }
+        private static bool EstaRegenerandoLaClave(ParametrosDeNegocio parametros) =>
+            parametros.Parametros.LeerValor(ltrParametrosNeg.RegenerarApiKey, false);
+
+        // clave aleatoria: no se puede deducir de ningún dato del facturador ni se repite. Es la que se entrega al sistema externo, y
+        // sus peticiones se validan comparándola con la guardada (ver Facturador.ValidarFacturador)
+        private static string GenerarApiKey() =>
+            Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
+                .Replace('+', '-')
+                .Replace('/', '_')
+                .TrimEnd('=');
 
 
         protected override void DespuesDePersistir(FacturadorDeSociedadDtm facturador, ParametrosDeNegocio parametros)
@@ -163,6 +168,9 @@ namespace GestoresDeNegocio.Terceros
             base.DespuesDePersistir(facturador, parametros);
             if (parametros.Insertando)
                 ((SociedadDtm)facturador.DetalleDe(Contexto)).CrearTraza(Contexto, "Se ha añadido un facturador", $"El facturador '{facturador.Nombre(Contexto)}' se  ha sido añadido por el usuario {Contexto.DatosDeConexion.Login}");
+            else
+            if (EstaRegenerandoLaClave(parametros))
+                ((SociedadDtm)facturador.DetalleDe(Contexto)).CrearTraza(Contexto, "Regenerada la clave del facturador", $"La clave del facturador '{facturador.Nombre(Contexto)}' ha sido regenerada por el usuario {Contexto.DatosDeConexion.Login}");
             else
             if (parametros.EstaActivando(facturador) || parametros.EstaDesactivando(facturador))
                 ((SociedadDtm)facturador.DetalleDe(Contexto)).CrearTraza(Contexto, $"{(facturador.Activa ? "Activado " : "Desactivado")} el facturador", $"El facturador '{facturador.Nombre(Contexto)}' ha sido {(facturador.Activa ? "activado" : "desactivado")} por el usuario {Contexto.DatosDeConexion.Login}");

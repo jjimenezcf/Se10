@@ -17,9 +17,7 @@ Este documento describe cómo un sistema externo puede **dar de alta clientes, e
 5. [Estructura del JSON de una factura](#5-estructura-del-json-de-una-factura)
 6. [Estructura del JSON de un cliente](#6-estructura-del-json-de-un-cliente)
 7. [Errores habituales](#7-errores-habituales)
-8. [Herramienta de pruebas: TestFacturador](#8-herramienta-de-pruebas-testfacturador)
-9. [Configuración del facturador en Se10 (apiKey y mapeos)](#9-configuración-del-facturador-en-se10-apikey-y-mapeos)
-10. [Anexo — Funcionamiento interno](#10-anexo--funcionamiento-interno)
+8. [Configuración del facturador en Se10 (apiKey y mapeos)](#8-configuración-del-facturador-en-se10-apikey-y-mapeos)
 
 ---
 
@@ -27,7 +25,7 @@ Este documento describe cómo un sistema externo puede **dar de alta clientes, e
 
 | Concepto | Descripción |
 |---|---|
-| **Url base** | `https://biwe.femdek.com` (producción). Todas las rutas de este manual cuelgan de ella. |
+| **Url base** | La dirección de su instalación de Se10 (en los ejemplos, `https://miempresa.ejemplo.com`). Todas las rutas de este manual cuelgan de ella. |
 | **Sociedad emisora** | La sociedad que factura. Se identifica por su NIF (parámetro `nif` o `nifEmisor`). |
 | **apiKey** | Clave que identifica al *facturador* de la sociedad emisora. La proporciona el administrador de Se10. Es secreta: no debe exponerse en un navegador ni en código cliente público. |
 | **Autenticación** | No hay login ni cookies: cada llamada lleva el `apiKey` en la query string (salvo `epCrearFacturaConGuid` y la descarga, que usan un guid). |
@@ -98,7 +96,7 @@ Respuesta con error (ejemplo):
 ```json
 {
   "estado": "Error",
-  "mensaje": "La sociedad '00811725D' no tiene ningún facturador para el ApiKey 'XXXXXXXX' proporcionado",
+  "mensaje": "La sociedad '00000000T' no tiene ningún facturador para el ApiKey 'XXXXXXXX' proporcionado",
   "consola": "Detalle técnico del error",
   "total": 0,
   "datos": null,
@@ -113,7 +111,7 @@ Respuesta con error (ejemplo):
 
 ## 4. Definición de las llamadas
 
-En los ejemplos: `nif` de la sociedad emisora `00811725D`, `apiKey` `XXXXXXXX`, número de factura `2026-S-123`. Sustituirlos por los valores reales.
+En los ejemplos: `nif` de la sociedad emisora `00000000T`, `apiKey` `XXXXXXXX`, número de factura `2026-S-123`. Sustituirlos por los valores reales.
 
 ### 4.1 Crear un cliente — `epCrearCliente`
 
@@ -122,11 +120,11 @@ Da de alta el cliente al que se va a facturar (o actualiza sus datos si ya exist
 **Petición**
 
 ```
-POST https://biwe.femdek.com/Facturador/epCrearCliente?nif=00811725D&apiKey=XXXXXXXX
+POST https://miempresa.ejemplo.com/Facturador/epCrearCliente?nif=00000000T&apiKey=XXXXXXXX
 Content-Type: application/json
 
 {
-  "NIF": "B73954455",
+  "NIF": "B00000000",
   "Nombre": "Cliente Ejemplo SL",
   "eMail": "administracion@ejemplo.com",
   "Telefono": "915559876",
@@ -147,7 +145,7 @@ Ejemplo de persona física (lleva `Apellidos` y `Nombre` es el nombre de pila):
 
 ```json
 {
-  "NIF": "27485405Z",
+  "NIF": "12345678Z",
   "Nombre": "Juan",
   "Apellidos": "Pérez García",
   "eMail": "juan@ejemplo.com",
@@ -163,12 +161,12 @@ Parámetros de la URL: `nif` (NIF de la sociedad emisora) y `apiKey`. Campos del
 {
   "estado": "Ok",
   "mensaje": null,
-  "consola": "Cliente '(B73954455) Cliente Ejemplo SL' disponible para facturar",
+  "consola": "Cliente '(B00000000) Cliente Ejemplo SL' disponible para facturar",
   "total": 0,
   "datos": {
     "id": 4521,
-    "nif": "B73954455",
-    "nombre": "(B73954455) Cliente Ejemplo SL"
+    "nif": "B00000000",
+    "nombre": "(B00000000) Cliente Ejemplo SL"
   },
   "modoDeAcceso": "Consultor",
   "logout": false
@@ -188,11 +186,11 @@ Crea y emite la factura en una sola llamada. Es el modo recomendado.
 **Petición**
 
 ```
-POST https://biwe.femdek.com/Facturador/epCrearFactura?nif=00811725D&apiKey=XXXXXXXX
+POST https://miempresa.ejemplo.com/Facturador/epCrearFactura?nif=00000000T&apiKey=XXXXXXXX
 Content-Type: application/json
 
 {
-  "NifDelCliente": "B73954455",
+  "NifDelCliente": "B00000000",
   "Nombre": "Prueba del facturador",
   "Descripcion": "Factura por servicios de consultoría y licencia.",
   "Contacto": "Juan",
@@ -258,7 +256,7 @@ Parámetros de la URL: `nif` (NIF de la sociedad emisora) y `apiKey`. Campos del
     "mensaje": "Factura emitida y sometido su envío",
     "guidDeConsultaPdf": "6f9619ff-8b86-d011-b42d-00c04fc964ff",
     "guidDeConsultaXml": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-    "urlDeLaFactura": "https://biwe.femdek.com/FacturaEmt/Consultar?id=456"
+    "urlDeLaFactura": "https://miempresa.ejemplo.com/FacturaEmt/Consultar?id=456"
   },
   "modoDeAcceso": "Consultor",
   "logout": false
@@ -293,7 +291,7 @@ Para cuando el sistema externo quiere reservar la operación antes de enviar el 
 **Paso 1 — Petición: reservar un guid operacional**
 
 ```
-GET https://biwe.femdek.com/Facturador/epSolicitarFacturador?nifEmisor=00811725D&apiKey=XXXXXXXX&peticion=CrearFactura
+GET https://miempresa.ejemplo.com/Facturador/epSolicitarFacturador?nifEmisor=00000000T&apiKey=XXXXXXXX&peticion=CrearFactura
 ```
 
 | Parámetro | Descripción |
@@ -325,7 +323,7 @@ GET https://biwe.femdek.com/Facturador/epSolicitarFacturador?nifEmisor=00811725D
 **Paso 2 — Petición: crear la factura con el guid (sin apiKey)**
 
 ```
-POST https://biwe.femdek.com/Facturador/epCrearFacturaConGuid?nif=00811725D&guid=3fa85f64-5717-4562-b3fc-2c963f66afa6
+POST https://miempresa.ejemplo.com/Facturador/epCrearFacturaConGuid?nif=00000000T&guid=3fa85f64-5717-4562-b3fc-2c963f66afa6
 Content-Type: application/json
 
 { ...mismo JSON de factura que en 4.2... }
@@ -345,13 +343,13 @@ No devuelven el fichero, sino una **url de descarga válida durante 1 hora**.
 **Petición (PDF)**
 
 ```
-GET https://biwe.femdek.com/Facturador/epSolicitarPdf?nif=00811725D&apiKey=XXXXXXXX&numeroFactura=2026-S-123&guid=6f9619ff-8b86-d011-b42d-00c04fc964ff
+GET https://miempresa.ejemplo.com/Facturador/epSolicitarPdf?nif=00000000T&apiKey=XXXXXXXX&numeroFactura=2026-S-123&guid=6f9619ff-8b86-d011-b42d-00c04fc964ff
 ```
 
 **Petición (XML)**
 
 ```
-GET https://biwe.femdek.com/Facturador/epSolicitarXml?nif=00811725D&apiKey=XXXXXXXX&numeroFactura=2026-S-123&guid=7c9e6679-7425-40de-944b-e07fc1f90ae7
+GET https://miempresa.ejemplo.com/Facturador/epSolicitarXml?nif=00000000T&apiKey=XXXXXXXX&numeroFactura=2026-S-123&guid=7c9e6679-7425-40de-944b-e07fc1f90ae7
 ```
 
 | Parámetro | Descripción |
@@ -369,7 +367,7 @@ GET https://biwe.femdek.com/Facturador/epSolicitarXml?nif=00811725D&apiKey=XXXXX
   "mensaje": null,
   "consola": "Url de descarga generada correctamente",
   "total": 0,
-  "datos": "https://biwe.femdek.com/Archivos/epDescargaConGuid?guid=9b2e1a34-1c2d-4e5f-8a9b-0c1d2e3f4a5b&id=789",
+  "datos": "https://miempresa.ejemplo.com/Archivos/epDescargaConGuid?guid=9b2e1a34-1c2d-4e5f-8a9b-0c1d2e3f4a5b&id=789",
   "modoDeAcceso": "Consultor",
   "logout": false
 }
@@ -388,7 +386,7 @@ Notas:
 **Petición**: un `GET` a la url recibida en `datos`, tal cual, sin `apiKey`.
 
 ```
-GET https://biwe.femdek.com/Archivos/epDescargaConGuid?guid=9b2e1a34-1c2d-4e5f-8a9b-0c1d2e3f4a5b&id=789
+GET https://miempresa.ejemplo.com/Archivos/epDescargaConGuid?guid=9b2e1a34-1c2d-4e5f-8a9b-0c1d2e3f4a5b&id=789
 ```
 
 **Respuesta**: no es JSON, es el propio fichero (PDF o XML). El nombre del fichero viene en la cabecera `Content-Disposition`.
@@ -402,7 +400,7 @@ Anula totalmente una factura ya emitida: se crea y emite automáticamente una **
 **Petición**
 
 ```
-POST https://biwe.femdek.com/Facturador/epRectificarPorDe?apiKey=XXXXXXXX&numeroFactura=2026-S-123
+POST https://miempresa.ejemplo.com/Facturador/epRectificarPorDe?apiKey=XXXXXXXX&numeroFactura=2026-S-123
 Content-Type: text/plain
 
 Se ha detectado un error en el NIF del cliente
@@ -431,7 +429,7 @@ Se ha detectado un error en el NIF del cliente
     "mensaje": "Factura emitida y sometido su envío",
     "guidDeConsultaPdf": "1a2b3c4d-5e6f-7890-abcd-ef1234567890",
     "guidDeConsultaXml": "0f1e2d3c-4b5a-6978-fedc-ba0987654321",
-    "urlDeLaFactura": "https://biwe.femdek.com/FacturaEmt/Consultar?id=789"
+    "urlDeLaFactura": "https://miempresa.ejemplo.com/FacturaEmt/Consultar?id=789"
   },
   "modoDeAcceso": "Consultor",
   "logout": false
@@ -475,7 +473,7 @@ Campos de cada línea:
 | `Unidad` | texto | Clave del mapeo `Unidades` (p. ej. `"Unidad"`, `"Hora"`). `null` en comentarios. |
 | `Naturaleza` | texto | Clave del mapeo `Naturalezas` (p. ej. `"Servicios"`). `null` en comentarios. |
 
-> Los valores de `Iva`, `Unidad`, `Naturaleza` e `Irpf` **no son libres**: deben ser claves del mapeo configurado en el facturador de la sociedad ([apartado 9](#9-configuración-del-facturador-en-se10-apikey-y-mapeos)). El administrador de Se10 debe facilitar la lista de claves válidas.
+> Los valores de `Iva`, `Unidad`, `Naturaleza` e `Irpf` **no son libres**: deben ser claves del mapeo configurado en el facturador de la sociedad ([apartado 8](#8-configuración-del-facturador-en-se10-apikey-y-mapeos)). El administrador de Se10 debe facilitar la lista de claves válidas.
 
 ## 6. Estructura del JSON de un cliente
 
@@ -525,41 +523,12 @@ Todos llegan con `estado = "Error"` y el texto en `mensaje`.
 | `El número de factura '…' no tiene el formato esperado 'Año-Serie-Número'` | `numeroFactura` mal formado o sin codificar. |
 | `No se tiene un xml / pdf de la factura '…'` | El documento aún no se ha generado. |
 
-## 8. Herramienta de pruebas: TestFacturador
-
-El proyecto `Pruebas/Facturador/TestFacturador` es una consola que permite probar la API sin escribir JSON a mano. Al arrancar pide la url base, el NIF de la sociedad emisora y el `apiKey` (se recuerdan para la siguiente vez) y muestra:
-
-```
-1. Crear cliente
-2. Crear factura
-3. Definición de las llamadas
-0. Salir
-```
-
-- **1. Crear cliente**: pregunta uno a uno los campos de `epCrearCliente`, enseña la petición y pide confirmación antes de enviarla.
-- **2. Crear factura**: pide el NIF del cliente, envía una factura de ejemplo a `epCrearFactura` y, si se crea, abre un submenú para descargar el XML/PDF, abrir la factura en Se10, rectificarla por datos erróneos o crear un cliente.
-- **3. Definición de las llamadas**: **no llama al servidor**; muestra cómo debe montar un cliente externo cada petición (método, url completa con la url base y el NIF configurados, cabeceras y body) y el JSON que devuelve, es decir, el contenido del [apartado 4](#4-definición-de-las-llamadas) listo para copiar. El `apiKey` siempre se muestra como `XXXXXXXX`, de modo que la salida se puede enviar a un tercero sin exponer la clave. Submenú:
-
-  ```
-  1. Convenciones comunes (formato de respuesta y errores)
-  2. Crear cliente            POST epCrearCliente
-  3. Crear factura (directo)  POST epCrearFactura
-  4. Crear factura (2 pasos)  GET epSolicitarFacturador + POST epCrearFacturaConGuid
-  5. Solicitar PDF            GET epSolicitarPdf
-  6. Solicitar XML            GET epSolicitarXml
-  7. Descargar el fichero     GET epDescargaConGuid
-  8. Rectificar por datos erróneos  POST epRectificarPorDe
-  T. Todas
-  0. Volver al menú principal
-  ```
-
-También hay ficheros `.http` de ejemplo en `SistemaDeElementos/PeticionesTest/`.
-
-## 9. Configuración del facturador en Se10 (apiKey y mapeos)
+## 8. Configuración del facturador en Se10 (apiKey y mapeos)
 
 *Apartado para el administrador de Se10.* Cada sociedad que factura vía API tiene uno o varios **facturadores** (en la ficha de la sociedad), uno por combinación de centro gestor y tipo de factura. Al dar de alta un facturador:
 
-- Se genera su `apiKey` a partir de `IdSociedad + IdCg + IdTipoDeFactura`; es el que se entrega al sistema externo. Si se desactiva el facturador, sus peticiones fallan.
+- Se genera su `apiKey`, una clave aleatoria que es la que se entrega al sistema externo. Si se desactiva el facturador, sus peticiones fallan.
+- Si la clave se pierde o la conoce quien no debe, el icono **Regenerar** de su fila le da otra: la anterior deja de valer al momento y hay que entregar la nueva. Sólo se puede con el facturador activo.
 - Se indica el **JSON de mapeo**, que traduce los códigos que envía el sistema externo a valores de Se10. Se valida al guardar; una clave no reconocida da error.
 
 JSON de mapeo (valor por defecto):
@@ -604,16 +573,3 @@ Sobre `TiposDeVia`:
 - Al validar se comprueba que cada `valor` es una sigla existente del maestro de tipos de vía, y que no hay claves vacías ni repetidas.
 - Es opcional; sin ella el tipo de vía se busca solo por nombre y por sigla.
 - Orden de resolución del `TipoDeVia` en `epCrearCliente` (gana el primero que encuentre): 1) por nombre, 2) por el mapeo `TiposDeVia` (sin distinguir mayúsculas), 3) por sigla. Si no se localiza, error.
-
-## 10. Anexo — Funcionamiento interno
-
-*Información de referencia sobre el backend (`FacturadorController` / `Facturador`); no es necesaria para integrarse.*
-
-1. **Autenticación**: el `apiKey` se valida contra el generado a partir de `IdSociedad + IdCg + IdTipoDeFactura`.
-2. **Registro de la petición**: se crea una fila en `PeticionDeFacturaEmtDtm` con guid propio, fecha y tipo de operación (`enumOperacionFacturador`: `CrearFactura`, `AnularFactura`, `SolicitarPdf`, `SolicitarXml`, `RectificarPorDe`, `CrearCliente`), junto con `GuidDeConsultaPdf` y `GuidDeConsultaXml`. Se registra fuera de la transacción de creación para que, si algo falla, quede anotado el error.
-3. **Creación de la prefactura** a partir del JSON.
-4. **Transición a "Emitida"** (`FAE_Etapa_Emitida`).
-5. **Envío a la AEAT (Verifactu)** si la sociedad lo usa y está activo; si no, se genera solo el PDF.
-6. **Resultado**: `PeticionDeFacturaEmtDto` con `Mensaje` y `NumeroFactura`; el `estado` se decide según el texto de `Mensaje`.
-7. **Errores**: si falla la emisión pero la prefactura ya existe, se confirma igualmente para conservar la trazabilidad.
-8. **Usuario**: cada endpoint se ejecuta internamente como `Administrador`, con transacción y traza propias.

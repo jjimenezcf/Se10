@@ -247,6 +247,10 @@ namespace MVCSistemaDeElementos.Descriptores
             modalDeCreacion.AccionTrasAbrirModal = $"javascript: {enumNameSpaceTs.Terceros}.{enumFunctionTs.Sociedad_InicializarModalParaFacturador}('{modalDeCreacion.IdHtml}')";
 
             var modalDeEdicion = expansor.DescriptorDeEditarRelaciones(Editor.Crud.Contexto, typeof(FacturadorDeSociedadDto), typeof(FacturadorDeSociedadesController), "Consultar facturador", soloConsulta: false);
+            // después de la modal de edición, que es la que hace visible la columna Editar: la acción queda a su derecha
+            gridDeRelacion.IncluirAccionConIcono("Regenerar",
+                $"javascript:{enumNameSpaceTs.Terceros}.{enumFunctionTs.Sociedad_RegenerarApiKey}('{expansor.IdHtmlGridDeRelacion};numeroDeFila')",
+                "/images/menu/Recargar.svg", "Regenerar la clave del facturador");
         }
 
         private void DescriptorDeBuzones()

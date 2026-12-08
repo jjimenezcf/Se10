@@ -1565,7 +1565,51 @@ namespace MVCSistemaDeElementos.Controllers
                     return Content(string.Empty, "text/html; charset=utf-8");
                 }
 
+                // carpeta desde la que se resuelven los enlaces del manual: la del específico de la vista
+                var especifico = MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.FicherosEspecificos(webRoot.WebRootPath, controlador, vista).FirstOrDefault();
+                if (especifico != null)
+                    Response.Headers["X-Manual-Ruta"] = Uri.EscapeDataString(MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.RutaRelativa(webRoot.WebRootPath, especifico));
+
                 return Content(ExtensorDeHtml.SanitizeHtml(ExtensorDeMarkdown.ToHtmlDeTexto(markdown, $"Manual de {(titulo.IsNullOrEmpty() ? vista : titulo)}")), "text/html; charset=utf-8");
+            }
+            catch (Exception e)
+            {
+                // la cabecera sólo admite ASCII
+                Response.Headers["X-Error-Message"] = new string(e.Message.Select(c => c < 128 && !char.IsControl(c) ? c : ' ').ToArray());
+                return Content(string.Empty, "text/html; charset=utf-8");
+            }
+        }
+
+        /// <summary>
+        /// Un manual concreto, para navegar entre ellos desde la modal del manual de una vista: la ruta es relativa a
+        /// wwwroot/ayuda/manuales y sin ruta se devuelve el introductorio. La ruta y el título van en las cabeceras X-Manual-*.
+        /// </summary>
+        [HttpGet]
+        [AllowAnonymous]
+        public ContentResult epManual(string ruta)
+        {
+            try
+            {
+                if (User?.Identity?.IsAuthenticated != true)
+                {
+                    Response.Headers["X-Error-Message"] = "Debe iniciar sesion para ver el manual";
+                    return Content(string.Empty, "text/html; charset=utf-8");
+                }
+
+                var webRoot = HttpContext.RequestServices.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment)) as Microsoft.AspNetCore.Hosting.IWebHostEnvironment;
+                var fichero = MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.FicheroDelManual(webRoot.WebRootPath,
+                    ruta.IsNullOrEmpty() ? MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.ManualIntroductorio : ruta);
+                if (fichero == null)
+                {
+                    Response.Headers["X-Error-Message"] = "No se ha encontrado el manual";
+                    return Content(string.Empty, "text/html; charset=utf-8");
+                }
+
+                var titulo = MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.TituloDelManual(fichero);
+                Response.Headers["X-Manual-Ruta"] = Uri.EscapeDataString(MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.RutaRelativa(webRoot.WebRootPath, fichero));
+                Response.Headers["X-Manual-Titulo"] = Uri.EscapeDataString(titulo);
+                var markdown = MVCSistemaDeElementos.UtilidadesIu.ApiDeManuales.Leer(fichero);
+                return Content(ExtensorDeHtml.SanitizeHtml(ExtensorDeMarkdown.ToHtmlDeTexto(markdown, titulo)), "text/html; charset=utf-8");
             }
             catch (Exception e)
             {

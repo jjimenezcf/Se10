@@ -217,6 +217,7 @@ namespace Utilidades
         Sociedad_InicializarModalParaCrearCuentas,
         Sociedad_InicializarModalParaCrearTarjetas,
         Sociedad_InicializarModalParaFacturador,
+        Sociedad_RegenerarApiKey,
         Sociedad_RecargarGridDeArchivos,
         Sociedad_AbrirAgenda,
         Sociedad_Antes_De_Buscar_CgDocumental,

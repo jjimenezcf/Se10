@@ -17,6 +17,8 @@ namespace GestorDeElementos
         public static readonly string NombreDelFicheroParaTrazarLaConsulta = nameof(NombreDelFicheroParaTrazarLaConsulta);
         public static readonly string AplicarJoin = nameof(AplicarJoin);
         public static readonly string AplicarElOrden = nameof(AplicarElOrden);
+        // modificación de un facturador para darle otra clave (GestorDeFacturadorDeSociedades.RegenerarApiKey)
+        public static readonly string RegenerarApiKey = nameof(RegenerarApiKey);
         public static readonly string IncluirBajas = nameof(IncluirBajas);
         public static readonly string FiltroPorId = nameof(FiltroPorId);
         public static readonly string HayFiltroPorTipo = nameof(HayFiltroPorTipo);

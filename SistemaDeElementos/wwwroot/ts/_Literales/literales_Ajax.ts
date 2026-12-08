@@ -119,6 +119,8 @@ const Ajax = {
         ProcesarOpcionMf: 'epProcesarOpcionMf',
         ProcesarPeticion: 'epProcesarPeticion',
         ManualDeLaVista: 'epManualDeLaVista',
+        Manual: 'epManual',
+        RegenerarApiKey: 'epRegenerarApiKey',
         CrearElementoPorPost: 'epCrearElementoPorPost',
         CrearNodo: 'epCrearNodo',
         PersistirNodo: 'epPersistirNodo',

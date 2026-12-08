@@ -952,8 +952,11 @@ public class ArchivosController : EntidadController<ContextoSe, ArchivoDtm, Arch
     // "¿Cómo se hace...?": robot de la modal del manual de una vista (ApiPreguntasIa.AbrirModalComoSeHace). Se le pasa a la IA del usuario
     // (Géminis, Mistral, Perplexity) el manual de la vista (el específico fusionado con el común, ApiDeManuales.ManualDeLaVista) y la
     // pregunta. El manual se monta aquí a partir del controlador y la vista: no viaja desde el navegador.
+    // Con "manual" (ruta relativa a la carpeta de manuales) se pregunta sobre ese manual, al que se ha navegado desde la modal; si es el
+    // introductorio se puede preguntar por cualquier cosa del sistema: primero se le pide a la IA que elija en el índice los manuales
+    // que hacen falta y luego se le pregunta con ellos (todos juntos no caben en una pregunta).
     [HttpPost]
-    public async Task<JsonResult> epComoSeHace(string controlador, string vista, string titulo, string pregunta)
+    public async Task<JsonResult> epComoSeHace(string controlador, string vista, string titulo, string pregunta, string manual = null)
     {
         var r = new Resultado();
         Contexto.IniciarTraza(GetType().Name + "_" + nameof(epComoSeHace));
@@ -964,11 +967,41 @@ public class ArchivosController : EntidadController<ContextoSe, ArchivoDtm, Arch
                 GestorDeErrores.Emitir("Indique qué quiere saber");
 
             var webRoot = (Microsoft.AspNetCore.Hosting.IWebHostEnvironment)HttpContext.RequestServices.GetService(typeof(Microsoft.AspNetCore.Hosting.IWebHostEnvironment));
-            var manual = ApiDeManuales.ManualDeLaVista(webRoot.WebRootPath, controlador, vista, titulo);
-            if (manual == null)
+            var fichero = manual.IsNullOrEmpty() ? null : ApiDeManuales.FicheroDelManual(webRoot.WebRootPath, manual);
+            var texto = manual.IsNullOrEmpty()
+                ? ApiDeManuales.ManualDeLaVista(webRoot.WebRootPath, controlador, vista, titulo)
+                : fichero == null ? null : ApiDeManuales.Leer(fichero);
+            if (texto == null)
                 GestorDeErrores.Emitir("No hay manuales de ayuda");
 
-            var prompt = $@"Eres el asistente de ayuda de la aplicación 'Sistema de elementos'. El usuario está en la vista '{titulo}'.
+            var iaUsada = ExtensorDeUsuarios.IaUsada(Contexto);
+            using var ia = ExtensorDeIa.CrearIa(iaUsada);
+            try
+            {
+                var sobreTodoElSistema = ApiDeManuales.EsElIntroductorio(manual);
+                if (sobreTodoElSistema)
+                {
+                    var indice = ApiDeManuales.Indice(webRoot.WebRootPath);
+                    var elegidos = await ExtensorDeIa.Preguntar(ia, $@"De la siguiente lista de manuales de una aplicación de gestión, elige los que hacen falta para responder a la pregunta.
+Contesta sólo con sus rutas, una por línea, de la más a la menos útil y como máximo {MaximoDeManualesParaPreguntar}. Los Crud_*.md explican lo común a todas las pantallas.
+
+# MANUALES
+{string.Join("\n", indice.Select(m => $"{m.Ruta} : {m.Titulo}"))}
+
+# PREGUNTA
+{pregunta}");
+                    var rutas = indice.Select(m => (m.Ruta, Posicion: ($"{elegidos}").IndexOf(m.Ruta, StringComparison.OrdinalIgnoreCase)))
+                        .Where(m => m.Posicion >= 0)
+                        .OrderBy(m => m.Posicion)
+                        .Take(MaximoDeManualesParaPreguntar);
+                    texto = string.Join("\n\n---\n\n", new[] { texto }.Concat(rutas.Select(m =>
+                        ApiDeManuales.Leer(ApiDeManuales.FicheroDelManual(webRoot.WebRootPath, m.Ruta)))));
+                }
+
+                var situacion = sobreTodoElSistema
+                    ? "El usuario pregunta sobre cualquier parte de la aplicación."
+                    : $"El usuario está consultando '{titulo}'.";
+                var prompt = $@"Eres el asistente de ayuda de la aplicación 'Sistema de elementos'. {situacion}
 Responde en español a su pregunta usando sólo el manual que se adjunta:
 - Da los pasos concretos, con los nombres de las opciones, menús y campos tal como aparecen en pantalla (en negrita en el manual).
 - Sé breve: sin introducciones ni repetir la pregunta.
@@ -976,15 +1009,11 @@ Responde en español a su pregunta usando sólo el manual que se adjunta:
 - No hables de los apartados de 'Detalle técnico' (nombres de clases, ficheros o endpoints) salvo que la pregunta sea técnica.
 
 # MANUAL
-{manual}
+{texto}
 
 # PREGUNTA
 {pregunta}";
 
-            var iaUsada = ExtensorDeUsuarios.IaUsada(Contexto);
-            using var ia = ExtensorDeIa.CrearIa(iaUsada);
-            try
-            {
                 r.Datos = await ExtensorDeIa.Preguntar(ia, prompt);
             }
             catch (Exception e)
@@ -1005,6 +1034,9 @@ Responde en español a su pregunta usando sólo el manual que se adjunta:
         }
         return new JsonResult(r);
     }
+
+    // Máximo de manuales que se adjuntan, además del introductorio, al preguntar por cualquier cosa del sistema
+    private const int MaximoDeManualesParaPreguntar = 6;
 
     // Máximo de caracteres del documento que se le pasan a la IA en "Pregúntame sobre" (los documentos muy largos se recortan)
     private const int MaximoDeCaracteresParaPreguntar = 100000;

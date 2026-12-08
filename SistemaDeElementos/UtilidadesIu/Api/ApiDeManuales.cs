@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace MVCSistemaDeElementos.UtilidadesIu
 {
@@ -21,6 +22,63 @@ namespace MVCSistemaDeElementos.UtilidadesIu
         public const string CarpetaDeAyuda = "ayuda";
         public const string CarpetaDeManuales = "manuales";
         public const string PrefijoDeLosComunes = "Crud";
+
+        /// <summary>Visión general del sistema, con enlaces a los demás manuales: se abre desde el ? de la modal de un manual</summary>
+        public const string ManualIntroductorio = "Manual introductorio.md";
+
+        // explica cómo se escriben los manuales: no se muestra a los usuarios
+        private const string ManualParaQuienLosEscribe = "LEEME.md";
+
+        // enlaces a la documentación interna (SistemaDeElementos/Documentación), que no se publica con la aplicación
+        private static readonly Regex EnlaceInternoDeUnaRelacion = new Regex(@"[ \t]*·[ \t]*\[[^\]\n]*\]\((\.\./)+Documentaci[^)\n]*\)", RegexOptions.Compiled);
+        private static readonly Regex EnlaceInterno = new Regex(@"\[([^\]\n]*)\]\((\.\./)+Documentaci[^)\n]*\)", RegexOptions.Compiled);
+
+        /// <summary>Texto de un manual sin los enlaces a la documentación que no está en la aplicación</summary>
+        public static string Leer(string fichero) =>
+            EnlaceInterno.Replace(EnlaceInternoDeUnaRelacion.Replace(File.ReadAllText(fichero), ""), "$1").Trim();
+
+        public static bool EsElIntroductorio(string ruta) => string.Equals(ruta, ManualIntroductorio, StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Fichero del manual con esa ruta, relativa a la carpeta de manuales (p. ej. Venta/FacturasEmt/CrudFacturasEmt.md);
+        /// null si no existe, no es un markdown, se sale de la carpeta o es el que no se muestra a los usuarios.
+        /// </summary>
+        public static string FicheroDelManual(string webRootPath, string ruta)
+        {
+            if (string.IsNullOrWhiteSpace(ruta))
+                return null;
+            var raiz = Path.GetFullPath(RutaDeManuales(webRootPath));
+            var fichero = Path.GetFullPath(Path.Combine(raiz, ruta));
+            if (!fichero.StartsWith(raiz + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                || !fichero.EndsWith(".md", StringComparison.OrdinalIgnoreCase)
+                || Path.GetFileName(fichero).Equals(ManualParaQuienLosEscribe, StringComparison.OrdinalIgnoreCase)
+                || !File.Exists(fichero))
+                return null;
+            return fichero;
+        }
+
+        /// <summary>Ruta del manual relativa a la carpeta de manuales, con las barras de una url</summary>
+        public static string RutaRelativa(string webRootPath, string fichero) =>
+            Path.GetRelativePath(RutaDeManuales(webRootPath), fichero).Replace('\\', '/');
+
+        /// <summary>Primer título (# ...) del manual; si no tiene, el nombre del fichero</summary>
+        public static string TituloDelManual(string fichero) =>
+            File.ReadLines(fichero).FirstOrDefault(l => l.StartsWith("# "))?.Substring(2).Trim() ?? Path.GetFileNameWithoutExtension(fichero);
+
+        /// <summary>Todos los manuales que se le pueden mostrar a un usuario, salvo el introductorio: su ruta relativa y su título</summary>
+        public static List<(string Ruta, string Titulo)> Indice(string webRootPath)
+        {
+            var raiz = RutaDeManuales(webRootPath);
+            if (!Directory.Exists(raiz))
+                return new List<(string, string)>();
+
+            return Directory.GetFiles(raiz, "*.md", SearchOption.AllDirectories)
+                .Where(f => !Path.GetFileName(f).Equals(ManualParaQuienLosEscribe, StringComparison.OrdinalIgnoreCase)
+                            && !EsElIntroductorio(Path.GetFileName(f)))
+                .OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
+                .Select(f => (RutaRelativa(webRootPath, f), TituloDelManual(f)))
+                .ToList();
+        }
 
         /// <summary>
         /// Vista con la que se pide el manual de las páginas de consulta por guid (acción Consultar de EntidadController), que se abren
@@ -96,7 +154,7 @@ namespace MVCSistemaDeElementos.UtilidadesIu
 
             var partes = new List<string>();
             if (especificos.Count > 0)
-                partes.AddRange(especificos.Select(f => File.ReadAllText(f).Trim()));
+                partes.AddRange(especificos.Select(Leer));
             else if (!esConsultaPorGuid)
                 partes.Add($"# {(string.IsNullOrWhiteSpace(titulo) ? vista : titulo)}\n\n> Esta vista aún no tiene manual propio " +
                            $"(ayuda/manuales/[módulo]/{controlador}/{vista}.md). A continuación se describe el funcionamiento común a todas las vistas.");
@@ -105,7 +163,7 @@ namespace MVCSistemaDeElementos.UtilidadesIu
             {
                 if (!esConsultaPorGuid)
                     partes.Add("# Funcionamiento común de las vistas");
-                partes.AddRange(comunes.Select(f => File.ReadAllText(f).Trim()));
+                partes.AddRange(comunes.Select(Leer));
             }
 
             return string.Join("\n\n---\n\n", partes);

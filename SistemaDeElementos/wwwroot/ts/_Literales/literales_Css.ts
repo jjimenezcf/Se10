@@ -340,6 +340,8 @@ const ltrCss = {
         FadeIn: 'fade-in',
         // robot verde de la IA en la cabecera de la modal del manual de una vista (CrudModal.css), a la izquierda de la ×
         BotonIa: 'boton-ia-de-modal',
+        // ? (o flecha de volver) a la izquierda del robot, para navegar entre los manuales (CrudModal.css)
+        BotonAyuda: 'boton-ayuda-de-modal',
         MostrarDireccion: {
             Css: 'modal-mostrar-direccion',
             Dialogo: 'modal-mostrar-direccion-dialogo',

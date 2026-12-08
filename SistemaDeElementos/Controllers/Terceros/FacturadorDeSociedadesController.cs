@@ -1,4 +1,5 @@
-﻿using ServicioDeDatos;
+﻿using System;
+using ServicioDeDatos;
 using Gestor.Errores;
 using Microsoft.AspNetCore.Mvc;
 using GestorDeElementos;
@@ -29,6 +30,29 @@ namespace MVCSistemaDeElementos.Controllers
         public JsonResult epBorrarRelacionPorId(int id, string parametrosJson) =>
         ApiController.BorrarPorId(new GestorDeFacturadorDeSociedades(Contexto, Contexto.Mapeador), id, parametrosJson, HttpContext, AntesDeEjecutar_BorrarPorId);
                 
+        // icono de la fila del facturador en la edición de la sociedad (Terceros.Sociedad_RegenerarApiKey)
+        public JsonResult epRegenerarApiKey(int id, string parametrosJson)
+        {
+            var r = new Resultado();
+            var gestor = GestorDeFacturadorDeSociedades.Gestor(Contexto, Contexto.Mapeador);
+            var tran = gestor.IniciarTransaccion();
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(gestor.Contexto, gestor.Mapeador, HttpContext);
+                gestor.RegenerarApiKey(id);
+                r.Estado = enumEstadoPeticion.Ok;
+                r.Mensaje = "Clave regenerada: entregue la nueva al sistema que factura";
+                gestor.Commit(tran);
+            }
+            catch (Exception e)
+            {
+                gestor.Rollback(tran);
+                ApiController.PrepararError(e, r, "No se ha podido regenerar la clave.");
+            }
+
+            return new JsonResult(r);
+        }
+
         protected override IEnumerable<FacturadorDeSociedadDto> LeerElementos(int posicion, int cantidad, List<ClausulaDeFiltrado> filtros, List<ClausulaDeOrdenacion> orden, Dictionary<string, object> opcionesDeMapeo)
         {
             ApiDeDetalles.ValidarUsaDetalleDe(enumNegocio.Sociedad, typeof(FacturadorDeSociedadDtm));

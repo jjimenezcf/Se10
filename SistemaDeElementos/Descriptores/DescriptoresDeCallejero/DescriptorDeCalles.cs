@@ -204,7 +204,6 @@ namespace MVCSistemaDeElementos.Descriptores
                       <script src=¨../../js/{RutaBase}/ApiCallejero.js?v={System.DateTime.Now.Ticks}¨></script>
                       <script src=¨../../js/{RutaBase}/GestorDeMapas.js?v={System.DateTime.Now.Ticks}¨></script>
                       <script src=¨../../js/{RutaBase}/Calles.js?v={System.DateTime.Now.Ticks}¨></script>
-                      <script type=¨text/javascript¨ src=¨https://maps.googleapis.com/maps/api/js?key=AIzaSyBuOc8GEU0OqoW6L99Un7CPBXviRfCUFS0¨></script>
                       <script>
                          try {{      
                            {RutaBase}.CrearCrudDeCalles('{Mnt.IdHtml}','{Creador.IdHtml}','{Editor.IdHtml}', '{Borrado.IdHtml}') 

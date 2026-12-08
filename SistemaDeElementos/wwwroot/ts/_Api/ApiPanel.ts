@@ -295,7 +295,14 @@
         documento.head.appendChild(script);
     }
 
-    export async function RenderizarMarkdown(panel: HTMLDivElement, url: string) {
+    export async function RenderizarMarkdown(panel: HTMLDivElement, url: string,
+        opciones?: {
+            // recibe la respuesta del servidor cuando no trae error (p. ej. para leer sus cabeceras)
+            alResponder?: (respuesta: Response) => void,
+            alCargar?: (documento: Document) => void,
+            // devuelve true si se encarga del enlace; si no, se abre en otra pestaña
+            alPulsarEnlace?: (destino: string) => boolean
+        }) {
         const response = await fetch(url);
 
         const errorMessage = response.headers.get('X-Error-Message');
@@ -305,6 +312,7 @@
         }
 
         const html = await response.text();
+        opciones?.alResponder?.(response);
         panel.innerHTML = '';
         panel.style.overflow = 'hidden';
         const iframe = document.createElement('iframe');
@@ -314,6 +322,7 @@
             if (!documento)
                 return;
             DibujarDiagramasMermaid(documento);
+            opciones?.alCargar?.(documento);
             documento.addEventListener('click', (evento: MouseEvent) => {
                 const enlace = (evento.target as HTMLElement)?.closest('a') as HTMLAnchorElement;
                 if (!enlace)
@@ -324,7 +333,7 @@
                     const id = decodeURIComponent(destino.substring(1));
                     documento.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
-                else if (destino !== '')
+                else if (destino !== '' && !opciones?.alPulsarEnlace?.(destino))
                     window.open(enlace.href, '_blank', 'noopener');
             });
         };

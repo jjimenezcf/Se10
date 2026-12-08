@@ -44,34 +44,6 @@ namespace GestorDeMapas {
 
     type NivelBusqueda = typeof ltrDireccionEstructurada[keyof typeof ltrDireccionEstructurada];
 
-    export function VisualizarMapaConGoogle(mapa: HTMLDivElement, pais: string, provincia: string, municipio: string, zona: string, tipoDeVia: string, calle: string, cp: string) {
-        let posicion = `${tipoDeVia} ${calle}${(IsNullOrEmpty(zona) ? "" : "," + zona)}${(IsNullOrEmpty(cp) ? "" : "," + cp)}, ${municipio}, ${provincia}, ${pais}`;
-
-        var geocoder = new google.maps.Geocoder();
-        // GeocoderStatus.OK pasa a ser GeocoderStatus.OK (sigue igual)
-        // pero el callback ahora recibe GeocoderResult[] | null y GeocoderStatus
-        geocoder.geocode({ address: posicion }, function (results, status) {
-            if (status === google.maps.GeocoderStatus.OK && results && results.length > 0) {
-                var mapOptions: google.maps.MapOptions = {
-                    center: results[0].geometry.location,
-                    mapTypeId: google.maps.MapTypeId.ROADMAP as string
-                };
-                // google.maps.Map sigue igual
-                let map = new google.maps.Map(mapa, mapOptions);
-                map.fitBounds(results[0].geometry.viewport);
-
-                // google.maps.Marker sigue igual pero está deprecado en favor de AdvancedMarkerElement
-                // Para no romper nada lo dejamos como está
-                var markerOptions: google.maps.MarkerOptions = {
-                    position: results[0].geometry.location,
-                    title: posicion
-                };
-                var marker = new google.maps.Marker(markerOptions);
-                marker.setMap(map);
-            }
-        });
-    }
-
     export function MostrarFrameGoogleMaps(panel: HTMLDivElement, pais: string, provincia: string, municipio: string, zona: string, tipoDeVia: string, calle: string, cp: string) {
         const direccionCompleta = ComponerDireccion(tipoDeVia, calle, zona, municipio, provincia, cp, pais);
         const encodedDireccion = encodeURIComponent(direccionCompleta);

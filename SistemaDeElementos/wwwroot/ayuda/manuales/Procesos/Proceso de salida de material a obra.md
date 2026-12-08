@@ -1,8 +1,8 @@
 # Proceso de salida de material a obra
 
 Cómo sale material de un almacén a la obra de un expediente y cómo vuelve lo que sobra. El negocio es **Salidas de obra**
-(`enumNegocio.SalidaObra`, prefijo DSO). El flujo detallado por estados está en `wwwroot/ayuda/procesos/SalidaObra/SalidaObra_DSO_General.md`
-y la ayuda de la pantalla en `wwwroot/ayuda/manuales/Logistica/SalidasDeObra/CrudSalidasDeObra.md`.
+(prefijo DSO).
+La pantalla se explica en [Salidas de obra](../Logistica/SalidasDeObra/CrudSalidasDeObra.md).
 
 ## 1. Visión general
 
@@ -66,7 +66,7 @@ entrada en el almacén al precio de salida de la línea.
 ### Paso 5. Cerrar
 
 *DSO: Cerrar* (o automáticamente al servirlo todo con la opción *Servir*). Una salida cerrada no se toca: lo que sobre después se devolverá
-con un documento de devolución de obra (**por hacer**).
+con una [devolución de obra](../Logistica/DevolucionesDeObra/CrudDevolucionesDeObra.md).
 
 ## 4. Marcha atrás
 
@@ -87,9 +87,3 @@ Cuando el periodo está cerrado o el preasiento contabilizado hay que hacer una 
 
 Con variación de existencias no se preasienta (se cuadra en el cierre contable). En el expediente, lo servido menos lo devuelto al precio de
 salida suma en los **gastos** y se ve en el apartado *Entregas de almacén*.
-
-## 6. Lo que falta
-
-- **Documento de devolución de obra**: para devolver material de una salida ya cerrada o en un periodo cerrado.
-- El precio de salida guardado en la línea no se actualiza si un movimiento anterior insertado después cambia el precio medio (el barrido
-  recalcula el movimiento, no la línea).

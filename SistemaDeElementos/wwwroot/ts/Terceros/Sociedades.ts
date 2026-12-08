@@ -563,6 +563,25 @@
         //const modal: HTMLDivElement = document.getElementById(idModal) as HTMLDivElement;
     }
 
+    // Icono de la fila de un facturador: le da una clave nueva (la anterior deja de valer). El servidor exige que esté activo.
+    export function Sociedad_RegenerarApiKey(parametros: string) {
+        const [idGrid, fila] = parametros.split(';');
+        if (!confirm('La clave actual dejará de valer y habrá que entregar la nueva al sistema que factura. ¿Desea regenerarla?'))
+            return;
+
+        const edicion = Crud.crudMnt.crudDeEdicion;
+        const grid = document.getElementById(idGrid) as HTMLDivElement;
+        const controlador = grid.getAttribute(atGridDeDetalle.controlador);
+        const idFacturador = edicion.Expansor_ObtenerIdDeLaRelacion(idGrid, Numero(fila));
+
+        ApiDePeticiones.EjecutarAccion(edicion, controlador, Ajax.EndPoint.RegenerarApiKey, idFacturador, new Array<Parametro>(), new Array<Parametro>())
+            .then((peticion) => {
+                MensajesSe.Info(peticion.resultado.mensaje);
+                edicion.RecargarGridDeRelacion(grid, edicion.CrudDeMnt.IdNegocio, edicion.ElementoEditado.Id);
+            })
+            .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
+    }
+
     // El CG documental donde se crean los lotes contables ha de ser de la sociedad que se está editando
     export function Sociedad_Antes_De_Buscar_CgDocumental(filtros: Array<ClausulaDeFiltrado>, parametros: Array<Parametro>) {
         filtros.push(new ClausulaDeFiltrado(ltrPropiedades.Elemento.ConCg.IdSociedadDelCg, literal.filtro.criterio.igual, crudDeSociedad.crudDeEdicion.Id.toString()));

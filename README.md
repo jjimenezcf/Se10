@@ -2,7 +2,7 @@
 
 Aplicación web ASP.NET Core 10 de gestión empresarial modular. Incluye funcionalidades de contabilidad, expedientes, facturación, logística (almacenes, compras, ventas de material y obra), guarderías, gestión documental, firma digital XAdES, OCR, envío/lectura de correo y cola de trabajos en background.
 
-> **¿Qué hace SE10?** Para una descripción funcional del sistema (el motor parametrizable, el mapa de módulos, la logística, la IA integrada, la facturación electrónica...) lee el [Manual introductorio de SE10](SistemaDeElementos/Documentaci%C3%B3n/Manuales/Manual%20introductorio.md).
+> **¿Qué hace SE10?** Para una descripción funcional del sistema (el motor parametrizable, el mapa de módulos, la logística, la IA integrada, la facturación electrónica...) lee el [Manual introductorio de SE10](SistemaDeElementos/wwwroot/ayuda/manuales/Manual%20introductorio.md).
 
 ## Requisitos previos
 

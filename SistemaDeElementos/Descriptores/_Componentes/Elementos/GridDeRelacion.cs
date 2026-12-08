@@ -18,7 +18,9 @@ namespace MVCSistemaDeElementos.Descriptores
         public string titulo { get; set; }
         public int tamano { get; set; }
         public bool visible { get; set; }
-
+        // si se indica, la acción de la fila se pinta con esta imagen (con la ayuda como title) en vez de con su título
+        public string icono { get; set; }
+        public string ayuda { get; set; }
     }
 
     public class GridDeRelacion : ControlHtml
@@ -216,17 +218,23 @@ namespace MVCSistemaDeElementos.Descriptores
             var columnas = "";
             foreach (var accion in acciones)
             {
-                var columna = RenderColumnaAccion(accion.titulo, accion.accion, accion.tamano, accion.visible);
+                var columna = RenderColumnaAccion(accion);
                 columnas = $"{columnas}{Environment.NewLine}{columna}";
             }
             return columnas;
         }
 
-        private string RenderColumnaAccion(string titulo, string accion, int tamano, bool visible = true)
+        /// <summary>Añade a las filas una acción propia, con un icono, a la derecha de las que ya tengan</summary>
+        public void IncluirAccionConIcono(string titulo, string accion, string icono, string ayuda) =>
+            acciones.Add(new ColumnaAccion { titulo = titulo, accion = accion, icono = icono, ayuda = ayuda, tamano = 50, visible = true });
+
+        private string RenderColumnaAccion(ColumnaAccion columnaAccion)
         {
-            var clasesCss = $"{(visible ? enumCssGrid.ColumnaAccion.Render() : enumCssGrid.ColumnaOculta.Render())}";
+            var titulo = columnaAccion.titulo;
+            var clasesCss = $"{(columnaAccion.visible ? enumCssGrid.ColumnaAccion.Render() : enumCssGrid.ColumnaOculta.Render())}";
+            var icono = columnaAccion.icono.IsNullOrEmpty() ? "" : $"icono='{columnaAccion.icono}' ayuda='{columnaAccion.ayuda}'";
             var columna = @$"
-                <div scope='col' id='[{nameof(IdHtml)}]-{titulo.ToLower()}' class='{enumCssDiv.Th.Render()} {clasesCss}' propiedad='{titulo}' columna-accion=true tamano-fijo='{tamano}' accion = ¨{accion}¨>
+                <div scope='col' id='[{nameof(IdHtml)}]-{titulo.ToLower()}' class='{enumCssDiv.Th.Render()} {clasesCss}' propiedad='{titulo}' columna-accion=true tamano-fijo='{columnaAccion.tamano}' accion = ¨{columnaAccion.accion}¨ {icono}>
                    
                 </div>
             ";

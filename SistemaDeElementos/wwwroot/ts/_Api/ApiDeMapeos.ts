@@ -992,6 +992,15 @@ namespace MapearAlGrid {
             ? ApiControl.CrearRef(ltrPropiedades.Elemento.DarDeBaja, accion.replace(ltrEventos.ModalEdicion.DarDeAlta, ltrEventos.ModalEdicion.DarDeBaja), false)
             : ApiControl.CrearRef(mostrar == 'propiedad' ? columnaCabecera.propiedad : valor, accion, false);
         if (Definido(a)) {
+            if (!IsNullOrEmpty(columnaCabecera.icono)) {
+                const imagen = document.createElement('img') as HTMLImageElement;
+                imagen.src = columnaCabecera.icono;
+                imagen.alt = columnaCabecera.propiedad;
+                imagen.style.width = imagen.style.height = '18px';
+                a.textContent = '';
+                a.title = columnaCabecera.ayuda;
+                a.append(imagen);
+            }
             a.style.textAlign = celdaDelTd.style.textAlign;
             celdaDelTd.append(a);
         }
