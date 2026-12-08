@@ -257,7 +257,7 @@ namespace ModeloXml.eFactura.Facturae322
             return new LegalEntityType
             {
                 CorporateName = factura.Sociedad(contexto).RazonSocial,
-                TradeName = factura.Sociedad(contexto).Nombre,
+                TradeName = factura.Sociedad(contexto).Nombre.Left(40), // el esquema Facturae admite como máximo 40 caracteres (TextMax40Type)
                 RegistrationData = new RegistrationDataType
                 {
                     Book = datosSociedad.Libro.ToString(),
