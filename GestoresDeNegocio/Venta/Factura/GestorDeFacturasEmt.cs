@@ -1188,11 +1188,10 @@ namespace GestoresDeNegocio.Ventas
             var facturaFirmada = ServidorDocumental.DescargarArchivo(Contexto, idFirmado, false, true);
             var password = ApiDeCertificados.LeerPasswordDeCertificado(Contexto, certificados[0].Id);
             RespuestaDeFace respuesta;
-            string url;
+            string url = ParametrosDelSii.FAE_UrlDeFace;
             using (var certificado = ApiDeCertificados.ObtenerCertificado(Contexto, certificados[0].Id, password))
             {
-                var cliente = new ClienteFace(ParametrosDelSii.FAE_UrlDeFace, certificado.X509Certificado);
-                url = ParametrosDelSii.FAE_UrlDeFace;
+                var cliente = new ClienteFace(url, certificado.X509Certificado);
                 respuesta = cliente.EnviarFactura(sociedad.eMail, facturaFirmada, $"Fac-{factura.Referencia}.xml");
             }
 
