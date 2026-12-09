@@ -1025,6 +1025,7 @@ namespace Utilidades
         public const string Fae_GenerarUbl = "generar-ubl";
         public const string Fae_SincronizarConAeat = "sicronizar-con-la-aeat";
         public const string Fae_AnadirCobro = "anadir-cobro-mf";
+        public const string Fae_EnviarAFace = "enviar-a-face";
 
 
         public const string Rem_Fae_Cargar = "cargar-remesa";

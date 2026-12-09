@@ -400,7 +400,8 @@ const ltrMenus = {
                 GenerarPreasieto: 'generar-preasiento',
                 GenerarUbl: 'generar-ubl',
                 CambiarDatos: 'cambiar-datos-fae',
-                AnadirCobro: 'anadir-cobro-mf'
+                AnadirCobro: 'anadir-cobro-mf',
+                EnviarAFace: 'enviar-a-face'
             },
             RemesasFae: {
                 Imprimir: 'abrir-imprimir',

@@ -91,6 +91,7 @@
 
             if (this.InfoSelector.Cantidad !== 1) return;
             this.ActualizarOpcionAnadirCobro(peticion.resultado.datos);
+            this.ActualizarOpcionEnviarAFace(peticion.resultado.datos);
         }
 
         public AplicarModoAccesoAlElemento(elemento: Elemento): void {
@@ -101,6 +102,7 @@
             // DespuesDeLeerFilaSeleccionada, así que hay que reevaluar la opción aquí también
             if (this.InfoSelector.Cantidad !== 1) return;
             this.ActualizarOpcionAnadirCobro(elemento.Registro);
+            this.ActualizarOpcionEnviarAFace(elemento.Registro);
         }
 
         private ActualizarOpcionAnadirCobro(elemento: any) {
@@ -113,6 +115,11 @@
             const hayPendiente: boolean = ObtenerPropiedad(elemento, ltrPropiedades.Venta.FacturaEmt.Cobro.Pendiente, 0) > 0;
 
             ApiDeMenuFlotante.BloquearOpcionDeMenuSi(this.ContenedorMenuIndividual, ltrMenus.eventosDeMf.Venta.FacturasEmt.AnadirCobro, ltrMenus.enumOrigen.crud, !(esCobrable && hayPendiente));
+        }
+
+        // "Enviar a FACe": sólo facturas emitidas a una administración (con centro administrativo, es decir, con DIR3)
+        private ActualizarOpcionEnviarAFace(elemento: any) {
+            ApiDeMenuFlotante.BloquearOpcionDeMenuSi(this.ContenedorMenuIndividual, ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace, ltrMenus.enumOrigen.crud, !Venta.SePuedeEnviarAFace(elemento));
         }
 
         protected SiguientePropiedadDeAgrupacionDeFichas(actual: string): string {
@@ -650,6 +657,7 @@
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.CambiarDatos, ltrMenus.enumOrigen.edicion);
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.Rectificativa, ltrMenus.enumOrigen.edicion);
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.CopiarLa, ltrMenus.enumOrigen.edicion);
+                ApiDeMenuFlotante.BloquearOpcionDeMenu(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace, ltrMenus.enumOrigen.edicion);
 
                 if (this._estaComunicandose) {
                     MensajesSe.Info('La factura está comunicándose a la Aeat');
@@ -665,6 +673,8 @@
 
             ApiDeMenuFlotante.DesbloquearOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.CambiarDatos, ltrMenus.enumOrigen.edicion,
                 this._esPrefactura && this.EsInterventor && !esRectificativa && !estaRectificada);
+
+            ApiDeMenuFlotante.BloquearOpcionDeMenuSi(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace, ltrMenus.enumOrigen.edicion, !Venta.SePuedeEnviarAFace(this.Registro));
 
             //Si NO es una prefactura
             if (!this._esPrefactura) {
@@ -855,7 +865,7 @@
                 this.RecargarGridDeTrazas()
                 return true;
             }
-            if (opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.GenerarUbl) {
+            if (opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.GenerarUbl || opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace) {
                 this.RecargarArchivos();
                 this.RecargarGridDeTrazas()
                 return true;
@@ -913,6 +923,17 @@
 
 
 
+    }
+
+    // se puede enviar a FACe una factura emitida, no cancelada ni comunicándose con la AEAT, que tenga centro administrativo (DIR3)
+    export function SePuedeEnviarAFace(elemento: any): boolean {
+        if (!Definido(elemento)) return false;
+        const etapas: Array<string> = ObtenerPropiedad(elemento, ltrPropiedades.Venta.FacturaEmt.Etapas, false);
+        const estaEmitida: boolean = EstaElEnumerado(etapas, enumEtapasDeFacturaEmt, enumEtapasDeFacturaEmt.FAE_Etapa_Emitida);
+        const estaCancelada: boolean = ObtenerPropiedad(elemento, ltrPropiedades.Elemento.EstaCancelada, false);
+        const estaComunicandose: boolean = ObtenerPropiedad(elemento, ltrPropiedades.Venta.FacturaEmt.EstaComunicandose, false);
+        const tieneCentro: boolean = ObtenerPropiedad(elemento, ltrPropiedades.Venta.FacturaEmt.IdCentroAdministrativo, 0) > 0;
+        return estaEmitida && tieneCentro && !estaCancelada && !estaComunicandose;
     }
 
     export function NavegarARelacionesDeFae(opcion: string, datosDeEntrada: Parametros, idRestrictor: string): boolean {

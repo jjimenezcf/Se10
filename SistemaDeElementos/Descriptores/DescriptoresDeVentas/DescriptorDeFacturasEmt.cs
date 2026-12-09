@@ -70,6 +70,7 @@ namespace MVCSistemaDeElementos.Descriptores
             Mnt.IncluirMfDeRelacion($"<li id='{menuDeRelaciones}.{enumNegocio.Contrato}' accion-menu='{eventosDeMf.Fae_IrAContrato}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>{enumNegocio.Contrato.Plural()}</li>");
 
             DescriptorDeEdicion<FacturaEmtDto>.IncluirMfIndividual(Mnt.OpcionesPorElemento, $"<li id='{menuIndividual}.{eventosDeMf.Fae_AnadirCobro}' accion-menu='{eventosDeMf.Fae_AnadirCobro}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Gestor, false)}>Añadir cobro</li>");
+            DescriptorDeEdicion<FacturaEmtDto>.IncluirMfIndividual(Mnt.OpcionesPorElemento, $"<li id='{menuIndividual}.{eventosDeMf.Fae_EnviarAFace}' accion-menu='{eventosDeMf.Fae_EnviarAFace}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Gestor, false)}>Enviar a FACe</li>");
 
             Editor.IncluirMfIndividual("Hacer rectificativa", eventosDeMf.Fae_Rectificativa, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Interventor);
             Editor.IncluirMfIndividual("Cambiar vencimiento", eventosDeMf.Fae_CambiarVencimiento, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Interventor);
@@ -88,6 +89,7 @@ namespace MVCSistemaDeElementos.Descriptores
             //    Editor.IncluirMfIndividual("Generar preasiento", eventosDeMf.Fae_GenerarPreasiento, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Administrador);
 
             Editor.IncluirMfIndividual("Generar Ubl", eventosDeMf.Fae_GenerarUbl, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Administrador);
+            Editor.IncluirMfIndividual("Enviar a FACe", eventosDeMf.Fae_EnviarAFace, enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Gestor);
 
             if (Contexto.SePuedeParametrizar())
             {

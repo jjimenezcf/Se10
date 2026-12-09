@@ -136,6 +136,7 @@ namespace ltrPropiedades {
             eMail: 'email',
             IdParteTr: 'IdParteTr',
             UsaCentroAdministrativo: 'UsaCentroAdministrativo',
+            IdCentroAdministrativo: 'IdCentroAdministrativo',
             CentroAdministrativo: 'CentroAdministrativo',
             EstaComunicandose: 'EstaComunicandose',
             tipo: {

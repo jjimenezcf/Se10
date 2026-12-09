@@ -237,6 +237,8 @@ namespace MVCSistemaDeElementos.Controllers
                 case eventosDeMf.Fae_GenerarUbl:
                     Resultado resultado = GenerarUbl(parametros);
                     return resultado;
+                case eventosDeMf.Fae_EnviarAFace:
+                    return new Resultado { Mensaje = ((GestorDeFacturasEmt)_GestorDeElementos).EnviarAFace(parametros) };
                 case eventosDeMf.Fae_CopiarLa:
                     var ids = (List<int>)parametros[ltrParametrosEp.ids];
                     if (ids.Count != 1)

@@ -95,7 +95,9 @@ namespace ServicioDeDatos.Ventas
         [Description("Indica la versión de Ubl que se va a usar (2.1 o 2.5)")]
         FAE_UBL_VERSION,
         [Description("Lista de ids de las naturalezas de las líneas de factura que se declaran en el modelo 233 de guarderías")]
-        GUARDERIA_NATURALEZAS_DEL_MODELO233
+        GUARDERIA_NATURALEZAS_DEL_MODELO233,
+        [Description("Indica la Url del servicio web de FACe para proveedores al que se envían las facturas (pruebas o producción)")]
+        FAE_URL_FACE
     }
 
     public static class UblVersiones
@@ -138,6 +140,12 @@ namespace ServicioDeDatos.Ventas
         /// Prefijo del endpoint de producción de validación no verifactu.
         /// </summary>
         public const string ProdNoVerifactu = @"https://www2.agenciatributaria.gob.es/wlpl/TIKE-CONT/ValidarQRNoVerifactu";
+
+        /// <summary>
+        /// Servicio web de FACe para proveedores: pruebas y producción.
+        /// </summary>
+        public const string TestFace = @"https://se-face-webservice.redsara.es/facturasspp2";
+        public const string ProdFace = @"https://webservice.face.gob.es/facturasspp2";
     }
 
     public static class ParametrosDelSii
@@ -164,6 +172,10 @@ namespace ServicioDeDatos.Ventas
         public static string SII_URLDeValidarQrNoVerifactu => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.FAE_URL_GenerarQRNoVerifactu
             , crearParametro: true
             , valorPorDefecto: EndpointsDe.TestNoVerifactu).Valor;
+
+        public static string FAE_UrlDeFace => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.FAE_URL_FACE
+            , crearParametro: true
+            , valorPorDefecto: EndpointsDe.TestFace).Valor;
 
         public static string SSII_Implantacion => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.SII_SSII_IMPLANTACION, crearParametro: true, valorPorDefecto: ltrParametrosDelSii.Pendiente).Valor;
         public static string SSII_NIF => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.SII_SSII_NIF, crearParametro: true, valorPorDefecto: "B02682953").Valor;

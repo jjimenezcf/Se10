@@ -5,6 +5,7 @@ using GestorDeElementos.Extensores;
 using GestoresDeNegocio.Contabilidad;
 using GestoresDeNegocio.Entorno;
 using GestoresDeNegocio.SistemaDocumental;
+using GestoresDeNegocio.Terceros;
 using GestoresDeNegocio.Venta.Factura;
 using Microsoft.EntityFrameworkCore;
 using ModeloDeDto;
@@ -1154,6 +1155,82 @@ namespace GestoresDeNegocio.Ventas
             GestorDeErrores.Emitir($"Fichero Uml generado", GestorDeErrores.enumCodigoDeError.MensajeInformativo);
         }
 
+
+        /// <summary>
+        /// Presenta en FACe la Facturae firmada de una factura emitida a una administración (con centro administrativo).
+        /// La respuesta queda en una traza de la factura y la petición y la respuesta se anexan como xml.
+        /// </summary>
+        public string EnviarAFace(Dictionary<string, object> parametros)
+        {
+            if (!parametros.ContieneClave(ltrParametrosEp.ids)) GestorDeErrores.Emitir("No se ha indicado la factura a enviar a FACe");
+            var ids = (List<int>)parametros[ltrParametrosEp.ids];
+            if (ids.Count != 1) GestorDeErrores.Emitir("Debe indicar una única factura a enviar a FACe");
+
+            var factura = Contexto.SeleccionarPorId<FacturaEmtDtm>(ids[0]);
+            if (!factura.EstaEnLaEtapa(enumEtapasDeFacturasEmt.FAE_Etapa_Emitida))
+                GestorDeErrores.Emitir($"La factura {factura.Referencia} no está emitida: sólo se envían a FACe facturas en la etapa de emitida");
+            if (!factura.TieneCentroAdministrativo(Contexto))
+                GestorDeErrores.Emitir($"La factura {factura.Referencia} no tiene centro administrativo (códigos DIR3): no se puede enviar a FACe");
+
+            var idFirmado = Contexto.Set<FirmadoDtm>().Where(f => f.IdOriginal == factura.IdArchivo).Select(f => f.IdFirmado).FirstOrDefault();
+            if (factura.IdArchivo.Entero() == 0 || idFirmado == 0)
+                GestorDeErrores.Emitir($"La factura {factura.Referencia} no tiene la Facturae firmada: no se puede enviar a FACe");
+
+            var idSociedad = factura.Cg(Contexto).IdSociedad;
+            var sociedad = Contexto.SeleccionarPorId<SociedadDtm>(idSociedad);
+            if (sociedad.eMail.IsNullOrEmpty())
+                GestorDeErrores.Emitir($"La sociedad {sociedad.Expresion} no tiene correo: FACe lo necesita para notificar los cambios de estado de la factura");
+
+            var certificados = GestorDeVinculos.RegistrosVinculados<CertificadoDtm>(Contexto, enumNegocio.Sociedad, enumNegocio.Certificado, idSociedad);
+            if (certificados.Count != 1)
+                GestorDeErrores.Emitir($"La sociedad {sociedad.Expresion} ha de tener un único certificado vinculado para firmar el envío a FACe (tiene {certificados.Count})");
+
+            var facturaFirmada = ServidorDocumental.DescargarArchivo(Contexto, idFirmado, false, true);
+            var password = ApiDeCertificados.LeerPasswordDeCertificado(Contexto, certificados[0].Id);
+            RespuestaDeFace respuesta;
+            string url;
+            using (var certificado = ApiDeCertificados.ObtenerCertificado(Contexto, certificados[0].Id, password))
+            {
+                var cliente = new ClienteFace(ParametrosDelSii.FAE_UrlDeFace, certificado.X509Certificado);
+                url = ParametrosDelSii.FAE_UrlDeFace;
+                respuesta = cliente.EnviarFactura(sociedad.eMail, facturaFirmada, $"Fac-{factura.Referencia}.xml");
+            }
+
+            RegistrarEnvioAFace(factura, url, respuesta);
+
+            if (!respuesta.Correcta)
+                GestorDeErrores.Emitir($"FACe ha rechazado la factura {factura.Referencia}:{Environment.NewLine}{respuesta.Resumen()}");
+
+            return $"Factura {factura.Referencia} presentada en FACe{(url.Contains("se-face") ? " (entorno de pruebas)" : "")}. Número de registro: {respuesta.NumeroRegistro}";
+        }
+
+        // log provisional del envío: traza con el resultado y la petición/respuesta anexadas a la factura
+        private void RegistrarEnvioAFace(FacturaEmtDtm factura, string url, RespuestaDeFace respuesta)
+        {
+            var trans = Contexto.IniciarTransaccion();
+            try
+            {
+                factura.CrearTraza(Contexto, respuesta.Correcta ? "Enviada a FACe" : "Rechazada por FACe", $"Servicio: {url}{Environment.NewLine}{respuesta.Resumen()}");
+
+                var marca = DateTime.Now.ToString("yyyyMMddHHmmss");
+                foreach (var (nombre, contenido) in new[] { ("Peticion", respuesta.PeticionXml), ("Respuesta", respuesta.RespuestaXml) })
+                {
+                    var ruta = Path.Combine(GestorDeVariables.RutaDeDescarga, $"Face-{nombre}-{factura.Referencia}-{marca}.xml");
+                    File.WriteAllText(ruta, contenido ?? "", Encoding.UTF8);
+                    ServidorDocumental.AnexarArchivo(Contexto, enumNegocio.FacturaEmitida, factura.Id, ruta, sanitizar: false, validarPermisosDelElemento: false);
+                }
+                Contexto.Commit(trans);
+            }
+            catch (Exception e)
+            {
+                Contexto.Rollback(trans);
+                Contexto.AnotarExcepcion(e);
+                // la factura ya está en FACe: que no se pierda el resultado aunque falle el log
+                if (respuesta.Correcta)
+                    GestorDeErrores.Emitir($"La factura se ha presentado en FACe pero no se ha podido guardar el resultado ({e.Message}).{Environment.NewLine}{respuesta.Resumen()}");
+                throw;
+            }
+        }
 
         private static void GenerarUbl(ContextoSe contexto, FacturaEmtDtm factura, bool esCopia)
         {
