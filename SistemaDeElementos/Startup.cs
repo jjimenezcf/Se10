@@ -105,7 +105,6 @@ public class Startup
 
 
         services.AddCorsPolicy(Configuracion);
-        services.AddControllersWithViews().AddRazorRuntimeCompilation();
         services.AddHostedService<BackgroundCola_II>();
         //services.AddHostedService<MonitorBackgroundCola>();
 
