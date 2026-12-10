@@ -153,6 +153,74 @@ namespace Utilidades
         }
 
 
+        public static string Render(this enumCssArbolDeMenu clase)
+        {
+            switch (clase)
+            {
+                case enumCssArbolDeMenu.MenuContenido: return "menu-contenido";
+                case enumCssArbolDeMenu.MenuOpcion: return "menu-opcion";
+            }
+            throw new Exception($"No se ha definido que renderizar para la clase {clase}");
+        }
+
+        public static string Render(this enumCssFavoritos clase)
+        {
+            switch (clase)
+            {
+                case enumCssFavoritos.Icono: return "favorito-icono";
+                case enumCssFavoritos.IconoDelNegocio: return "icono-del-negocio";
+                case enumCssFavoritos.IconoDePapelera: return "icono-de-papelera";
+                case enumCssFavoritos.OpcionEnlace: return "favoritos-opcion-enlace";
+                case enumCssFavoritos.OpcionImagen: return "favoritos-opcion-img";
+            }
+            throw new Exception($"No se ha definido que renderizar para la clase {clase}");
+        }
+
+        public static string Render(this enumCssPanelDeControl clase)
+        {
+            switch (clase)
+            {
+                case enumCssPanelDeControl.Pagina: return "pagina";
+                case enumCssPanelDeControl.Cabecera: return "cabecera";
+                case enumCssPanelDeControl.Pie: return "pie";
+                case enumCssPanelDeControl.SinCapaDeBloqueo: return "sin-capa-de-bloqueo";
+                case enumCssPanelDeControl.PanelDeGraficas: return "panel-graficas";
+                case enumCssPanelDeControl.CabeceraMenu: return "cabecera-menu";
+                case enumCssPanelDeControl.CabeceraSeparador: return "cabecera-separador";
+                case enumCssPanelDeControl.ContenedorMenuDerecho: return "contenedor-menu-derecho-cabecera";
+                case enumCssPanelDeControl.ChinchetaMenu: return "chincheta-menu";
+                case enumCssPanelDeControl.BotonDeMenu: return "btn-menu";
+                case enumCssPanelDeControl.Icono: return "fa-icono";
+                case enumCssPanelDeControl.BotonMisFiltros: return "btn-mis-filtros";
+                case enumCssPanelDeControl.BotonUltimosRegistros: return "btn-ultimos-registros";
+                case enumCssPanelDeControl.BotonUltimosAccesos: return "btn-ultimos-accesos";
+                case enumCssPanelDeControl.BotonFavoritos: return "btn-favoritos";
+                case enumCssPanelDeControl.BotonAbout: return "btn-about";
+                case enumCssPanelDeControl.MenuOculto: return "menu-pnlctr-oculto";
+                case enumCssPanelDeControl.MenuMisFiltros: return "contenedor-menu-misfiltros";
+                case enumCssPanelDeControl.MenuUltimosRegistros: return "contenedor-menu-ultimos-registros";
+                case enumCssPanelDeControl.MenuUltimosAccesos: return "contenedor-menu-ultimos-accesos";
+                case enumCssPanelDeControl.MenuFavoritos: return "contenedor-menu-favoritos";
+                case enumCssPanelDeControl.MenuAbout: return "contenedor-menu-about";
+                case enumCssPanelDeControl.OpcionMisFiltros: return "opc-menu-misfiltros";
+                case enumCssPanelDeControl.SubmenuMisFiltros: return "submenu-misfiltros";
+                case enumCssPanelDeControl.OpcionIa: return "opc-menu-prc-ia";
+                case enumCssPanelDeControl.SubmenuIa: return "submenu-ia";
+                case enumCssPanelDeControl.OpcionResetearDashboard: return "opc-menu-prc-resetear-dashboard";
+                case enumCssPanelDeControl.OpcionVerifactu: return "opc-menu-prc-verfactu";
+                case enumCssPanelDeControl.OpcionLogout: return "opc-menu-prc-logout";
+                case enumCssPanelDeControl.PieMensaje: return "pie-mensaje";
+                case enumCssPanelDeControl.PieMensajeHistorial: return "pie-mensaje-contenedor-hitorial";
+                case enumCssPanelDeControl.PieMensajeContenedor: return "pie-mensaje-contenedor";
+                case enumCssPanelDeControl.PieMensajeBorrado: return "pie-mensaje-contenedor-borrado";
+                case enumCssPanelDeControl.PieMensajeAyuda: return "pie-mensaje-contenedor-ayuda";
+                case enumCssPanelDeControl.PieConexion: return "pie-conexion";
+                case enumCssPanelDeControl.PieConexionDatos: return "pie-conexion-datos";
+                case enumCssPanelDeControl.PieConexionUsuario: return "pie-conexion-usuario";
+            }
+            throw new Exception($"No se ha definido que renderizar para la clase {clase}");
+        }
+
         public static string Render(this enumCssDeSemaforo semaforo)
         {
             switch (semaforo)

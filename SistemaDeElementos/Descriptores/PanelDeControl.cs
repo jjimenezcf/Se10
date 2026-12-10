@@ -139,19 +139,19 @@ namespace MVCSistemaDeElementos.Descriptores
         {
             var paginaDeConsulta = claseAdicional == enumCssCuerpo.CuerpoSoloConsulta.Render();
             var pagina = $@"
-            <div class='pagina'>
-                  <div id='cabecera-de-pagina' class='cabecera'>
+            <div class='{enumCssPanelDeControl.Pagina.Render()}'>
+                  <div id='cabecera-de-pagina' class='{enumCssPanelDeControl.Cabecera.Render()}'>
                     {(paginaDeConsulta ? RenderCabeceraDeConsulta(contexto) : RenderCabeceraDePagina(contexto))}
                   </div>
                   <div id='cuerpo-de-pagina'  class='{enumCssCuerpo.Cuerpo.Render()}{(claseAdicional.IsNullOrEmpty() ? "" : $" {claseAdicional}")}'>
                     {cuerpo}
                   </div>
-                  <div id = 'pie-de-pagina' class='pie'>                     
+                  <div id = 'pie-de-pagina' class='{enumCssPanelDeControl.Pie.Render()}'>                     
                     {RenderPieDePagina(contexto)}
                   </div>
             </div>
 
-            <div id='CapaDeBloqueo' class='sin-capa-de-bloqueo'>
+            <div id='CapaDeBloqueo' class='{enumCssPanelDeControl.SinCapaDeBloqueo.Render()}'>
                <span id=""TextoContador""></span>
             </div>
             ";
@@ -161,16 +161,16 @@ namespace MVCSistemaDeElementos.Descriptores
         private static string RenderCabeceraDePagina(ContextoSe contexto)
         {
             var cabeceraDePagina = $@"
-             <div class='cabecera-menu'>
+             <div class='{enumCssPanelDeControl.CabeceraMenu.Render()}'>
 
                 <img id='id-chincheta-menu'
                     src='/images/menu/chincheta.svg' alt='fijar menú' title='fijar el menú'
-                    class='chincheta-menu'
+                    class='{enumCssPanelDeControl.ChinchetaMenu.Render()}'
                     onclick='ArbolDeMenu.AlternarChincheta()' />
 
                <img id ='id-menu'
                     src='/images/menu/bars-solid.svg' alt='desplegar menú' 
-                    class='btn-menu fa-icono'
+                    class='{enumCssPanelDeControl.BotonDeMenu.Render()} {enumCssPanelDeControl.Icono.Render()}'
                     modal-menu='id-modal-menu'
                     onclick='ArbolDeMenu.MostrarMenu()'
                     menu-abierto='false' />  
@@ -179,9 +179,9 @@ namespace MVCSistemaDeElementos.Descriptores
                     onclick='ArbolDeMenu.MostrarMenu()'
                     readonly />
             </div>
-            <div class='cabecera-separador'></div>
+            <div class='{enumCssPanelDeControl.CabeceraSeparador.Render()}'></div>
             <!-- Button Container: Favoritos & About -->
-            <div class='contenedor-menu-derecho-cabecera'>
+            <div class='{enumCssPanelDeControl.ContenedorMenuDerecho.Render()}'>
                 <!-- Mis filtros Button -->
                 {MenuDeMisFiltros(contexto)}
                 <!-- Elementos favoritos Button -->
@@ -203,18 +203,18 @@ namespace MVCSistemaDeElementos.Descriptores
         private static string RenderCabeceraDeConsulta(ContextoSe contexto)
         {
             var cabeceraDePagina = $@"
-             <div class='cabecera-menu'>
+             <div class='{enumCssPanelDeControl.CabeceraMenu.Render()}'>
                <img id ='id-menu'
                     src='/images/menu/bars-solid.svg' alt='desplegar menú' 
-                    class='btn-menu fa-icono'
+                    class='{enumCssPanelDeControl.BotonDeMenu.Render()} {enumCssPanelDeControl.Icono.Render()}'
                     modal-menu='id-modal-menu'
                     menu-abierto='false' />    
 
                 <input id='id-producto' type='text' value='Sistema de elementos' 
                        readonly />
             </div>
-            <div class='cabecera-separador'></div>
-            <div class='contenedor-menu-derecho-cabecera'>
+            <div class='{enumCssPanelDeControl.CabeceraSeparador.Render()}'></div>
+            <div class='{enumCssPanelDeControl.ContenedorMenuDerecho.Render()}'>
             </div> 
             ";
 
@@ -223,8 +223,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
         private static string MenuDeUltimosRegistros(ContextoSe contexto)
         {
-            var menu = CabeceraDeMenu(id: "opcion-registros", clase: "btn-ultimos-registros", onclick: "EntornoSe.MostarUltimosRegistros()", imagen: "UltimosRegistros.png", ayuda: "últimos registros") +
-                 $@"<div id='contenedor-menu-ultimos-registros'  class='menu-pnlctr-oculto contenedor-menu-ultimos-registros' >     
+            var menu = CabeceraDeMenu(id: "opcion-registros", clase: enumCssPanelDeControl.BotonUltimosRegistros.Render(), onclick: "EntornoSe.MostarUltimosRegistros()", imagen: "UltimosRegistros.png", ayuda: "últimos registros") +
+                 $@"<div id='contenedor-menu-ultimos-registros'  class='{enumCssPanelDeControl.MenuOculto.Render()} {enumCssPanelDeControl.MenuUltimosRegistros.Render()}' >     
                       {ltrPanelDeControl.UltimosRegistros}            
                     </div>";
 
@@ -247,12 +247,12 @@ namespace MVCSistemaDeElementos.Descriptores
             foreach (var negocio in negocios)
             {
                 var icono = misfiltros.First(f => f.Negocio == negocio).Enumerado.Icono();
-                li = li + $"<li class='opc-menu-misfiltros' title='filtros definidos para: {negocio}'>" +
-                              $"<a href='#' class='favoritos-opcion-enlace'>" +
-                                $"<img src='/images/menu/{icono}' class='favoritos-opcion-img' alt='{negocio}'/>" +
+                li = li + $"<li class='{enumCssPanelDeControl.OpcionMisFiltros.Render()}' title='filtros definidos para: {negocio}'>" +
+                              $"<a href='#' class='{enumCssFavoritos.OpcionEnlace.Render()}'>" +
+                                $"<img src='/images/menu/{icono}' class='{enumCssFavoritos.OpcionImagen.Render()}' alt='{negocio}'/>" +
                                 negocio +
                               "</a>" +
-                              $"<ul class='submenu-misfiltros'>" +
+                              $"<ul class='{enumCssPanelDeControl.SubmenuMisFiltros.Render()}'>" +
                                 "[filtrosPorNegocio]" +
                               "</ul>" +
                            "</li>";
@@ -265,8 +265,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
                 li = li.Replace("[filtrosPorNegocio]", innerHtml);
             }
-            var menu = CabeceraDeMenu(id: "opcion-mis-filtros", clase: "btn-mis-filtros", onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostarMisFiltros}()", imagen: "MisFiltros.png", ayuda: "mis filtros") +
-                $@"                   <div id='contenedor-menu-misfiltros' class='menu-pnlctr-oculto contenedor-menu-misfiltros' >
+            var menu = CabeceraDeMenu(id: "opcion-mis-filtros", clase: enumCssPanelDeControl.BotonMisFiltros.Render(), onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostarMisFiltros}()", imagen: "MisFiltros.png", ayuda: "mis filtros") +
+                $@"                   <div id='contenedor-menu-misfiltros' class='{enumCssPanelDeControl.MenuOculto.Render()} {enumCssPanelDeControl.MenuMisFiltros.Render()}' >
                                       <ul id='misfiltros-menu-1'>
                                        {li}
                                       </ul>
@@ -276,8 +276,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
         // la lista se pide al desplegar el menú (ver EntornoSe.MostrarElementosFavoritos): la página se cachea por usuario y aquí quedaría anticuada
         private static string MenuDeElementosFavoritos() =>
-            CabeceraDeMenu(id: "opcion-elementos-favoritos", clase: "btn-ultimos-registros", onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostrarElementosFavoritos}()", imagen: "MisFavoritos.svg", ayuda: "elementos favoritos") +
-            @"<div id='contenedor-menu-elementos-favoritos' class='menu-pnlctr-oculto contenedor-menu-ultimos-registros'>
+            CabeceraDeMenu(id: "opcion-elementos-favoritos", clase: enumCssPanelDeControl.BotonUltimosRegistros.Render(), onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostrarElementosFavoritos}()", imagen: "MisFavoritos.svg", ayuda: "elementos favoritos") +
+            $@"<div id='contenedor-menu-elementos-favoritos' class='{enumCssPanelDeControl.MenuOculto.Render()} {enumCssPanelDeControl.MenuUltimosRegistros.Render()}'>
                  <ul id='elementos-favoritos-menu-1'></ul>
               </div>";
 
@@ -288,7 +288,7 @@ namespace MVCSistemaDeElementos.Descriptores
             var opcionHtml =
             $@"<li  title=¨{filtro.Enumerado.Singular()}: {filtro.Nombre}¨>{Environment.NewLine}" +
             $@"  <a>{Environment.NewLine}" +
-            $@"    <input id='{idHtml}' type='button' class='menu-opcion' value='{filtro.Nombre}' " +
+            $@"    <input id='{idHtml}' type='button' class='{enumCssArbolDeMenu.MenuOpcion.Render()}' value='{filtro.Nombre}' " +
             $@"     onclick=¨{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.AbrirVista}('{filtro.Url.Split('/')[0]}', '{filtro.Url.Split('/')[1]}', 'MiFiltro={filtro.Id}',event)¨ />{Environment.NewLine}" +
             $@"  </a>" +
             $@"</li>{Environment.NewLine}";
@@ -313,29 +313,29 @@ namespace MVCSistemaDeElementos.Descriptores
             }
 
             iasOpciones =
-                "<li class='opc-menu-prc-ia' title='Seleccione la IA que desea usar'>" +
+                "<li class='{enumCssPanelDeControl.OpcionIa.Render()}' title='Seleccione la IA que desea usar'>" +
                    "<a href='#'>IA</a>" +
-                   "<ul class='submenu-ia'>" +
+                   "<ul class='{enumCssPanelDeControl.SubmenuIa.Render()}'>" +
                       iasOpciones +
                    "</ul>" +
                 "</li>";
 
             // Opción DashBoard: icono papelera via CSS (igual que el resto del menú)
             var opcionDashboard =
-                $"<li class='opc-menu-prc-resetear-dashboard' title='Resetear el panel de control'>" +
+                $"<li class='{enumCssPanelDeControl.OpcionResetearDashboard.Render()}' title='Resetear el panel de control'>" +
                 $"<a href='#' onclick='{enumNameSpaceTs.PanelDeControl}.{enumFunctionTs.ResetearDashBoard}(); return false'>" +
                 "DashBoard" +
                 "</a>" +
                 "</li>";
 
-            var menu = CabeceraDeMenu(id: "opcion-about", clase: "btn-about", onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostarOcultarAbout}()", imagen: "About.png", ayuda: "información y cerrar") +
-                $@"                <div id='contenedor-menu-about' class='menu-pnlctr-oculto contenedor-menu-about' >
+            var menu = CabeceraDeMenu(id: "opcion-about", clase: enumCssPanelDeControl.BotonAbout.Render(), onclick: $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.MostarOcultarAbout}()", imagen: "About.png", ayuda: "información y cerrar") +
+                $@"                <div id='contenedor-menu-about' class='{enumCssPanelDeControl.MenuOculto.Render()} {enumCssPanelDeControl.MenuAbout.Render()}' >
                                     <ul id='about-menu-1'>
                                        {opcionDashboard}
                                        {iasOpciones}
                                         <hr>
-                                       {CrearOpcion("Veri*fatu", $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.DescargarDeclaracionResponsable}()", "Descargar declaración responsable", claseLi: "opc-menu-prc-verfactu")}
-                                       {CrearOpcion("Logout", $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.Logout}()", "Cerrar sesión", claseLi: "opc-menu-prc-logout")}
+                                       {CrearOpcion("Veri*fatu", $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.DescargarDeclaracionResponsable}()", "Descargar declaración responsable", claseLi: enumCssPanelDeControl.OpcionVerifactu.Render())}
+                                       {CrearOpcion("Logout", $"{enumNameSpaceTs.EntornoSe}.{enumFunctionTs.Logout}()", "Cerrar sesión", claseLi: enumCssPanelDeControl.OpcionLogout.Render())}
                                    </ul>
                                </div>";
             return menu;
@@ -343,8 +343,8 @@ namespace MVCSistemaDeElementos.Descriptores
 
         private static string MenuDeUltimosAccesos(ContextoSe contexto)
         {
-            var menu = CabeceraDeMenu(id: "opcion-ultimos", clase: "btn-ultimos-accesos", onclick: "EntornoSe.MostarUltimosAccesos()", imagen: "UltimosAccesos3.png", ayuda: "últimos accesos") +
-                 $@"<div id='contenedor-menu-ultimos-accesos'  class='menu-pnlctr-oculto contenedor-menu-ultimos-accesos' >     
+            var menu = CabeceraDeMenu(id: "opcion-ultimos", clase: enumCssPanelDeControl.BotonUltimosAccesos.Render(), onclick: "EntornoSe.MostarUltimosAccesos()", imagen: "UltimosAccesos3.png", ayuda: "últimos accesos") +
+                 $@"<div id='contenedor-menu-ultimos-accesos'  class='{enumCssPanelDeControl.MenuOculto.Render()} {enumCssPanelDeControl.MenuUltimosAccesos.Render()}' >     
                       {ltrPanelDeControl.UltimosMenusAccedidos}            
                     </div>";
 
@@ -374,8 +374,8 @@ namespace MVCSistemaDeElementos.Descriptores
                 : "";
 
             var url = ApiDeArchivos.SolicitarDescargarArchivo(enumNegocio.Usuario, contexto.Usuario.Id, contexto.Usuario.IdArchivo.Entero());
-            var menu = CabeceraDeMenu(id: "opcion-favoritos", clase: "btn-favoritos", onclick: "EntornoSe.MostarOcultarFavoritos()", imagen: "Favoritos.png", ayuda: "mis datos") +
-                $@"<div id='contenedor-menu-favoritos'  class='menu-pnlctr-oculto contenedor-menu-favoritos' >
+            var menu = CabeceraDeMenu(id: "opcion-favoritos", clase: enumCssPanelDeControl.BotonFavoritos.Render(), onclick: "EntornoSe.MostarOcultarFavoritos()", imagen: "Favoritos.png", ayuda: "mis datos") +
+                $@"<div id='contenedor-menu-favoritos'  class='{enumCssPanelDeControl.MenuOculto.Render()} {enumCssPanelDeControl.MenuFavoritos.Render()}' >
                         <ul id='favoritos-menu-1'>
                            {CrearOpcion($"Datos de {contexto.Usuario.Nombre}", "EntornoSe.MiUsuario()", "Cambiar datos del usuario", imagen: url)}
                            {CrearOpcion("Cambiar contraseña", "EntornoSe.CambiarPassword()", "Cambiar mi contraseña en el SE", imagen: "Candado.svg")}
@@ -400,8 +400,8 @@ namespace MVCSistemaDeElementos.Descriptores
         {
             var esDescarga = imagen.StartsWith($"/{enumControladoresSistemaDocumental.Archivos}/{enumAccionesSistemaDocumental.epDescargarThumsnail}");
 
-            var img = imagen.IsNullOrEmpty() ? "" : $"<img src= {(esDescarga ? imagen : $"'/images/menu/{imagen}'")} class='favoritos-opcion-img' alt='{opcion}'>";
-            var claseEnlace = imagen.IsNullOrEmpty() ? "" : "class='favoritos-opcion-enlace' ";
+            var img = imagen.IsNullOrEmpty() ? "" : $"<img src= {(esDescarga ? imagen : $"'/images/menu/{imagen}'")} class='{enumCssFavoritos.OpcionImagen.Render()}' alt='{opcion}'>";
+            var claseEnlace = imagen.IsNullOrEmpty() ? "" : "class='{enumCssFavoritos.OpcionEnlace.Render()}' ";
             return $@"<li {(nombre.IsNullOrEmpty()
                 ? ""
                 : $"name='{nombre}' ")}{(claseLi.IsNullOrEmpty() ? ""
@@ -412,39 +412,39 @@ namespace MVCSistemaDeElementos.Descriptores
         private static string RenderPieDePagina(ContextoSe contexto)
         {
             var piePagina = $@"
-            <div class='pie-mensaje'>
-                <div class='pie-mensaje-contenedor-hitorial'>
+            <div class='{enumCssPanelDeControl.PieMensaje.Render()}'>
+                <div class='{enumCssPanelDeControl.PieMensajeHistorial.Render()}'>
                     <img id='id-abrir-historial'
                          src='/images/menu/bars-solid.svg'
-                         class='btn-menu fa-icono'
+                         class='{enumCssPanelDeControl.BotonDeMenu.Render()} {enumCssPanelDeControl.Icono.Render()}'
                          modal-menu='id-modal-historial'
                          onclick='MensajesSe.MostrarMensajes()'
                          historial-abierto='false' />
                 </div>
-                <div class='pie-mensaje-contenedor'>
+                <div class='{enumCssPanelDeControl.PieMensajeContenedor.Render()}'>
                     <input id='Mensaje' readonly value='' />
                 </div>
-                <div class='pie-mensaje-contenedor-borrado'>
+                <div class='{enumCssPanelDeControl.PieMensajeBorrado.Render()}'>
                     <img id='id-borrar-mensaje'
                          src='/images/menu/papelera.svg'
                          style='width:32px; height:22px; '
-                         class='btn-menu'
+                         class='{enumCssPanelDeControl.BotonDeMenu.Render()}'
                          onclick='MensajesSe.Sacar()' />
                 </div>
-                <div class='pie-mensaje-contenedor-ayuda'>
+                <div class='{enumCssPanelDeControl.PieMensajeAyuda.Render()}'>
                     <img id='id-manual-de-la-vista'
                          src='/images/menu/ayuda.svg'
                          style='width:32px; height:22px; '
-                         class='btn-menu'
+                         class='{enumCssPanelDeControl.BotonDeMenu.Render()}'
                          title='Manual de esta vista'
                          onclick='ApiDeArchivos.MostrarManualDeLaVista()' />
                 </div>
             </div>
-            <div class='pie-conexion'>
-                <div class='pie-conexion-datos'>
+            <div class='{enumCssPanelDeControl.PieConexion.Render()}'>
+                <div class='{enumCssPanelDeControl.PieConexionDatos.Render()}'>
                     <input id='i-pie-conexion-datos' readonly value='{contexto.DatosDeConexion.ServidorWeb} - {contexto.DatosDeConexion.ServidorBd}.{contexto.DatosDeConexion.Bd}' />
                 </div>
-                <div class='pie-conexion-usuario'>
+                <div class='{enumCssPanelDeControl.PieConexionUsuario.Render()}'>
                     <input id='i-pie-conexion-usuario' readonly value='Version:{contexto.DatosDeConexion.Version} - Usuario: {contexto.DatosDeConexion.Login}' />
                 </div>
             </div>
@@ -455,10 +455,10 @@ namespace MVCSistemaDeElementos.Descriptores
 
         private static string RenderCuerpo()
         {
-            return @"
-            <div id='panel-graficas' class='panel-graficas'></div>
+            return $@"
+            <div id='panel-graficas' class='{enumCssPanelDeControl.PanelDeGraficas.Render()}'></div>
             <script>
-                window.addEventListener('load', function() { PanelDeControl.Inicializar(); });
+                window.addEventListener('load', function() {{ PanelDeControl.Inicializar(); }});
             </script>";
         }
     }

@@ -42,7 +42,7 @@ namespace SistemaDeElementos.Controllers.Entorno
                     List<ArbolDeMenuDto> menu = ((GestorDeArbolDeMenu)_GestorDeElementos).LeerArbolDeMenu(DatosDeConexion.Login);
                     var menuHtml =
                     @$"
-                    <ul id='id_menuraiz' class=¨menu-contenido¨>
+                    <ul id='id_menuraiz' class=¨{enumCssArbolDeMenu.MenuContenido.Render()}¨>
                        {RenderOpcionesMenu(menu, procesadas, idMenuPadre: 0, estructuraPlana: Contexto.DatosDeConexion.EsClienteWeb)}
                     </ul>
                     ";
@@ -93,7 +93,7 @@ namespace SistemaDeElementos.Controllers.Entorno
             <li>
                 <a style=¨display: flex; padding-top: 2px;padding-bottom: 2px;¨>
                   <img src=¨/images/menu/{funcion.Icono}¨ style=¨margin-top: 6px;margin-right: 0px; width: 20px; height: 20px;¨ alt=¨{funcion.Nombre}¨ />
-                  <input id='{funcion.Id}' type='button' class='menu-opcion' value='{funcion.Nombre}' style=¨padding-left: 3px;¨ onclick =¨ArbolDeMenu.MenuPulsado('{idMenuHtml}')¨ />
+                  <input id='{funcion.Id}' type='button' class='{enumCssArbolDeMenu.MenuOpcion.Render()}' value='{funcion.Nombre}' style=¨padding-left: 3px;¨ onclick =¨ArbolDeMenu.MenuPulsado('{idMenuHtml}')¨ />
                 </a>
                 <ul id=¨{idMenuHtml}¨ name=¨menu¨ menu-padre=¨{idMenuPadreHtml}¨ menu-plegado=¨true¨>
                   subMenuHtml
@@ -111,7 +111,7 @@ namespace SistemaDeElementos.Controllers.Entorno
             $@"<li  title=¨{funcion.Descripcion}¨>{Environment.NewLine}" +
             $@"  <a style=¨display: flex; padding-top: 2px;padding-bottom: 2px;¨>{Environment.NewLine}" +
             $@"    <img src=¨/images/menu/{funcion.Icono}¨ style=¨margin-top: 6px;margin-right: 0px; width: 20px; height: 20px;¨  alt=¨{funcion.Nombre}¨/>" +
-            $@"    <input id='{idHtml}' type='button' class='menu-opcion' value='{funcion.Nombre}' style=¨padding-left: 3px;¨ onclick =¨{enumNameSpaceTs.ArbolDeMenu}.OpcionSeleccionada('{idHtml}','{funcion.VistaMvc.Controlador}','{funcion.VistaMvc.Accion}','{funcion.Parametros}', event)¨ />{Environment.NewLine}" +
+            $@"    <input id='{idHtml}' type='button' class='{enumCssArbolDeMenu.MenuOpcion.Render()}' value='{funcion.Nombre}' style=¨padding-left: 3px;¨ onclick =¨{enumNameSpaceTs.ArbolDeMenu}.OpcionSeleccionada('{idHtml}','{funcion.VistaMvc.Controlador}','{funcion.VistaMvc.Accion}','{funcion.Parametros}', event)¨ />{Environment.NewLine}" +
             $@"  </a>" +
             $@"</li>{Environment.NewLine}";
 
@@ -126,7 +126,7 @@ namespace SistemaDeElementos.Controllers.Entorno
             $@"<li  title=¨{negocio.Singular()}: {nombre}¨>{Environment.NewLine}" +
             $@"  <a style=¨display: flex; padding-top: 2px;padding-bottom: 2px;¨>{Environment.NewLine}" +
             $@"    <img src=¨/images/menu/{icono}¨ style=¨margin-top: 6px;margin-right: 0px; width: 20px; height: 20px;¨  alt=¨{referencia}¨/>" +
-            $@"    <input id='{idHtml}' type='button' class='menu-opcion' value='{referencia}' style=¨padding-left: 3px;¨ onclick =¨{enumNameSpaceTs.ArbolDeMenu}.UrlSeleccionada('{url}', event)¨ />{Environment.NewLine}" +
+            $@"    <input id='{idHtml}' type='button' class='{enumCssArbolDeMenu.MenuOpcion.Render()}' value='{referencia}' style=¨padding-left: 3px;¨ onclick =¨{enumNameSpaceTs.ArbolDeMenu}.UrlSeleccionada('{url}', event)¨ />{Environment.NewLine}" +
             $@"  </a>" +
             $@"</li>{Environment.NewLine}";
 
@@ -286,11 +286,11 @@ namespace SistemaDeElementos.Controllers.Entorno
             return
             $@"<li title=""{hint}"">" +
             $@"  <a style=""display: flex; padding-top: 2px;padding-bottom: 2px;"">" +
-            $@"    <span class=""favorito-icono"" title=""Quitar de favoritos"" id-negocio=""{idNegocio}"" id-elemento=""{favorito.IdElemento}"" onclick=""{enumNameSpaceTs.EntornoSe}.QuitarFavorito(this, event)"">" +
-            $@"      <img class=""icono-del-negocio"" src=""/images/menu/{favorito.Negocio.Icono()}"" alt=""{favorito.Negocio.Singular()}""/>" +
-            $@"      <img class=""icono-de-papelera"" src=""/images/menu/papelera.svg"" alt=""Quitar de favoritos""/>" +
+            $@"    <span class=""{enumCssFavoritos.Icono.Render()}"" title=""Quitar de favoritos"" id-negocio=""{idNegocio}"" id-elemento=""{favorito.IdElemento}"" onclick=""{enumNameSpaceTs.EntornoSe}.QuitarFavorito(this, event)"">" +
+            $@"      <img class=""{enumCssFavoritos.IconoDelNegocio.Render()}"" src=""/images/menu/{favorito.Negocio.Icono()}"" alt=""{favorito.Negocio.Singular()}""/>" +
+            $@"      <img class=""{enumCssFavoritos.IconoDePapelera.Render()}"" src=""/images/menu/papelera.svg"" alt=""Quitar de favoritos""/>" +
             $@"    </span>" +
-            $@"    <input type=""button"" class=""menu-opcion"" value=""{referencia}"" style=""padding-left: 3px;"" onclick=""{enumNameSpaceTs.ArbolDeMenu}.UrlSeleccionada('{favorito.Url}', event)"" />" +
+            $@"    <input type=""button"" class=""{enumCssArbolDeMenu.MenuOpcion.Render()}"" value=""{referencia}"" style=""padding-left: 3px;"" onclick=""{enumNameSpaceTs.ArbolDeMenu}.UrlSeleccionada('{favorito.Url}', event)"" />" +
             $@"  </a>" +
             $@"</li>";
         }

@@ -1338,6 +1338,62 @@ namespace Utilidades
         ContenedorAnotacion
     }
 
+    public enum enumCssArbolDeMenu
+    {
+        MenuContenido,
+        MenuOpcion
+    }
+
+    public enum enumCssFavoritos
+    {
+        Icono,
+        IconoDelNegocio,
+        IconoDePapelera,
+        OpcionEnlace,
+        OpcionImagen
+    }
+
+    public enum enumCssPanelDeControl
+    {
+        Pagina,
+        Cabecera,
+        Pie,
+        SinCapaDeBloqueo,
+        PanelDeGraficas,
+        CabeceraMenu,
+        CabeceraSeparador,
+        ContenedorMenuDerecho,
+        ChinchetaMenu,
+        BotonDeMenu,
+        Icono,
+        BotonMisFiltros,
+        BotonUltimosRegistros,
+        BotonUltimosAccesos,
+        BotonFavoritos,
+        BotonAbout,
+        MenuOculto,
+        MenuMisFiltros,
+        MenuUltimosRegistros,
+        MenuUltimosAccesos,
+        MenuFavoritos,
+        MenuAbout,
+        OpcionMisFiltros,
+        SubmenuMisFiltros,
+        OpcionIa,
+        SubmenuIa,
+        OpcionResetearDashboard,
+        OpcionVerifactu,
+        OpcionLogout,
+        PieMensaje,
+        PieMensajeHistorial,
+        PieMensajeContenedor,
+        PieMensajeBorrado,
+        PieMensajeAyuda,
+        PieConexion,
+        PieConexionDatos,
+        PieConexionUsuario
+    }
+
     public enum enumCssDeSemaforo
     {
         DeGrid,
