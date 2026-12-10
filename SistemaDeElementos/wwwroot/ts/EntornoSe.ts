@@ -289,6 +289,27 @@ namespace EntornoSe {
         }
     }
 
+    // papelera del menú de favoritos: quita el favorito del usuario, lo saca de la lista y refleja el cambio en la estrella del grid y de la edición
+    export async function QuitarFavorito(icono: HTMLElement, evento: Event): Promise<void> {
+        evento.stopPropagation();
+        const idNegocio = icono.getAttribute('id-negocio');
+        const idElemento = icono.getAttribute('id-elemento');
+        try {
+            await pedirFavoritos(urlDeFavoritos(Ajax.EndPoint.Entorno.ArbolMenu.CambiarFavorito, { idNegocio: idNegocio, idElemento: idElemento, marcar: 'false' }), 'POST');
+
+            const lista = icono.closest('ul');
+            icono.closest('li')?.remove();
+            marcarFilasDelGrid(idElemento, false);
+            document.querySelectorAll<HTMLButtonElement>(`button.boton-favorito[id-negocio="${idNegocio}"][id-elemento="${idElemento}"]`)
+                .forEach(boton => pintarEstrella(boton, false));
+
+            if (!lista || lista.children.length === 0)
+                ocultarElementosFavoritos();
+        } catch (error) {
+            MensajesSe.Error('QuitarFavorito', error.message);
+        }
+    }
+
     export function MostarMisFiltros(): void {
         let { menuUltimosAccesos, menuFavoritos, menuAbout, menuUltimosRegistros, menuMisFiltros }:
             { menuUltimosAccesos: HTMLDivElement; menuFavoritos: HTMLDivElement; menuAbout: HTMLDivElement; menuUltimosRegistros: HTMLDivElement; menuMisFiltros: HTMLDivElement; }

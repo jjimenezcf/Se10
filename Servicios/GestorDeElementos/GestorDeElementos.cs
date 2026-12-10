@@ -1472,6 +1472,7 @@ namespace GestorDeElementos
             consulta = consulta.FiltrosPorTareas(Contexto, filtros);
             consulta = consulta.FiltrosPorHitos(Contexto, Negocio, hito, parametros);
             consulta = consulta.FiltrosPorHitos(Contexto, Negocio, filtros, parametros);
+            consulta = consulta.FiltrosPorFavoritos(Contexto, Negocio, filtros);
             consulta = consulta.FiltrarPorBaja(filtros, parametros);
 
             if (Negocio.UsaObservaciones())

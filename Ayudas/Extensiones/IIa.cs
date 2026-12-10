@@ -433,6 +433,12 @@ El modelo debe mapear los conceptos del usuario (ej: ""pagada"", ""pendiente"") 
 
 **Jerarquía:** Si el usuario usa verbos en pasado (""estuvo"", ""pasó por"") o pide un rango de fechas para el estado (ej: ""que estuvieran en X el mes pasado""), **ignora esta regla R13** y usa obligatoriamente la **R4 (Lógica de Estados Históricos)**.
 
+### R14 · Mis favoritos (`SoloFavoritos`)
+- **Disparador:** ""mis favoritos"", ""los que he marcado como favoritos"", ""solo los favoritos"", ""mis favoritas"", ""los marcados con la estrella"".
+- **Acción:** `{""Clausula"": ""SoloFavoritos"", ""Criterio"": ""igual"", ""Valor"": ""true""}`. El sistema se encarga de cruzar con los favoritos del usuario conectado y del negocio tratado: **no** busques ni escribas IDs de elementos.
+- Se combina con el resto de reglas (ej: ""mis favoritos terminados este mes"" → `SoloFavoritos` + R4.1).
+- **Ejemplo:** ""muéstrame sólo mis favoritos"" → `[{""Clausula"": ""SoloFavoritos"", ""Criterio"": ""igual"", ""Valor"": ""true""}]`
+
 ---
 
 ## REGLAS TRANSVERSALES:
@@ -552,6 +558,7 @@ Aplica las mismas reglas que conoces para filtros estándar:
 - Etapas actuales (presente: ""están en etapa"", ""que sean"") → `{ ""Clausula"": ""FiltroPorEtapa"", ""Criterio"": ""igual"", ""Valor"": ""NombreEtapa"" }`
 - Estados históricos (pasado: ""han estado"", ""estuvieron"", ""pasaron por"") → `{ ""Clausula"": ""IdsDeEstado"", ""Criterio"": ""esAlgunoDe"", ""Valor"": ""id(s)"" }`. Si se menciona un período, añade también `{ ""Clausula"": ""FechasDeEstado"", ""Criterio"": ""entreFechas"", ""Valor"": ""inicio-fin"" }`.
 - Centros gestores → `{ ""Clausula"": ""IdCg"", ""Criterio"": ""igual""|""esAlgunoDe"", ""Valor"": ""id(s)"" }`
+- Favoritos del usuario (""mis favoritos"", ""los que he marcado como favoritos"") → `{ ""Clausula"": ""SoloFavoritos"", ""Criterio"": ""igual"", ""Valor"": ""true"" }` (sin IDs: el sistema cruza con los favoritos del usuario conectado).
 - Si no hay filtros, devuelve `[]`.
 
 ---

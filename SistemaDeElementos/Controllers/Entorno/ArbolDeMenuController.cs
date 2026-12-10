@@ -281,10 +281,15 @@ namespace SistemaDeElementos.Controllers.Entorno
         {
             var referencia = WebUtility.HtmlEncode(favorito.Referencia);
             var hint = WebUtility.HtmlEncode($"{favorito.Negocio.Singular()}: {favorito.Nombre}");
+            var idNegocio = NegociosDeSe.IdNegocio(favorito.Negocio);
+            // el icono del negocio se convierte en una papelera al pasar el ratón por encima: al pulsarla se quita de los favoritos
             return
             $@"<li title=""{hint}"">" +
             $@"  <a style=""display: flex; padding-top: 2px;padding-bottom: 2px;"">" +
-            $@"    <img src=""/images/menu/{favorito.Negocio.Icono()}"" style=""margin-top: 6px; width: 20px; height: 20px;"" alt=""{favorito.Negocio.Singular()}""/>" +
+            $@"    <span class=""favorito-icono"" title=""Quitar de favoritos"" id-negocio=""{idNegocio}"" id-elemento=""{favorito.IdElemento}"" onclick=""{enumNameSpaceTs.EntornoSe}.QuitarFavorito(this, event)"">" +
+            $@"      <img class=""icono-del-negocio"" src=""/images/menu/{favorito.Negocio.Icono()}"" alt=""{favorito.Negocio.Singular()}""/>" +
+            $@"      <img class=""icono-de-papelera"" src=""/images/menu/papelera.svg"" alt=""Quitar de favoritos""/>" +
+            $@"    </span>" +
             $@"    <input type=""button"" class=""menu-opcion"" value=""{referencia}"" style=""padding-left: 3px;"" onclick=""{enumNameSpaceTs.ArbolDeMenu}.UrlSeleccionada('{favorito.Url}', event)"" />" +
             $@"  </a>" +
             $@"</li>";

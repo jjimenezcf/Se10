@@ -453,3 +453,31 @@
     max-height: 70vh;
     overflow-y: auto;
 }
+
+/* Favoritos: el icono del negocio se convierte en una papelera al pasar el ratón; al pulsarla se quita el favorito */
+.favorito-icono {
+    position: relative;
+    display: inline-block;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    margin-top: 6px;
+    cursor: pointer;
+}
+
+    .favorito-icono img {
+        width: 20px;
+        height: 20px;
+    }
+
+    .favorito-icono .icono-de-papelera {
+        display: none;
+    }
+
+    .favorito-icono:hover .icono-del-negocio {
+        display: none;
+    }
+
+    .favorito-icono:hover .icono-de-papelera {
+        display: block;
+    }

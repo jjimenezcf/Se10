@@ -8,6 +8,7 @@ namespace ModeloDeDto
         public static string Observacion = nameof(Observacion).ToLower();
         public static string Estados = nameof(Estados).ToLower();
         public static string IdsDeEstado = nameof(IdsDeEstado).ToLower();
+        public static string SoloFavoritos = nameof(SoloFavoritos).ToLower();
         public static string FechasDeEstado = nameof(FechasDeEstado).ToLower();
         public static string UsuarioDeEstado = nameof(UsuarioDeEstado).ToLower();
         public static string IdsDeTransicion = nameof(IdsDeTransicion).ToLower();

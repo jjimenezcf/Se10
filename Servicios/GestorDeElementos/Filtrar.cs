@@ -1166,6 +1166,26 @@ namespace GestorDeElementos
             return consulta;
         }
 
+        /// <summary>
+        /// Cláusula SoloFavoritos: deja únicamente los elementos que el usuario conectado ha marcado como favoritos de este negocio
+        /// (NEGOCIO.FAVORITOS con su id de usuario, el id del negocio y el id del elemento), leídos de la caché de ApiDeFavoritos.
+        /// </summary>
+        internal static IQueryable<T> FiltrosPorFavoritos<T>(this IQueryable<T> consulta, ContextoSe contexto, enumNegocio negocio, List<ClausulaDeFiltrado> filtros)
+        where T : RegistroDtm
+        {
+            var filtro = filtros.FirstOrDefault(f => !f.Aplicado && f.Clausula.ToLower() == ltrFiltros.SoloFavoritos);
+            if (filtro is null)
+                return consulta;
+
+            filtro.Aplicado = true;
+            if (negocio == enumNegocio.No_Definido || string.Equals(filtro.Valor, "false", StringComparison.InvariantCultureIgnoreCase))
+                return consulta;
+
+            // los favoritos del usuario y del negocio están cacheados (se vacía al marcar o desmarcar): no se consulta Negocio.Favoritos
+            var idsDeFavoritos = ApiDeFavoritos.Leer(contexto, negocio).Select(f => f.IdElemento).ToList();
+            return consulta.Where(r => idsDeFavoritos.Contains(r.Id));
+        }
+
         public static IQueryable<T> FiltrosPorEtapas<T>(this IQueryable<T> consulta, enumNegocio enumNegocio, List<ClausulaDeFiltrado> filtros)
         where T : RegistroDtm
         {
