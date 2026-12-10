@@ -18,6 +18,12 @@
         if (!Definido(modalMenu))
             return;
 
+        // fijado a la izquierda: el menú no se oculta, ni al pulsar el icono ni al elegir una opción
+        if (EstaFijado()) {
+            EntornoSe.OcultarMenusRapidos();
+            return;
+        }
+
         var menuAbierto = estadoMenu.getAttribute(atMenu.abierto);
         if (NoDefinido(menuAbierto) || menuAbierto === literal.false) {
             estadoMenu.setAttribute(atMenu.abierto, literal.true);
@@ -50,6 +56,8 @@
 
         // Doble clic en el borde derecho (donde se arrastra): se olvida el ancho y el menú vuelve a ajustarse al contenido
         modalMenu.addEventListener('dblclick', (event: MouseEvent) => {
+            if (EstaFijado())
+                return;
             const borde: DOMRect = modalMenu.getBoundingClientRect();
             if (event.clientX < borde.right - anchoDelBordeDeRestablecer)
                 return;
@@ -74,9 +82,159 @@
     }
 
     export function CerrarMenu(): void {
+        if (EstaFijado())
+            return;
         let { modalMenu, estadoMenu }: { modalMenu: HTMLDivElement; estadoMenu: HTMLElement; } = ObtenerDatosMenu();
         estadoMenu.setAttribute(atMenu.abierto, literal.false);
         modalMenu.style.display = ltrStyle.display.none;
+    }
+
+    // ── Menú fijado (chincheta): se incrusta a la izquierda del cuerpo con un separador arrastrable. Solo en web ──
+
+    const claveMenuFijado: string = 'se-menu-fijado';
+    const claveAnchoDelMenuFijado: string = 'se-ancho-menu-fijado';
+    const claveMenusDesplegados: string = 'se-menus-desplegados';
+    const claveScrollDelMenu: string = 'se-scroll-menu';
+    const claseMenuFijado: string = 'menu-fijado';
+    const variableAnchoDelMenuFijado: string = '--ancho-menu-fijado';
+    const anchoMinimoDelMenuFijado: number = 200;
+    let consultaDeMovil: MediaQueryList = undefined;
+
+    function EstaFijado(): boolean {
+        return document.body.classList.contains(claseMenuFijado);
+    }
+
+    function PermiteFijar(): boolean {
+        return !EsDispositvoMovil() && !Registro.EsMovil();
+    }
+
+    export function InicializarChincheta(): void {
+        const chincheta: HTMLElement = document.getElementById('id-chincheta-menu');
+        if (!Definido(chincheta) || consultaDeMovil !== undefined)
+            return;
+
+        CrearSeparador();
+        document.getElementById('id-modal-menu').addEventListener('scroll', (event: Event) => {
+            if (EstaFijado())
+                sessionStorage.setItem(claveScrollDelMenu, (event.target as HTMLElement).scrollTop.toString());
+        });
+
+        // al pasar a móvil el menú vuelve a ser modal; la preferencia se conserva para cuando vuelva a ser web
+        consultaDeMovil = window.matchMedia('(max-width: 768px)');
+        consultaDeMovil.addEventListener('change', AplicarChincheta);
+        AplicarChincheta();
+    }
+
+    export function AlternarChincheta(): void {
+        if (!PermiteFijar())
+            return;
+
+        const fijar: boolean = !EstaFijado();
+        localStorage.setItem(claveMenuFijado, fijar ? literal.true : literal.false);
+
+        if (fijar) {
+            EntornoSe.OcultarMenusRapidos();
+            GuardarMenusDesplegados();
+            AplicarChincheta();
+            return;
+        }
+
+        // deja de estar fijado: sigue abierto, pero como modal
+        Desfijar();
+
+        const { modalMenu } = ObtenerDatosMenu();
+        modalMenu.style.height = `${AlturaDelMenu().toString()}px`;
+        RestaurarAnchoDelMenu(modalMenu);
+    }
+
+    function AplicarChincheta(): void {
+        const chincheta: HTMLElement = document.getElementById('id-chincheta-menu');
+        const permite: boolean = PermiteFijar();
+        chincheta.style.display = permite ? '' : ltrStyle.display.none;
+
+        if (!permite || localStorage.getItem(claveMenuFijado) !== literal.true) {
+            if (EstaFijado()) {
+                Desfijar();
+                CerrarMenu();
+            }
+            return;
+        }
+
+        const { modalMenu, estadoMenu } = ObtenerDatosMenu();
+        const restaurarPaneles = ApiVisorDeArchivos.RecordarAnchoDePanelesDerechos();
+        PonerChincheta(true);
+        PonerAnchoDelMenuFijado(Number(localStorage.getItem(claveAnchoDelMenuFijado)) || 300);
+        document.body.classList.add(claseMenuFijado);
+        estadoMenu.setAttribute(atMenu.abierto, literal.true);
+        modalMenu.style.width = '';
+        modalMenu.style.display = ltrStyle.display.block;
+        restaurarPaneles();
+    }
+
+    function PonerChincheta(fijada: boolean): void {
+        const chincheta = document.getElementById('id-chincheta-menu') as HTMLImageElement;
+        chincheta.src = fijada ? '/images/menu/chincheta-fijada.svg' : '/images/menu/chincheta.svg';
+        chincheta.title = fijada ? 'soltar el menú' : 'fijar el menú';
+    }
+
+    function Desfijar(): void {
+        const restaurarPaneles = ApiVisorDeArchivos.RecordarAnchoDePanelesDerechos();
+        document.body.classList.remove(claseMenuFijado);
+        PonerChincheta(false);
+        restaurarPaneles();
+    }
+
+    function PonerAnchoDelMenuFijado(ancho: number): number {
+        const anchoValido: number = Math.round(Math.max(anchoMinimoDelMenuFijado, Math.min(ancho, window.innerWidth / 2)));
+        document.body.style.setProperty(variableAnchoDelMenuFijado, `${anchoValido}px`);
+        return anchoValido;
+    }
+
+    function CrearSeparador(): void {
+        const separador: HTMLDivElement = document.createElement('div');
+        separador.id = 'id-separador-menu';
+        separador.className = 'separador-menu';
+        separador.title = 'Arrastre para redimensionar';
+        document.body.appendChild(separador);
+
+        separador.addEventListener('pointerdown', (inicio: PointerEvent) => {
+            inicio.preventDefault();
+            separador.setPointerCapture(inicio.pointerId);
+            let ancho: number = document.getElementById('id-modal-menu').offsetWidth;
+
+            // se recuerdan al empezar: los paneles de la derecha conservan su ancho y cede la parte izquierda
+            const restaurarPaneles = ApiVisorDeArchivos.RecordarAnchoDePanelesDerechos();
+            const arrastrar = (event: PointerEvent) => {
+                ancho = PonerAnchoDelMenuFijado(event.clientX);
+                restaurarPaneles();
+            };
+            const soltar = () => {
+                separador.removeEventListener('pointermove', arrastrar);
+                separador.removeEventListener('lostpointercapture', soltar);
+                localStorage.setItem(claveAnchoDelMenuFijado, ancho.toString());
+            };
+            separador.addEventListener('pointermove', arrastrar);
+            separador.addEventListener('lostpointercapture', soltar);
+        });
+    }
+
+    // al elegir una opción se cambia de página: se recuerda qué ramas estaban desplegadas para dejar el menú como estaba
+    function GuardarMenusDesplegados(): void {
+        const desplegados = document.querySelectorAll(`#id-contenedor-menu ul[${atMenu.plegado}='${literal.false}']`);
+        sessionStorage.setItem(claveMenusDesplegados, JSON.stringify(Array.from(desplegados).map(menu => menu.id)));
+    }
+
+    function RestaurarMenusDesplegados(): void {
+        if (localStorage.getItem(claveMenuFijado) !== literal.true || !PermiteFijar())
+            return;
+
+        const ids: string[] = JSON.parse(sessionStorage.getItem(claveMenusDesplegados) || '[]');
+        for (const id of ids) {
+            const menu = document.getElementById(id) as HTMLMenuElement;
+            if (menu)
+                desplegarMenu(menu);
+        }
+        document.getElementById('id-modal-menu').scrollTop = Number(sessionStorage.getItem(claveScrollDelMenu));
     }
 
     export async function OpcionSeleccionada(idVistaMvc: string, controlador: string, accion: string, parametros: string, event: KeyboardEvent | MouseEvent) {
@@ -120,6 +278,7 @@
 
         if (menuHtmlPulsado.getAttribute(atMenu.plegado) == literal.false) {
             plegarMenu(menuHtmlPulsado);
+            GuardarMenusDesplegados();
             return;
         }
 
@@ -132,6 +291,7 @@
             padreHtml = padreHtml.parentElement;
         }
 
+        GuardarMenusDesplegados();
     }
 
     export function SolicitarArbolDeMenu(idContenedorMenu: string): void {
@@ -143,6 +303,7 @@
         else {
             var htmlContenedorMenu = document.getElementById(idContenedorMenu);
             htmlContenedorMenu.innerHTML = Registro.ObtenerArbolDeMenu();
+            RestaurarMenusDesplegados();
         }
 
 
@@ -157,6 +318,7 @@
         }
         htmlContenedorMenu.innerHTML = (peticion.resultado as ApiDeAjax.ResultadoHtml).html;
         Registro.GuardarArbolDeMenu(htmlContenedorMenu.innerHTML);
+        RestaurarMenusDesplegados();
     }
 
 

@@ -299,3 +299,45 @@
     font-size: 14px;
     cursor: pointer;
 }
+
+/* ── Menú fijado con la chincheta: incrustado a la izquierda, entre la cabecera y el pie ── */
+
+.separador-menu {
+    display: none;
+}
+
+body.menu-fijado .modal-menu {
+    margin-top: 0;
+    top: 3em; /* alto de .cabecera */
+    bottom: 4em; /* alto de .pie */
+    left: 0;
+    width: var(--ancho-menu-fijado) !important;
+    min-width: 0;
+    height: auto !important; /* manda top/bottom sobre el alto que pone JavaScript al abrir la modal */
+    resize: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+body.menu-fijado .separador-menu {
+    display: block;
+    position: fixed;
+    z-index: 5;
+    top: 3em;
+    bottom: 4em;
+    left: var(--ancho-menu-fijado);
+    width: 6px;
+    background-color: #ddd;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+    body.menu-fijado .separador-menu:hover {
+        background-color: #00b9ff;
+    }
+
+body.menu-fijado .pagina > .cuerpo {
+    margin-left: calc(var(--ancho-menu-fijado) + 6px);
+    min-width: 0;
+}

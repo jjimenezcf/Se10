@@ -5,6 +5,7 @@ namespace EntornoSe {
 
     export function IniciarEntorno() {
         AjustarDivs();
+        ArbolDeMenu.InicializarChincheta();
 
 
         let estaElModuloCargado = typeof Crud !== 'undefined';

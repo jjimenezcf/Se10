@@ -31,7 +31,9 @@ namespace ApiVisorDeArchivos {
     export function AjustarAnchoPanelDelVisor(estoyCreando: boolean, ContenedorDeCabecera: HTMLDivElement, ContenedorDeDatosMasVisor: HTMLDivElement, ContenedorDeDatos: HTMLDivElement, ContenedorDelVisor: HTMLDivElement, anchoVisor: number): void {
         if (!Definido(ContenedorDeCabecera))
             return;
-        const anchoVentana = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+        // con el menú fijado el cuerpo no empieza en el borde izquierdo de la ventana
+        const inicioDelCuerpo = document.getElementById('cuerpo-de-pagina')?.getBoundingClientRect().left ?? 0;
+        const anchoVentana = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0) - inicioDelCuerpo;
         const padding = estoyCreando ? 11 : 2;
         ContenedorDeCabecera.style.width = `${anchoVentana - padding}px`;
         const anchoCabecera = anchoVentana - padding;
@@ -75,6 +77,47 @@ namespace ApiVisorDeArchivos {
             }
             crud.crudDeEdicion.ContenedorDelVisorDeArchivoConHistorial.style.maxHeight = crud.crudDeEdicion.ContenedorDeDatos.clientHeight + 'px';
         }
+    }
+
+    // Se llama antes de cambiar el ancho del cuerpo (menú fijado); la función devuelta deja con el mismo ancho
+    // los paneles de la derecha: el de gráficos del mantenimiento y el del visor de la edición o la creación
+    export function RecordarAnchoDePanelesDerechos(): () => void {
+        const crud = typeof Crud !== 'undefined' ? Crud.crudMnt : undefined;
+        if (!Definido(crud))
+            return () => { };
+
+        const graficos = Definido(crud.ContenedorDeTablaConGraficos) ? crud.ContenedorDeGraficos : undefined;
+        const anchoDeGraficos = graficos?.offsetWidth ?? 0;
+
+        // el panel de edición también es el de consulta (p.e. una factura ya emitida)
+        const editando = crud.EstoyCreando || crud.EstoyEditando || crud.EstoyEditandoConsultando;
+        const panel = !editando ? undefined : crud.EstoyCreando ? crud.crudDeCreacion.ContenedorDelVisor : crud.crudDeEdicion.ContenedorDelVisorDeArchivoConHistorial;
+        const anchoDelPanel = panel?.offsetWidth ?? 0;
+
+        return () => {
+            const tabla = Definido(graficos) ? crud.ContenedorDeTabla : undefined;
+            // sin ancho en línea la tabla ya se ajusta por css; con la vista oculta (editando) no hay nada que medir
+            if (Definido(tabla) && tabla.style.width && tabla.parentElement.clientWidth > 0) {
+                const disponible = tabla.parentElement.getBoundingClientRect().width;
+                const ancho = anchoDeGraficos > 0 ? disponible - anchoDeGraficos - crud.Splitter.offsetWidth : disponible;
+                tabla.style.width = `${Math.max(ancho, 100)}px`;
+            }
+
+            if (!editando)
+                return;
+
+            if (anchoDelPanel > 0) {
+                const splitter = crud.EstoyCreando ? crud.crudDeCreacion.Splitter : crud.crudDeEdicion.Splitter;
+                AjustarAnchoPanelDelVisor(crud.EstoyCreando,
+                    crud.EstoyCreando ? crud.crudDeCreacion.ContenedorDeCabecera : crud.crudDeEdicion.ContenedorDeCabecera,
+                    crud.EstoyCreando ? crud.crudDeCreacion.ContenedorDeDatosMasVisor : crud.crudDeEdicion.ContenedorDeDatosMasVisor,
+                    crud.EstoyCreando ? crud.crudDeCreacion.ContenedorDeDatos : crud.crudDeEdicion.ContenedorDeDatos,
+                    panel,
+                    anchoDelPanel + splitter.clientWidth + 5); // lo que AjustarAnchoPanelDelVisor descuenta
+            }
+            else if (!crud.EstoyCreando && Definido(crud.crudDeEdicion.ContenedorDelVisorDeArchivoConHistorial))
+                AjustarAnchoDeDatosMasVisor();
+        };
     }
 
     // ─── Renderización de archivos en el visor ───────────────────────────────

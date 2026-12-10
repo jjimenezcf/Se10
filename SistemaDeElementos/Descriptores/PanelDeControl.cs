@@ -172,6 +172,11 @@ namespace MVCSistemaDeElementos.Descriptores
                 <input id='id-producto' type='text' value='Sistema de elementos' 
                     onclick='ArbolDeMenu.MostrarMenu()'
                     readonly />
+
+                <img id='id-chincheta-menu'
+                    src='/images/menu/chincheta.svg' alt='fijar menú' title='fijar el menú'
+                    class='chincheta-menu'
+                    onclick='ArbolDeMenu.AlternarChincheta()' />
             </div>
             <div class='cabecera-separador'></div>
             <!-- Button Container: Favoritos & About -->
