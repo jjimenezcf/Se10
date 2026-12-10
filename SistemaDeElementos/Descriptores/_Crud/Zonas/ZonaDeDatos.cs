@@ -293,7 +293,7 @@ namespace MVCSistemaDeElementos.Descriptores
                 columna.OrdenarPor = atributos.OrdenarGridPor;
                 columna.ColumnaOcultable = atributos.ColumnaOcultable;
                 columna.Alineada = atributos.Alineada == enumAliniacion.no_definida ? columna.Tipo.Alineada() : atributos.Alineada;
-                columna.CssDeLaColumna = atributos.CssDeLaColumna;
+                columna.CssDeLaColumna = atributos.TipoDeControl == enumTipoControl.Password ? enumCssGrid.ColumnaOculta:  atributos.CssDeLaColumna;
                 var tamanoGuardado = tamanosDeColumnas.FirstOrDefault(t => t.Id.ToLower() == columna.Propiedad.ToLower());
                 if (tamanoGuardado is not null)
                 {

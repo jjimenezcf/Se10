@@ -1,4 +1,5 @@
 ﻿using ServicioDeDatos.Entorno;
+using System;
 using Utilidades;
 
 namespace ModeloDeDto.Entorno
@@ -36,6 +37,64 @@ namespace ModeloDeDto.Entorno
           )
         ]
         public string Nombre { get; set; }
+
+        //------------------------------------------------------------------------
+        // Información del certificado: sólo en el grid (en edición se muestra en DatosCertificado). La rellena el gestor al validar el certificado
+        [IUPropiedad(
+            Etiqueta = "NIF",
+            Ayuda = "NIF del titular del certificado",
+            Tipo = typeof(string),
+            VisibleEnEdicion = false,
+            Ordenar = true,
+            Posicion = 2,
+            PorAnchoMnt = 10)]
+        public string Nif { get; set; }
+
+        //------------------------------------------------------------------------
+        [IUPropiedad(
+            Etiqueta = "Titular",
+            Ayuda = "Titular del certificado",
+            Tipo = typeof(string),
+            VisibleEnEdicion = false,
+            Ordenar = true,
+            Posicion = 3,
+            PorAnchoMnt = 25)]
+        public string Titular { get; set; }
+
+        //------------------------------------------------------------------------
+        [IUPropiedad(
+            Etiqueta = "Huella",
+            Ayuda = "Huella (thumbprint) del certificado",
+            Tipo = typeof(string),
+            VisibleEnEdicion = false,
+            Posicion = 4,
+            PorAnchoMnt = 20)]
+        public string Huella { get; set; }
+
+        //------------------------------------------------------------------------
+        [IUPropiedad(
+            Etiqueta = "Caduca el",
+            Ayuda = "Fecha de caducidad del certificado",
+            TipoDeControl = enumTipoControl.SelectorDeFecha,
+            Alineada = enumAliniacion.derecha,
+            VisibleEnEdicion = false,
+            Ordenar = true,
+            Posicion = 5,
+            PorAnchoMnt = 8)]
+        public DateTime? ExpiraEl { get; set; }
+
+        //------------------------------------------------------------------------
+        // Rojo: caducado; amarillo: caduca en menos de 6 meses; verde: vigente (ver GestorDeCertificados.DespuesDeMapearElElemento)
+        [IUPropiedad(
+            TipoDeControl = enumTipoControl.CirculoEnCelda,
+            Ayuda = "Rojo: caducado; amarillo: caduca en menos de 6 meses; verde: vigente",
+            TamanoFijo = "2em",
+            VisibleEnEdicion = false,
+            VisibleEnGrid = true,
+            OrdenarGridPor = nameof(ExpiraEl),
+            ColumnaOcultable = false,
+            Posicion = 6)]
+        public string Vigencia { get; set; }
 
 
         //------------------------------------------------------------------------
@@ -76,7 +135,7 @@ namespace ModeloDeDto.Entorno
             TipoDeControl = enumTipoControl.AreaDeTexto,
             Fila = 3,
             Obligatorio = false,
-            NumeroDeFilas = 3,
+            NumeroDeFilas = 6,
             Columna = 0,
             EditableAlEditar = false,
             AutoSpan = true)]

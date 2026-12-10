@@ -97,7 +97,11 @@ namespace ServicioDeDatos.Ventas
         [Description("Lista de ids de las naturalezas de las líneas de factura que se declaran en el modelo 233 de guarderías")]
         GUARDERIA_NATURALEZAS_DEL_MODELO233,
         [Description("Indica la Url del servicio web de FACe para proveedores al que se envían las facturas (pruebas o producción)")]
-        FAE_URL_FACE
+        FAE_FACE_URL,
+        [Description("Indica la Url de la web de FACe donde el integrador da de alta su certificado (portal de pruebas o de producción, según el servicio de FAE_FACE_URL)")]
+        FAE_FACE_URL_ALTA,
+        [Description("Indica el id del certificado (Entorno.Certificados) del integrador con el que se firman las peticiones al servicio web de FACe; ha de estar dado de alta en el portal de integradores de FACe")]
+        FAE_FACE_CERTIFICADO_INTEGRADOR
     }
 
     public static class UblVersiones
@@ -146,6 +150,7 @@ namespace ServicioDeDatos.Ventas
         /// </summary>
         public const string TestFace = @"https://se-face-webservice.redsara.es/facturasspp2";
         public const string ProdFace = @"https://webservice.face.gob.es/facturasspp2";
+        public const string AltaFace = @"https://integradores.face.gob.es/area-privada/certificados";
     }
 
     public static class ParametrosDelSii
@@ -173,9 +178,15 @@ namespace ServicioDeDatos.Ventas
             , crearParametro: true
             , valorPorDefecto: EndpointsDe.TestNoVerifactu).Valor;
 
-        public static string FAE_UrlDeFace => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.FAE_URL_FACE
+        public static string FAE_UrlDeFace => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.FAE_FACE_URL
             , crearParametro: true
             , valorPorDefecto: EndpointsDe.TestFace).Valor;
+
+        public static string FAE_UrlDeAltaEnFace => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.FAE_FACE_URL_ALTA
+            , crearParametro: true
+            , valorPorDefecto: EndpointsDe.AltaFace).Valor;
+
+        public static int FAE_FaceCertificadoIntegrador => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.FAE_FACE_CERTIFICADO_INTEGRADOR, crearParametro: true, valorPorDefecto: Literal.Cero).Valor.Entero();
 
         public static string SSII_Implantacion => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.SII_SSII_IMPLANTACION, crearParametro: true, valorPorDefecto: ltrParametrosDelSii.Pendiente).Valor;
         public static string SSII_NIF => enumNegocio.FacturaEmitida.Parametro(enumParametrosDeFacturasEmt.SII_SSII_NIF, crearParametro: true, valorPorDefecto: "B02682953").Valor;

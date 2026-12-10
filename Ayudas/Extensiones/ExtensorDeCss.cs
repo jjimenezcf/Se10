@@ -152,6 +152,22 @@ namespace Utilidades
 
         }
 
+
+        public static string Render(this enumCssDeSemaforo semaforo)
+        {
+            switch (semaforo)
+            {
+                case enumCssDeSemaforo.DeGrid: return "semaforo-grid";
+                case enumCssDeSemaforo.Azul: return "semaforo-azul";
+                case enumCssDeSemaforo.Rojo: return "semaforo-rojo";
+                case enumCssDeSemaforo.Amarillo: return "semaforo-amarillo";
+                case enumCssDeSemaforo.Violeta: return "semaforo-violeta";
+                case enumCssDeSemaforo.Verde: return "semaforo-verde";
+            }
+            throw new Exception($"No se ha definido que renderizar para la clase {semaforo} para un formulario de transitar");
+
+        }
+
         public static string Render(this enumCssDeImprimir clase)
         {
             switch (clase)

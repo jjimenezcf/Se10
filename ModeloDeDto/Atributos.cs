@@ -103,7 +103,7 @@ namespace ModeloDeDto
                 if (Oculto) return false;
                 return _visibleEnGrid && TipoDeControl != enumTipoControl.UrlDeArchivo && TipoDeControl != enumTipoControl.AreaDeTexto;
             }
-            set { _visibleEnGrid = value; }
+            set { _visibleEnGrid = TipoDeControl == enumTipoControl.Password ? false : value; }
         }
         /// <summary>
         /// Si la columna se muestra en las fichas en las que se convierte el grid del mantenimiento en el móvil; si no se indica, lo que diga

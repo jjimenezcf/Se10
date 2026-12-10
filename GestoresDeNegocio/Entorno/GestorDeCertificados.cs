@@ -13,6 +13,9 @@ using Gestor.Errores;
 using ServicioDeDatos.SistemaDocumental;
 using System;
 using ServicioDeDatos.Terceros;
+using ServicioDeDatos.Ventas;
+using ServicioDeDatos.Negocio;
+using GestorDeElementos.Extensores;
 
 namespace GestoresDeNegocio.Entorno
 {
@@ -55,7 +58,9 @@ namespace GestoresDeNegocio.Entorno
             consulta = base.AplicarSeguridad(consulta, filtros, parametros);
             if (!Contexto.DatosDeConexion.EsAdministrador || parametros.Firmar)
             {
-                consulta = consulta.Where(Certificados => Contexto.Set<UsuariosDeUnPermisoDtm>().Any(
+                // el perfil de integrador de FACe no necesita permisos: sólo es usable al enviar a FACe (ver ApiDeCertificados.ValidarUsoDelCertificado)
+                consulta = consulta.Where(Certificados => Certificados.Clase == enumClaseDeCertificados.IntegradorFace
+                    || Contexto.Set<UsuariosDeUnPermisoDtm>().Any(
                     permisos => permisos.IdUsuario == Contexto.DatosDeConexion.IdUsuario &&
                     permisos.IdPermiso == Certificados.IdGestor
                     ));
@@ -90,9 +95,22 @@ namespace GestoresDeNegocio.Entorno
             if (certificado.Clase == enumClaseDeCertificados.Personal && !(bool)parametros.Parametros.LeerValor(ltrCertificados.EsMiCertificado, false))
                 GestorDeErrores.Emitir($"No se puede ni crear ni modificar un certificado personal");
 
+            // el perfil de integrador de FACe sólo lo puede crear, modificar o eliminar un parametrizador
+            var claseEnBd = parametros.Modificando ? ((CertificadoDtm)parametros.registroEnBd).Clase : certificado.Clase;
+            if ((certificado.Clase == enumClaseDeCertificados.IntegradorFace || claseEnBd == enumClaseDeCertificados.IntegradorFace) && !Contexto.SePuedeParametrizar())
+                GestorDeErrores.Emitir($"Sólo un parametrizador puede crear, modificar o eliminar un certificado de clase '{enumClaseDeCertificados.IntegradorFace.Descripcion()}'");
+
+            // sólo puede haber un perfil de integrador: el nuevo sustituye al que hubiese (al borrar el anterior, el parámetro queda a 0 hasta que se persista el nuevo)
+            if (parametros.Insertando && certificado.Clase == enumClaseDeCertificados.IntegradorFace)
+            {
+                var idsAnteriores = Contexto.Set<CertificadoDtm>().Where(x => x.Clase == enumClaseDeCertificados.IntegradorFace).Select(x => x.Id).ToList();
+                foreach (var idAnterior in idsAnteriores)
+                    Contexto.SeleccionarPorId<CertificadoDtm>(idAnterior).Eliminar(Contexto);
+            }
+
             if (parametros.Insertando)
             {
-                certificado.IdGestor = GestorDePermisos.CrearObtener(Contexto, enumNegocio.Certificado, $"{certificado.Nombre}", enumClaseDePermiso.Certificado, enumModoDeAccesoDeDatos.Gestor).Id;
+                certificado.IdGestor =GestorDePermisos.CrearObtener(Contexto, enumNegocio.Certificado, $"{certificado.Nombre}", enumClaseDePermiso.Certificado, enumModoDeAccesoDeDatos.Gestor).Id;
                 certificado.SubidoEl = DateTime.Now;
             }
             if (parametros.Modificando)
@@ -150,10 +168,18 @@ namespace GestoresDeNegocio.Entorno
                 ApiDeCertificados.ValidarCertificado(Contexto, certificado);
             }
 
+            // el perfil de integrador de FACe es el certificado con el que se firman los envíos a FACe
+            if ((parametros.Insertando || parametros.Modificando) && certificado.Clase == enumClaseDeCertificados.IntegradorFace)
+                enumNegocio.FacturaEmitida.Resetear(enumParametrosDeFacturasEmt.FAE_FACE_CERTIFICADO_INTEGRADOR, certificado.Id.ToString());
+
             if (parametros.Modificando)
             {
                 GestorDePermisos.ModificarPermisoDeDatos(Contexto, enumNegocio.Certificado, certificado.IdGestor, certificado.Nombre, enumClaseDePermiso.Certificado, enumModoDeAccesoDeDatos.Gestor);
             }
+
+            if (parametros.Eliminando && certificado.Clase == enumClaseDeCertificados.IntegradorFace
+                && ParametrosDelSii.FAE_FaceCertificadoIntegrador == certificado.Id)
+                enumNegocio.FacturaEmitida.Resetear(enumParametrosDeFacturasEmt.FAE_FACE_CERTIFICADO_INTEGRADOR, Literal.Cero);
 
             if (parametros.Eliminando)
             {
@@ -164,8 +190,26 @@ namespace GestoresDeNegocio.Entorno
         protected override void DespuesDeMapearElElemento(CertificadoDtm registro, CertificadoDto elemento, ParametrosDeNegocio parametros)
         {
             base.DespuesDeMapearElElemento(registro, elemento, parametros);
+            if (parametros.LeerDatosParaElGridOParaExportar) elemento.Clase = ApiDeEnsamblados.ToEnumerado<enumClaseDeCertificados>(elemento.Clase).Descripcion();
             elemento.PassworDelCertificado = null;
-            elemento.DatosCertificado = registro.Datos;
+            (elemento.Nif, elemento.Titular, elemento.Huella) = ApiDeCertificados.InformacionDelCertificado(Contexto, registro);
+            elemento.DatosCertificado = $"Titular: {elemento.Titular}{Environment.NewLine}NIF: {elemento.Nif}{Environment.NewLine}Huella: {elemento.Huella}{Environment.NewLine}{registro.Datos}";
+            elemento.Vigencia = VigenciaGridCss(registro.ExpiraEl);
+        }
+
+
+        /// <summary>
+        /// Círculo del grid: rojo si está caducado, amarillo si caduca en menos de 6 meses, verde si está vigente
+        /// </summary>
+        public static string VigenciaGridCss(DateTime? expiraEl)
+        {
+            if (expiraEl is null)
+                return $"{ExtensorDeCss.SemaforoEnGrid}{Simbolos.separadorCss}{enumCssDeSemaforo.Azul.Render()}";
+
+            var color = expiraEl.Value <= DateTime.Now ? enumCssDeSemaforo.Rojo.Render()
+                      : expiraEl.Value <= DateTime.Now.AddMonths(6) ? enumCssDeSemaforo.Amarillo.Render()
+                      : enumCssDeSemaforo.Verde.Render();
+            return $"{ExtensorDeCss.SemaforoEnGrid}{Simbolos.separadorCss}{color}";
         }
 
         public static (bool creado, CertificadoDtm certificado) PersisitirMiCertificado(ContextoSe contexto, UsuarioDtm usuario, int idArchivo, string password)

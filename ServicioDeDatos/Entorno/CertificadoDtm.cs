@@ -53,6 +53,8 @@ namespace ServicioDeDatos.Entorno
         SelloElectrónico = 5,
         [Description("Sin Firma")]
         SinFirma = 6,
+        [Description("Perfil integrador FACe")]
+        IntegradorFace = 7,
     }
 
     [Table(Tablas.CERTIFICADO, Schema = Esquemas.ENTORNO)]

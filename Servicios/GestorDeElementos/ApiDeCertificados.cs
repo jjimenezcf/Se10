@@ -421,9 +421,9 @@ namespace GestorDeElementos
             return sb.ToString();
         }
 
-        public static Certificado ObtenerCertificado(ContextoSe contexto, int idCertificado, string password)
+        public static Certificado ObtenerCertificado(ContextoSe contexto, int idCertificado, string password, bool paraFace = false)
         {
-            CertificadoDtm certificado = ValidarUsoDelCertificado(contexto, idCertificado);
+            CertificadoDtm certificado = ValidarUsoDelCertificado(contexto, idCertificado, paraFace);
 
             var ficheroDeFirma = certificado.DescargarCertificado(contexto);
             try
@@ -437,14 +437,36 @@ namespace GestorDeElementos
             }
         }
 
-        public static CertificadoDtm ValidarUsoDelCertificado(ContextoSe contexto, int idCertificado)
+        /// <summary>
+        /// Valida que el usuario pueda usar el certificado. El perfil de integrador de FACe no necesita permisos de firma, pero sólo es usable
+        /// por el proceso de envío a FACe (paraFace = true): cualquier otro uso es un error.
+        /// </summary>
+        public static CertificadoDtm ValidarUsoDelCertificado(ContextoSe contexto, int idCertificado, bool paraFace = false)
         {
             var parametros = new Dictionary<string, object> { { ltrParametrosNeg.Firmar, true } };
             var certificado = contexto.SeleccionarPorId<CertificadoDtm>(idCertificado, errorSiNoHay: false, parametros: parametros);
             if (certificado == null)
-                GestorDeErrores.Emitir($"El usuario '{contexto.DatosDeConexion.Login}' no tiene permisos para firmar con el certificado '{certificado.Nombre}'");
+                GestorDeErrores.Emitir($"El usuario '{contexto.DatosDeConexion.Login}' no tiene permisos para firmar con el certificado {idCertificado}");
+
+            if (certificado.Clase == enumClaseDeCertificados.IntegradorFace && !paraFace)
+                GestorDeErrores.Emitir($"El certificado '{certificado.Nombre}' no es usable: el perfil de integrador de FACe sólo se usa para enviar facturas a FACe");
+
             return certificado;
         }
+        /// <summary>
+        /// NIF del titular del certificado: el organizationIdentifier (OID 2.5.4.97, VATES-) o el serialNumber (OID 2.5.4.5, IDCES-) del sujeto
+        /// </summary>
+        public static string NifDelCertificado(X509Certificate2 certificado)
+        {
+            var sujeto = certificado.Subject ?? "";
+            foreach (var patron in new[] { @"(?:OID\.2\.5\.4\.97|organizationIdentifier)\s*=\s*(?:VATES-)?([A-Za-z0-9]+)", @"(?:OID\.2\.5\.4\.5|SERIALNUMBER)\s*=\s*(?:IDCES-|IDCEU-)?([A-Za-z0-9]+)" })
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(sujeto, patron, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+                if (m.Success) return m.Groups[1].Value.ToUpperInvariant();
+            }
+            return "(no consta en el certificado)";
+        }
+
         public static void ValidarCertificado(ContextoSe contexto, CertificadoDtm certificado)
         {
             var descargado = certificado.DescargarCertificado(contexto);
@@ -476,10 +498,41 @@ namespace GestorDeElementos
             return Firmar(contexto, fichero, certificado, visible);
         }
 
-        public static string LeerPasswordDeCertificado(ContextoSe contexto, int idCertificado)
+        public static string LeerPasswordDeCertificado(ContextoSe contexto, int idCertificado, bool paraFace = false)
         {
-            ValidarUsoDelCertificado(contexto, idCertificado);
+            ValidarUsoDelCertificado(contexto, idCertificado, paraFace);
 
+            return LeerPassword(contexto, idCertificado);
+        }
+
+        /// <summary>
+        /// Abre el archivo del certificado y devuelve los datos que se muestran en pantalla (no es un uso del certificado, no valida permisos de firma).
+        /// Si no se puede abrir (archivo o clave no válidos) devuelve nulos.
+        /// </summary>
+        public static (string Nif, string Titular, string Huella) InformacionDelCertificado(ContextoSe contexto, CertificadoDtm certificado)
+        {
+            string descargado = null;
+            try
+            {
+                descargado = certificado.DescargarCertificado(contexto);
+                using (var x509 = X509CertificateLoader.LoadPkcs12FromFile(descargado, LeerPassword(contexto, certificado.Id), X509KeyStorageFlags.MachineKeySet))
+                {
+                    return (NifDelCertificado(x509), x509.GetNameInfo(X509NameType.SimpleName, false), x509.Thumbprint);
+                }
+            }
+            catch (Exception ex)
+            {
+                contexto.AnotarExcepcion(ex);
+                return (null, null, null);
+            }
+            finally
+            {
+                if (descargado != null && File.Exists(descargado)) File.Delete(descargado);
+            }
+        }
+
+        private static string LeerPassword(ContextoSe contexto, int idCertificado)
+        {
             var consulta = new ConsultaSql<CredencialesDeCertificado>(
                 $@"SELECT 
                      {ICampos.ID} as {nameof(CredencialesDeCertificado.Id)}

@@ -409,6 +409,7 @@ namespace Utilidades
         Fae_IrARectificoA,
         Fae_Antes_De_Buscar_Ppt,
         Fae_Antes_De_Buscar_Ctt,
+        Fae_TrasSeleccionarClienteEnCambiarDatos,
         Fae_IrALaFacturaDelTercero,
 
         Ptr_Tras_Cambiar_TipoDeLinea,
@@ -1335,6 +1336,16 @@ namespace Utilidades
     {
         Cuerpo,
         ContenedorAnotacion
+    }
+
+    public enum enumCssDeSemaforo
+    {
+        DeGrid,
+        Rojo,
+        Azul,
+        Verde,
+        Amarillo,
+        Violeta
     }
 
 
