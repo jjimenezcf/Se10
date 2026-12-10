@@ -162,21 +162,22 @@ namespace MVCSistemaDeElementos.Descriptores
         {
             var cabeceraDePagina = $@"
              <div class='cabecera-menu'>
-               <img id ='id-menu'
-                    src='/images/menu/bars-solid.svg' alt='desplegar menú' 
-                    class='btn-menu fa-icono'
-                    modal-menu='id-modal-menu'
-                    onclick='ArbolDeMenu.MostrarMenu()'
-                    menu-abierto='false' />    
-
-                <input id='id-producto' type='text' value='Sistema de elementos' 
-                    onclick='ArbolDeMenu.MostrarMenu()'
-                    readonly />
 
                 <img id='id-chincheta-menu'
                     src='/images/menu/chincheta.svg' alt='fijar menú' title='fijar el menú'
                     class='chincheta-menu'
                     onclick='ArbolDeMenu.AlternarChincheta()' />
+
+               <img id ='id-menu'
+                    src='/images/menu/bars-solid.svg' alt='desplegar menú' 
+                    class='btn-menu fa-icono'
+                    modal-menu='id-modal-menu'
+                    onclick='ArbolDeMenu.MostrarMenu()'
+                    menu-abierto='false' />  
+
+                <input id='id-producto' type='text' value='Sistema de elementos' 
+                    onclick='ArbolDeMenu.MostrarMenu()'
+                    readonly />
             </div>
             <div class='cabecera-separador'></div>
             <!-- Button Container: Favoritos & About -->

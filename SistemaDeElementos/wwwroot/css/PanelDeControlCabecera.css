@@ -31,32 +31,37 @@
         transition: background-color 0.3s ease;
     }
 
+    .cabecera-menu > input {
+/*        padding-left: 0px !important;*/
+    }
+
     .cabecera-menu > img {
-        margin-left: 10px;
+        margin-right: 10px;
+        margin-left: 5px;
         /* margin-top: 1px;*/
         cursor: pointer;
         transition: background-color 0.3s ease;
         margin-right: 0px;
-        width: 20px;
+        /*width: 20px;*/
         height: 20px;
     }
 
-    .cabecera-menu > img.chincheta-menu {
-        margin: 0 8px 0 4px;
-        padding: 2px;
-        width: 22px;
-        height: 22px;
-        flex-shrink: 0;
-        border-radius: 3px;
-        transform: rotate(45deg);
-    }
+        .cabecera-menu > img.chincheta-menu {
+            /*margin: 0 8px 0 4px;*/
+            padding: 2px;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            border-radius: 3px;
+            transform: rotate(45deg);
+        }
 
-/* el input se ajusta a su texto para que la chincheta quede pegada a él */
-.cabecera-menu > input#id-producto {
-    width: auto;
-    field-sizing: content;
-    padding-right: 0;
-}
+    /* el input se ajusta a su texto para que la chincheta quede pegada a él */
+    .cabecera-menu > input#id-producto {
+        width: auto;
+        field-sizing: content;
+        padding-right: 0;
+    }
 
 @supports not (field-sizing: content) {
     .cabecera-menu > input#id-producto {
