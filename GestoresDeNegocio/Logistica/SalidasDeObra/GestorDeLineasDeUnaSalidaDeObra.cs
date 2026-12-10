@@ -61,6 +61,15 @@ namespace GestoresDeNegocio.Logistica
             return consulta.Include(x => x.Unitario);
         }
 
+        // ServidaEl es calculada (la fecha de servida es la RealizadoEl del movimiento de almacén de la línea): se ordena por ella
+        protected override IQueryable<LineaDeUnaSalidaDeObraDtm> AplicarOrden(IQueryable<LineaDeUnaSalidaDeObraDtm> consulta, List<ClausulaDeOrdenacion> ordenacion)
+        {
+            var orden = ordenacion.Select(o => o.OrdenarPor.Equals(nameof(LineaDeUnaSalidaDeObraDto.ServidaEl), System.StringComparison.OrdinalIgnoreCase)
+                ? new ClausulaDeOrdenacion($"{nameof(LineaDeUnaSalidaDeObraDtm.MovimientoDeAlmacen)}.{nameof(MovimientoDeAlmacenDtm.RealizadoEl)}", o.Modo)
+                : o).ToList();
+            return base.AplicarOrden(consulta, orden);
+        }
+
         protected override IQueryable<LineaDeUnaSalidaDeObraDtm> AplicarFiltros(IQueryable<LineaDeUnaSalidaDeObraDtm> consulta, List<ClausulaDeFiltrado> filtros, ParametrosDeNegocio parametros)
         {
             consulta = base.AplicarFiltros(consulta, filtros, parametros);
