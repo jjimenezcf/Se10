@@ -8,10 +8,12 @@ No es un mantenimiento (no tiene grid, filtro ni menú de la vista): por eso est
 
 ## La cabecera (común a todas las páginas)
 
+- **Chincheta** (a la izquierda de ☰, sólo en el ordenador): **fija el menú** a la izquierda de la pantalla. Ver *¿Cómo hago... para dejar el menú siempre a la vista?*
 - **☰ / Sistema de elementos**: despliega el **menú** con todas las opciones a las que tiene acceso.
 - **Mis filtros**: los filtros que ha guardado en cada mantenimiento (*Guardar filtros*), para abrir la vista ya filtrada.
 - **Últimos registros** y **Últimos accesos**: los elementos y las vistas que ha usado últimamente.
-- **Favoritos**: sus vistas favoritas.
+- **Elementos favoritos**: los elementos que ha marcado con la estrella. Al pasar el ratón por el icono de uno aparece una **papelera** para quitarlo.
+- **Mis datos**: cambiar sus datos y su contraseña, subir su certificado, ver su calendario...
 - **Menú de información (i)**: elegir **la IA** que usa (Géminis, Mistral, Perplexity...), **Resetear el panel de control**, descargar la
   declaración responsable de **Verifactu** y **Logout** (cerrar sesión).
 
@@ -36,6 +38,17 @@ Cada tarjeta tiene:
 - **✕**: ocultar la tarjeta.
 
 ## ¿Cómo hago...?
+
+### ...para dejar el menú siempre a la vista?
+
+Pulse la **chincheta** que hay junto a ☰. El menú deja de ser una ventana que tapa la página y queda **fijado a la izquierda**, y la página
+ocupa el resto de la pantalla. La chincheta se muestra **rellena en gris oscuro** mientras está fijado.
+
+- Al elegir una opción el menú **no se oculta**: sigue como estaba, con las mismas ramas desplegadas, también al cambiar de página.
+- Para cambiar su ancho **arrastre la barra** que lo separa de la página. El visor de archivos y el panel de la derecha conservan su ancho.
+- Para **soltarlo**, pulse de nuevo la chincheta: vuelve a ser una ventana desplegable.
+
+Se recuerda en el navegador que está usando. En el **móvil** (o con una ventana estrecha) no hay chincheta y el menú se despliega siempre como ventana.
 
 ### ...para organizar el panel a mi gusto?
 
