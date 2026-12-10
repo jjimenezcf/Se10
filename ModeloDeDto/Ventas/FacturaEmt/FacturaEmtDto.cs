@@ -226,7 +226,7 @@ namespace ModeloDeDto.Ventas
             Fila = 3,
             Columna = 3,
             Posicion = 0,
-            //CargarBajoDemanda = true,
+            CargarBajoDemanda = false,
             VisibleEnGrid = false
           )
         ]

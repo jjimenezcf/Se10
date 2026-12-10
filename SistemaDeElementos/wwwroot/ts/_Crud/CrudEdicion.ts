@@ -1577,6 +1577,7 @@
         protected AntesDeMapearElementoDevuelto(peticion: ApiDeAjax.DescriptorAjax): void {
             let edicion: CrudEdicion = peticion.llamador as CrudEdicion;
             ApiPanel.BlanquearControlesDeIU(edicion.PanelDelDto, false);
+            ApiDeInicializacion.InicializarListasSinCargarBajoDemanda(edicion.PanelDelDto);
             edicion.Registro = peticion.resultado.datos;
             edicion.ModoDeAcceso = ModoAcceso.Parsear(peticion.resultado.modoDeAcceso);
 

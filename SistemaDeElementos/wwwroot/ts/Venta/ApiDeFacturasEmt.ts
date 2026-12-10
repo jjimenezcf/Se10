@@ -196,6 +196,25 @@
     export function CambiarDatos(llamador: any, controlador: string, parametros: Array<Parametro>, datosDeEntrada: Array<Parametro>): Promise<ApiDeAjax.DescriptorAjax> {
         return ApiDePeticiones.EjecutarPeticion(llamador, controlador, Ajax.EndPoint.Venta.FacturaEmt.CambiarDatos, parametros, datosDeEntrada);
     }
+    export function EnviarAFace(llamador: any, controlador: string, parametros: Array<Parametro>, datosDeEntrada: Array<Parametro>): Promise<ApiDeAjax.DescriptorAjax> {
+        return ApiDePeticiones.EjecutarPeticion(llamador, controlador, Ajax.EndPoint.Venta.FacturaEmt.EnviarAFace, parametros, datosDeEntrada);
+    }
+
+    // Abre la modal de consulta de "Enviar a FACe" con los datos que devuelve el servidor (url, certificado y correo) y enlaza sus dos vínculos:
+    // la descarga de la parte pública del certificado y la web de FACe donde darlo de alta
+    export function Fae_AbrirModalDeEnviarAFace(crud: CrudDeFacturasEmt, idFactura: number, resultado: ApiDeAjax.ResultadoJson) {
+        const modal = crud.ModalEnviarAFace;
+        crud.crudDeEdicion.Expansor_AbrirModalParaPedirDatos(modal.id, idFactura, resultado, new Array<string>(), false);
+
+        const exportar = document.getElementById(`${modal.id}-exportar-certificado`) as HTMLAnchorElement;
+        if (Definido(exportar))
+            exportar.href = `/${ltrControladores.Venta.FacturasEmt}/${Ajax.EndPoint.Venta.FacturaEmt.ExportarCertificadoDeFace}?id=${idFactura}`;
+
+        const alta = document.getElementById(`${modal.id}-abrir-alta`) as HTMLAnchorElement;
+        if (Definido(alta))
+            alta.href = ObtenerPropiedad(resultado.datos, 'UrlDeAlta', '#');
+    }
+
     export function FacturarTareas(llamador: any, controlador: string, parametros: Array<Parametro>, datosDeEntrada: Array<Parametro>): Promise<ApiDeAjax.DescriptorAjax> {
         return ApiDePeticiones.EjecutarPeticion(llamador, controlador, Ajax.EndPoint.Venta.FacturaEmt.FacturarTareas, parametros, datosDeEntrada);
     }
@@ -257,6 +276,38 @@
     export function Fae_Antes_De_Buscar_Ppt(filtros: Array<ClausulaDeFiltrado>, parametros: Array<Parametro>) {
         var editor = Crud.crudMnt.crudDeEdicion as CrudEdicionFacturaEmt
         filtros.push(new ClausulaDeFiltrado(ltrPropiedades.Elemento.ConCg.IdSociedadDelCg, literal.filtro.criterio.igual, editor.IdSociedadDelCg));
+    }
+
+    // Carga en la modal "Cambiar datos" los centros administrativos activos del cliente: si no tiene se oculta la lista y, si sólo tiene uno y la
+    // factura no tenía centro, se selecciona. Con forzar se recarga aunque ya esté cargada para ese cliente
+    export function Fae_CargarCentrosEnCambiarDatos(idCliente: number, idCentro: number, forzar: boolean) {
+        const modal = (Crud.crudMnt as CrudDeFacturasEmt).ModalCambiarDatos;
+        const lista = ApiControl.BuscarListaDeElementos(modal, ltrPropiedades.Venta.FacturaEmt.CentroAdministrativo);
+        if (!Definido(lista)) return;
+
+        if (!forzar && Numero(lista.getAttribute('data-id-cliente')) === idCliente && idCentro === 0) return;
+
+        lista.setAttribute('data-id-cliente', idCliente.toString());
+        ApiControl.BlanquearListaDeElementos(lista);
+        if (idCliente <= 0) {
+            ApiControl.MostrarControlSi(lista, false, false);
+            return;
+        }
+
+        const filtros = [new ClausulaDeFiltrado(ltrPropiedades.Venta.FacturaEmt.IdCliente, literal.filtro.criterio.igual, idCliente)];
+        MapearAlControl.ListaDeElementos(lista, filtros, idCentro, () => {
+            const hayCentros = lista.options.length > 1;
+            ApiControl.MostrarControlSi(lista, hayCentros, false);
+            if (hayCentros && idCentro === 0 && lista.options.length === 2)
+                lista.selectedIndex = 1;
+        });
+    }
+
+    export function Fae_TrasSeleccionarClienteEnCambiarDatos() {
+        const modal = (Crud.crudMnt as CrudDeFacturasEmt).ModalCambiarDatos;
+        const cliente = ApiControl.BuscarListaDinamicaPorPropiedad(modal, ltrPropiedades.Venta.FacturaEmt.Cliente);
+        if (!Definido(cliente)) return;
+        Fae_CargarCentrosEnCambiarDatos(Numero(cliente.getAttribute(atListasDinamicas.idSeleccionado)), 0, false);
     }
 
     export function Fae_Antes_De_Buscar_Ctt(filtros: Array<ClausulaDeFiltrado>, parametros: Array<Parametro>) {

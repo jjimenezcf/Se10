@@ -14,10 +14,18 @@ namespace MVCSistemaDeElementos.Descriptores
 
         public string AccionTrasAbrirModal { get; private set; }
 
-        public ModalParaPedirDatos(IControlHtml padre, Type dto, string accion, string etiqueta) :
+        /// <summary>Texto del botón que acepta la modal</summary>
+        public string TextoDelBoton { get; }
+
+        // html (p.e. enlaces) que se pone bajo los controles de datos y sobre el pie; recibe el id de la modal
+        private readonly Func<string, string> _htmlTrasLosDatos;
+
+        public ModalParaPedirDatos(IControlHtml padre, Type dto, string accion, string etiqueta, string textoDelBoton = "Aceptar", Func<string, string> htmlTrasLosDatos = null) :
         base(padre, $"{padre.Id}-{accion}", etiqueta, null, "", null)
         {
             Dto = dto;
+            TextoDelBoton = textoDelBoton;
+            _htmlTrasLosDatos = htmlTrasLosDatos;
             Tipo = enumTipoControl.ModalParaPedirDatos;
 
             AccionTrasAbrirModal = $"javascript:{enumNameSpaceTs.Crud}.{enumGestorDeEventos.EventosModalDePedirDatos}('{EventosModal.TrasAbrir}','{IdHtml}')";
@@ -37,9 +45,10 @@ namespace MVCSistemaDeElementos.Descriptores
                 , controlador: Controlador
                 , tituloH2: Etiqueta
                 , cuerpo: DescriptorDeCreacion<ElementoDto>.RenderContenedorDeCreacionCuerpo(Padre, Dto, IdHtml, Controlador)
+                        + (_htmlTrasLosDatos == null ? "" : _htmlTrasLosDatos(IdHtml))
                         + DescriptorDeCreacion<ElementoDto>.RenderContenedorDeCreacionPie(IdHtml, true, "")
                 , idOpcion: $"{IdHtml}-aceptar"
-                , opcion: "Aceptar"
+                , opcion: TextoDelBoton
                 , accion: $"{enumNameSpaceTs.Crud}.{enumGestorDeEventos.EventosModalDePedirDatos}('{EventosModal.AlAceptar}','{IdHtml}')"
                 , cerrar: $"{enumNameSpaceTs.Crud}.{enumGestorDeEventos.EventosModalDePedirDatos}('{EventosModal.AlCerrar}','{IdHtml}')"
                 , navegador: ""

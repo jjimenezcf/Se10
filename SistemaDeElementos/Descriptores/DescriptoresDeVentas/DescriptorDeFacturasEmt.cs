@@ -63,6 +63,11 @@ namespace MVCSistemaDeElementos.Descriptores
             modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(HacerRectificativaDto), eventosDeMf.Fae_Rectificativa, "Seleccionar factura"));
             modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(FacturarTareasDto), eventosDeMf.Fae_FacturarTareas, "Facturar tareas"));
             modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(CambiarDatosFae), eventosDeMf.Fae_CambiarDatos, "Cambiar Datos"));
+            modalesParaPedirDatos.Add(new ModalParaPedirDatos(this, typeof(EnviarAFaceDto), eventosDeMf.Fae_EnviarAFace, "Enviar a FACe", "Comunicar",
+                idModal => $"<div class='enlaces-de-la-modal'>" +
+                           $"<div><a id='{idModal}-exportar-certificado' href='#' target='_blank'>Exportar parte pública del certificado</a></div>" +
+                           $"<div><a id='{idModal}-abrir-alta' href='#' target='_blank' rel='noopener noreferrer'>Abrir web para dar de alta el cliente</a></div>" +
+                           "</div>"));
 
             Mnt.IncluirMfDeRelacion($"<li id='{menuDeRelaciones}.{enumNegocio.ParteDeTrabajo}' accion-menu='{eventosDeMf.Fae_IrAPartesTr}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>{enumNegocio.ParteDeTrabajo.Plural()}</li>");
             Mnt.IncluirMfDeRelacion($"<li id='{menuDeRelaciones}.{enumNegocio.Venta}' accion-menu='{eventosDeMf.Fae_IrAVentas}' {AtributosHtml.Mf(enumCssOpcionMenu.DeElemento, enumModoDeAccesoDeDatos.Consultor, false)}>Documentos de salida</li>");

@@ -31,6 +31,8 @@
 
         public get ModalCambiarDatos(): HTMLDivElement { return document.getElementById(this.IdCrud + '-' + ltrMenus.eventosDeMf.Venta.FacturasEmt.CambiarDatos) as HTMLDivElement; }
 
+        public get ModalEnviarAFace(): HTMLDivElement { return document.getElementById(this.IdCrud + '-' + ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace) as HTMLDivElement; }
+
         public get ModalCopiarFae(): HTMLDivElement { return document.getElementById(this.IdCrud + '-' + ltrMenus.eventosDeMf.Venta.FacturasEmt.CopiarFae) as HTMLDivElement; }
 
         public get ModalHacerRectificativa(): HTMLDivElement { return document.getElementById(this.IdCrud + '-' + ltrMenus.eventosDeMf.Venta.FacturasEmt.Rectificativa) as HTMLDivElement; }
@@ -77,6 +79,11 @@
 
             let datosDeEntrada: Parametros = new Parametros(peticion.DatosDeEntrada as Parametro[]);
             let opcion = datosDeEntrada.ObtenerValorDeParametro(ltrMenus.opcion);
+
+            if (opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace) {
+                Venta.Fae_AbrirModalDeEnviarAFace(this, this.InfoSelector.Seleccionados[0].Id, peticion.resultado);
+                return true;
+            }
 
             if (opcion === ltrMenus.eventosDeMf.Comun.Totalizador_Mostrar) {
                 this.MostrarPanelDeTotales(ltrControladores.Venta.FacturasEmt);
@@ -146,6 +153,8 @@
                 let factura = ObtenerPropiedad(editor.Registro, ltrPropiedades.Elemento.Expresion);
                 MapearAlControl.RestrictoresDeEdicion(modal, ltrPropiedades.Elemento.IdElemento, idFactura, factura);
 
+                Venta.Fae_CargarCentrosEnCambiarDatos(Numero(ObtenerPropiedad(editor.Registro, ltrPropiedades.Venta.FacturaEmt.IdCliente, 0)),
+                    Numero(ObtenerPropiedad(editor.Registro, ltrPropiedades.Venta.FacturaEmt.IdCentroAdministrativo, 0)), true);
                 ApiPanel.MapearListaDinamica(this.ModalCambiarDatos, editor.Registro, ltrPropiedades.Venta.FacturaEmt.Cliente, false, true);
                 ApiDelCrud.ProponerPropiedad(editor.PanelDeEditar, modal, ltrPropiedades.Venta.FacturaEmt.Contacto, false);
                 ApiDelCrud.ProponerPropiedad(editor.PanelDeEditar, modal, ltrPropiedades.Venta.FacturaEmt.eMail, false);
@@ -153,6 +162,9 @@
 
                 ApiPanel.MapearListaDinamica(this.ModalCambiarDatos, editor.Registro, ltrPropiedades.Venta.FacturaEmt.Contrato, editor.IdParteTr > 0, false);
                 ApiPanel.MapearListaDinamica(this.ModalCambiarDatos, editor.Registro, ltrPropiedades.Venta.FacturaEmt.Presupuesto, false, false);
+            }
+            else if (modal.id === this.ModalEnviarAFace.id) {
+                // los datos y los enlaces los pone Venta.Fae_AbrirModalDeEnviarAFace al abrirla
             }
             else if (modal.id === this.ModalCopiarFae.id) {
                 if (this.InfoSelector.Seleccionados.length === 1) {
@@ -212,6 +224,21 @@
                         // el presupuesto y el contrato se muestran en la ampliación Enlaces: se vuelve a leer
                         if (this.ModoTrabajo === enumModoTrabajo.editando)
                             this.crudDeEdicion.RecargarAmpliaciones();
+                    })
+                    .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
+            }
+            else if (modal.id === this.ModalEnviarAFace.id) {
+                let parametros: Array<Parametro> = new Array<Parametro>();
+                ApiPanel.MapearControlesDesdeElPanelALaListaDeParametros(modal, parametros);
+                let datosDeEntrada = new Array<Parametro>();
+                Venta.EnviarAFace(this, this.Controlador, parametros, datosDeEntrada)
+                    .then((peticion) => {
+                        super.ModalDePedirDatos_Aceptar(modal);
+                        // la petición y la respuesta quedan anexadas y con traza en la factura: se vuelven a leer
+                        if (this.ModoTrabajo === enumModoTrabajo.editando) {
+                            this.crudDeEdicion.RecargarArchivos();
+                            this.crudDeEdicion.RecargarGridDeTrazas();
+                        }
                     })
                     .catch((peticion) => ApiDePeticiones.EmitirError(peticion));
             }
@@ -648,8 +675,29 @@
             }
         }
 
+//        // La lista de centros administrativos se carga bajo demanda y, si la factura no tiene centro, al mapearla sólo se vacía. Si el cliente usa
+//        // centros y la prefactura se puede modificar, se carga la lista con los centros del cliente y, si sólo hay uno, se fija
+//        private CargarCentrosAdministrativos(): void {
+//            const usaCentros: boolean = ObtenerPropiedad(this.Registro, ltrPropiedades.Venta.FacturaEmt.UsaCentroAdministrativo, false);
+//            const idCentro: number = Numero(ObtenerPropiedad(this.Registro, ltrPropiedades.Venta.FacturaEmt.IdCentroAdministrativo, 0));
+//            if (!usaCentros || idCentro > 0 || !this._esPrefactura || this.EstaCancelada || this._estaComunicandose || !ModoAcceso.EsGestor(this.ModoDeAcceso))
+//                return;
+//
+//            const lista: HTMLSelectElement = ApiControl.BuscarListaDeElementos(this.PanelDelDto, ltrPropiedades.Venta.FacturaEmt.CentroAdministrativo);
+//            if (!Definido(lista) || lista.disabled)
+//                return;
+//
+//            MapearAlControl.ListaDeElementos(lista, new Array<ClausulaDeFiltrado>(), 0, () => {
+//                if (lista.options.length === 2 && lista.selectedIndex === 0) {
+//                    lista.selectedIndex = 1;
+//                    lista.dispatchEvent(new Event('change', { bubbles: true }));
+//                }
+//            });
+//        }
+
         protected DespuesDeMapearElementoDevuelto(panel: HTMLDivElement, peticion: ApiDeAjax.DescriptorAjax): void {
             super.DespuesDeMapearElementoDevuelto(panel, peticion);
+            //this.CargarCentrosAdministrativos();
             ApiDeMenuFlotante.OcultarOpcionDeMenu(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.SincronizarConLaAeat);
             if (this.EstaCancelada || this._estaComunicandose) {
                 ApiDeMenuFlotante.BloquearOpcionDeMenu(this.ContenedorMenu, ltrMenus.eventosDeMf.Venta.FacturasEmt.FacturarTareas, ltrMenus.enumOrigen.edicion);
@@ -865,7 +913,11 @@
                 this.RecargarGridDeTrazas()
                 return true;
             }
-            if (opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.GenerarUbl || opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace) {
+            if (opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.EnviarAFace) {
+                Venta.Fae_AbrirModalDeEnviarAFace(editor.CrudDeMnt as CrudDeFacturasEmt, ObtenerPropiedad(editor.Registro, literal.id), peticion.resultado);
+                return true;
+            }
+            if (opcion === ltrMenus.eventosDeMf.Venta.FacturasEmt.GenerarUbl) {
                 this.RecargarArchivos();
                 this.RecargarGridDeTrazas()
                 return true;

@@ -232,6 +232,17 @@
         }
     }
 
+    export function InicializarListasSinCargarBajoDemanda(panel: HTMLDivElement): void {
+        let listas: NodeListOf<HTMLSelectElement> = panel.querySelectorAll(`select[${atControl.tipo}="${ltrTipoControl.ListaDeElementos}"]`) as NodeListOf<HTMLSelectElement>;
+        for (let i = 0; i < listas.length; i++) {
+            let cargarBajoDemanda: boolean = EsTrue(listas[i].getAttribute(atListasDeElemento.cargarBajoDemanda));
+            if (cargarBajoDemanda)
+                continue;
+            ApiControl.QuitarOpcionesDeLalista(listas[i]);
+            listas[i].setAttribute(atListasDeElemento.yaCargado, "N");
+            MapearAlControl.ListaDeElementos(listas[i], new Array<ClausulaDeFiltrado>(), 0);
+        }
+    }
     export function BlanquearListasDeElementos(panel: HTMLDivElement): void {
         let listas: NodeListOf<HTMLSelectElement> = panel.querySelectorAll(`select[${atControl.tipo}="${ltrTipoControl.ListaDeElementos}"]`) as NodeListOf<HTMLSelectElement>;
         for (let i = 0; i < listas.length; i++)

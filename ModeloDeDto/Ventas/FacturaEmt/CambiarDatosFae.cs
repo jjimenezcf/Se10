@@ -4,6 +4,7 @@ using ModeloDeDto.Terceros;
 using ServicioDeDatos.Juridico;
 using ServicioDeDatos.Presupuesto;
 using ServicioDeDatos.Seguridad;
+using ServicioDeDatos.Terceros;
 using ServicioDeDatos.Ventas;
 using Utilidades;
 
@@ -46,12 +47,32 @@ namespace ModeloDeDto.Ventas
             VistaDondeNavegar = enumVistasTerceros.CrudClientes,
             RestrictorFijo = ltrParametrosDto.Negocio + ";" + nameof(enumNegocio.Cliente) + ";" + nameof(enumModoDeAccesoDeDatos.Consultor),
             Negocio = enumNegocio.Cliente,
+            trasSeleccionar = "javascript:" + nameof(enumNameSpaceTs.Venta) + "." + nameof(enumFunctionTs.Fae_TrasSeleccionarClienteEnCambiarDatos) + "()",
             LongitudMinimaParaBuscar = 1,
             Tipo = typeof(string),
             Fila = 2,
             Columna = 0
             )]
         public string Cliente { get; set; }
+
+        //-------------------------------------------------------------------------------------------------------------
+        [IUPropiedad(Etiqueta = "Id del centro administrativo de la factura", Visible = false)]
+        public int? IdCentroAdministrativo { get; set; }
+
+        [IUPropiedad(
+            Etiqueta = "Centro administrativo",
+            Ayuda = "centro administrativo del cliente, sólo si el cliente los usa",
+            TipoDeControl = enumTipoControl.ListaDeElemento,
+            SeleccionarDe = typeof(CentroAdministrativoDtm),
+            Controlador = nameof(enumControladoresTerceros.CentrosAdministrativos),
+            GuardarEn = nameof(IdCentroAdministrativo),
+            MostrarExpresion = nameof(CentroAdministrativoDto.Expresion),
+            Obligatorio = false,
+            CargarBajoDemanda = true,
+            Fila = 3,
+            Columna = 0
+            )]
+        public string CentroAdministrativo { get; set; }
 
 
         //-------------------------------------------------------------------------------------------------------------

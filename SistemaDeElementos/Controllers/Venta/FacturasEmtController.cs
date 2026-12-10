@@ -238,7 +238,8 @@ namespace MVCSistemaDeElementos.Controllers
                     Resultado resultado = GenerarUbl(parametros);
                     return resultado;
                 case eventosDeMf.Fae_EnviarAFace:
-                    return new Resultado { Mensaje = ((GestorDeFacturasEmt)_GestorDeElementos).EnviarAFace(parametros) };
+                    // la opción de menú sólo muestra los datos en la modal de consulta: el envío lo hace epEnviarAFace al pulsar "Comunicar"
+                    return new Resultado { Datos = ((GestorDeFacturasEmt)_GestorDeElementos).InformacionDeEnviarAFace(parametros), ModoDeAcceso = enumModoDeAccesoDeDatos.Consultor.Render() };
                 case eventosDeMf.Fae_CopiarLa:
                     var ids = (List<int>)parametros[ltrParametrosEp.ids];
                     if (ids.Count != 1)
@@ -442,6 +443,43 @@ namespace MVCSistemaDeElementos.Controllers
         }
 
 
+        public JsonResult epEnviarAFace(string parametrosJson)
+        {
+            var r = new Resultado();
+            Dictionary<string, object> parametros = parametrosJson.ToDiccionarioDeParametros();
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                if (!parametros.ContieneClave(nameof(EnviarAFaceDto.IdElemento))) throw new Exception("Debe indicar la factura");
+                var idFactura = (int)parametros.LeerValor<long>(nameof(EnviarAFaceDto.IdElemento));
+                r.Consola = ((GestorDeFacturasEmt)_GestorDeElementos).EnviarAFace(new Dictionary<string, object> { { ltrParametrosEp.ids, new List<int> { idFactura } } });
+                r.Estado = enumEstadoPeticion.Ok;
+            }
+            catch (Exception e)
+            {
+                ApiController.PrepararError(e, r, "No se puede enviar la factura a FACe.");
+            }
+            return new JsonResult(r);
+        }
+
+        /// <summary>
+        /// Descarga la parte pública del certificado con el que se firma el envío a FACe, para darlo de alta en su portal
+        /// </summary>
+        [HttpGet]
+        public IActionResult epExportarCertificadoDeFace(int id)
+        {
+            try
+            {
+                ApiController.CumplimentarDatosDeUsuarioDeConexion(Contexto, Mapeador, HttpContext);
+                var (contenido, nombre) = ((GestorDeFacturasEmt)_GestorDeElementos).ExportarCertificadoDeFace(id);
+                return File(contenido, "application/x-x509-ca-cert", nombre);
+            }
+            catch (Exception e)
+            {
+                return BadRequest(e.Message);
+            }
+        }
+
         public JsonResult epCambiarDatos(string parametrosJson)
         {
             var r = new Resultado();
@@ -457,6 +495,7 @@ namespace MVCSistemaDeElementos.Controllers
                     IdContrato = (int?)parametros.LeerValor<long?>(nameof(CambiarDatosFae.IdContrato), valorPorDefecto: null),
                     IdPresupuesto = (int?)parametros.LeerValor<long?>(nameof(CambiarDatosFae.IdPresupuesto), valorPorDefecto: null),
                     Presupuesto = parametros.LeerValor<string>(nameof(CambiarDatosFae.Presupuesto), valorPorDefecto: null),
+                    IdCentroAdministrativo = (int?)parametros.LeerValor<long?>(nameof(CambiarDatosFae.IdCentroAdministrativo), valorPorDefecto: null),
                 };
                 GestorDeFacturasEmt.CambiarDatos(Contexto, idFactura, datos);
 

@@ -917,8 +917,9 @@ namespace GestoresDeNegocio.Ventas
         {
             var fae = contexto.SeleccionarPorId<FacturaEmtDtm>(idFactura, usarLaCache: false);
             var etapas = fae.Etapas();
+            if (nuevosDatos.IdCentroAdministrativo <= 0) nuevosDatos.IdCentroAdministrativo = null;
 
-            if (nuevosDatos.IdCliente == fae.IdCliente && nuevosDatos.IdPresupuesto == fae.IdPresupuesto && nuevosDatos.IdContrato == fae.IdContrato)
+            if (nuevosDatos.IdCliente == fae.IdCliente && nuevosDatos.IdPresupuesto == fae.IdPresupuesto && nuevosDatos.IdContrato == fae.IdContrato && nuevosDatos.IdCentroAdministrativo == fae.IdCentroAdministrativo)
                 GestorDeErrores.Emitir($"Los datos proporcionados para modificar la factura '{fae.Referencia}' son los mismo que tiene'");
 
             if (etapas.Contains(enumEtapasDeFacturasEmt.FAE_Etapa_Anulada))
@@ -946,6 +947,17 @@ namespace GestoresDeNegocio.Ventas
             fae.IdContrato = nuevosDatos.IdContrato;
             fae.IdPresupuesto = nuevosDatos.IdPresupuesto;
             fae.IdCliente = nuevosDatos.IdCliente;
+            fae.IdCentroAdministrativo = nuevosDatos.IdCentroAdministrativo;
+            fae.CentroAdministrativo = null;
+
+            if (fae.IdCentroAdministrativo.HasValue)
+            {
+                var centro = fae.Cliente(contexto).Detalles<CentroAdministrativoDtm>(contexto).FirstOrDefault(x => x.Id == fae.IdCentroAdministrativo.Value);
+                if (centro is null)
+                    GestorDeErrores.Emitir($"El centro administrativo de la factura ha de ser del mismo cliente que la factura");
+                if (!centro.Activa)
+                    GestorDeErrores.Emitir($"El centro administrativo '{centro.Expresion}' seleccionado no está activo");
+            }
 
             if (fae.IdContrato.HasValue)
             {
@@ -1162,6 +1174,70 @@ namespace GestoresDeNegocio.Ventas
         /// </summary>
         public string EnviarAFace(Dictionary<string, object> parametros)
         {
+            var (factura, sociedad, certificadoDtm, idFirmado) = ValidarEnvioAFace(parametros);
+
+            var facturaFirmada = ServidorDocumental.DescargarArchivo(Contexto, idFirmado, false, true);
+            var password = ApiDeCertificados.LeerPasswordDeCertificado(Contexto, certificadoDtm.Id, paraFace: true);
+            RespuestaDeFace respuesta;
+            string url = ParametrosDelSii.FAE_UrlDeFace;
+            using (var certificado = ApiDeCertificados.ObtenerCertificado(Contexto, certificadoDtm.Id, password, paraFace: true))
+            {
+                var cliente = new ClienteFace(url, certificado.X509Certificado);
+                respuesta = cliente.EnviarFactura(sociedad.eMail, facturaFirmada, $"Fac-{factura.Referencia}.xml");
+            }
+
+            RegistrarEnvioAFace(factura, url, respuesta);
+
+            if (!respuesta.Correcta)
+                GestorDeErrores.Emitir($"FACe ha rechazado la factura {factura.Referencia}:{Environment.NewLine}{respuesta.Resumen()}");
+
+            return $"Factura {factura.Referencia} presentada en FACe{(url.Contains("se-face") ? " (entorno de pruebas)" : "")}. Número de registro: {respuesta.NumeroRegistro}";
+        }
+
+        /// <summary>
+        /// Datos que se muestran en la modal antes de enviar a FACe: dirección del servicio, certificado con el que se firma y correo de avisos
+        /// </summary>
+        public EnviarAFaceDto InformacionDeEnviarAFace(Dictionary<string, object> parametros)
+        {
+            var (factura, sociedad, certificadoDtm, _) = ValidarEnvioAFace(parametros);
+            var password = ApiDeCertificados.LeerPasswordDeCertificado(Contexto, certificadoDtm.Id, paraFace: true);
+            string lineas;
+            using (var certificado = ApiDeCertificados.ObtenerCertificado(Contexto, certificadoDtm.Id, password, paraFace: true))
+            {
+                var x509 = certificado.X509Certificado;
+                lineas = $"Certificado: {certificadoDtm.Nombre}{Environment.NewLine}" +
+                         $"Titular: {x509.GetNameInfo(System.Security.Cryptography.X509Certificates.X509NameType.SimpleName, false)}{Environment.NewLine}" +
+                         $"NIF: {ClienteFace.NifDelCertificado(x509)}{Environment.NewLine}" +
+                         $"Huella: {x509.Thumbprint}{Environment.NewLine}" +
+                         $"Correo para los comunicados: {sociedad.eMail}";
+            }
+
+            return new EnviarAFaceDto
+            {
+                IdElemento = factura.Id,
+                Elemento = factura.Expresion,
+                Url = ParametrosDelSii.FAE_UrlDeFace,
+                Certificado = lineas,
+                UrlDeAlta = ParametrosDelSii.FAE_UrlDeAltaEnFace
+            };
+        }
+
+        /// <summary>
+        /// Parte pública (sin clave privada) del certificado con el que se firma el envío a FACe, para darlo de alta en el portal de FACe
+        /// </summary>
+        public (byte[] Contenido, string Nombre) ExportarCertificadoDeFace(int idFactura)
+        {
+            var (_, sociedad, certificadoDtm, _) = ValidarEnvioAFace(new Dictionary<string, object> { { ltrParametrosEp.ids, new List<int> { idFactura } } });
+            var password = ApiDeCertificados.LeerPasswordDeCertificado(Contexto, certificadoDtm.Id, paraFace: true);
+            using (var certificado = ApiDeCertificados.ObtenerCertificado(Contexto, certificadoDtm.Id, password, paraFace: true))
+            {
+                var contenido = certificado.X509Certificado.Export(System.Security.Cryptography.X509Certificates.X509ContentType.Cert);
+                return (contenido, $"Certificado-{sociedad.NIF}.cer");
+            }
+        }
+
+        private (FacturaEmtDtm factura, SociedadDtm sociedad, CertificadoDtm certificado, int idFirmado) ValidarEnvioAFace(Dictionary<string, object> parametros)
+        {
             if (!parametros.ContieneClave(ltrParametrosEp.ids)) GestorDeErrores.Emitir("No se ha indicado la factura a enviar a FACe");
             var ids = (List<int>)parametros[ltrParametrosEp.ids];
             if (ids.Count != 1) GestorDeErrores.Emitir("Debe indicar una única factura a enviar a FACe");
@@ -1181,26 +1257,16 @@ namespace GestoresDeNegocio.Ventas
             if (sociedad.eMail.IsNullOrEmpty())
                 GestorDeErrores.Emitir($"La sociedad {sociedad.Expresion} no tiene correo: FACe lo necesita para notificar los cambios de estado de la factura");
 
-            var certificados = GestorDeVinculos.RegistrosVinculados<CertificadoDtm>(Contexto, enumNegocio.Sociedad, enumNegocio.Certificado, idSociedad);
-            if (certificados.Count != 1)
-                GestorDeErrores.Emitir($"La sociedad {sociedad.Expresion} ha de tener un único certificado vinculado para firmar el envío a FACe (tiene {certificados.Count})");
+            // FACe identifica al integrador por el certificado con el que se firma la petición, no por el de la sociedad emisora
+            var idCertificado = ParametrosDelSii.FAE_FaceCertificadoIntegrador;
+            var mensajeSinCertificado = $"Hay que definir un certificado de clase '{enumClaseDeCertificados.IntegradorFace.Descripcion()}' en el mantenimiento de certificados antes de poder enviar a FACe";
+            if (idCertificado <= 0)
+                GestorDeErrores.Emitir(mensajeSinCertificado);
+            var certificado = Contexto.SeleccionarPorId<CertificadoDtm>(idCertificado, errorSiNoHay: false);
+            if (certificado is null || certificado.Clase != enumClaseDeCertificados.IntegradorFace)
+                GestorDeErrores.Emitir(mensajeSinCertificado);
 
-            var facturaFirmada = ServidorDocumental.DescargarArchivo(Contexto, idFirmado, false, true);
-            var password = ApiDeCertificados.LeerPasswordDeCertificado(Contexto, certificados[0].Id);
-            RespuestaDeFace respuesta;
-            string url = ParametrosDelSii.FAE_UrlDeFace;
-            using (var certificado = ApiDeCertificados.ObtenerCertificado(Contexto, certificados[0].Id, password))
-            {
-                var cliente = new ClienteFace(url, certificado.X509Certificado);
-                respuesta = cliente.EnviarFactura(sociedad.eMail, facturaFirmada, $"Fac-{factura.Referencia}.xml");
-            }
-
-            RegistrarEnvioAFace(factura, url, respuesta);
-
-            if (!respuesta.Correcta)
-                GestorDeErrores.Emitir($"FACe ha rechazado la factura {factura.Referencia}:{Environment.NewLine}{respuesta.Resumen()}");
-
-            return $"Factura {factura.Referencia} presentada en FACe{(url.Contains("se-face") ? " (entorno de pruebas)" : "")}. Número de registro: {respuesta.NumeroRegistro}";
+            return (factura, sociedad, certificado, idFirmado);
         }
 
         // log provisional del envío: traza con el resultado y la petición/respuesta anexadas a la factura

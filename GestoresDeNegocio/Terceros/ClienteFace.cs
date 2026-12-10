@@ -80,6 +80,14 @@ namespace GestoresDeNegocio.Terceros
         public bool EsProduccion => _url.Equals(UrlDeProduccion, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
+        /// NIF del titular del certificado: el organizationIdentifier (OID 2.5.4.97, VATES-) o el serialNumber (OID 2.5.4.5, IDCES-) del sujeto
+        /// </summary>
+        public static string NifDelCertificado(X509Certificate2 certificado)
+        {
+            return GestorDeElementos.ApiDeCertificados.NifDelCertificado(certificado);
+        }
+
+        /// <summary>
         /// Presenta en FACe una factura ya firmada (Facturae 3.2.x con firma XAdES). El correo es al que FACe notifica los cambios de estado.
         /// </summary>
         public RespuestaDeFace EnviarFactura(string correo, string rutaDeLaFacturaFirmada, string nombreDelFichero = null)

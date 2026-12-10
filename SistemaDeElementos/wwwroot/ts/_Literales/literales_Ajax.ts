@@ -338,6 +338,8 @@ const Ajax = {
                 CambiarVencimiento: 'epCambiarVencimiento',
                 CambiarDatos: 'epCambiarDatos',
                 HacerRectificativa: 'epHacerRectificativa',
+                EnviarAFace: 'epEnviarAFace',
+                ExportarCertificadoDeFace: 'epExportarCertificadoDeFace',
                 FacturarTareas: 'epFacturarTareas',
                 IrARectificadaPor: 'epIrARectificadaPor',
                 IrARectificoA: 'epIrARectificoA'
