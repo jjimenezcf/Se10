@@ -175,7 +175,10 @@ namespace MVCSistemaDeElementos.Descriptores
                     onclick='ArbolDeMenu.MostrarMenu()'
                     menu-abierto='false' />  
 
-                <input id='id-producto' type='text' value='Sistema de elementos' 
+                <input id='id-producto' type='text' value='Sistema de elementos'
+                    onclick='ArbolDeMenu.MostrarMenu()'
+                    readonly />
+                <input id='id-producto-corto' type='text' value='SE10'
                     onclick='ArbolDeMenu.MostrarMenu()'
                     readonly />
             </div>
@@ -210,7 +213,9 @@ namespace MVCSistemaDeElementos.Descriptores
                     modal-menu='id-modal-menu'
                     menu-abierto='false' />    
 
-                <input id='id-producto' type='text' value='Sistema de elementos' 
+                <input id='id-producto' type='text' value='Sistema de elementos'
+                       readonly />
+                <input id='id-producto-corto' type='text' value='SE10'
                        readonly />
             </div>
             <div class='{enumCssPanelDeControl.CabeceraSeparador.Render()}'></div>

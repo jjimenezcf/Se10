@@ -57,15 +57,35 @@
         }
 
     /* el input se ajusta a su texto para que la chincheta quede pegada a él */
-    .cabecera-menu > input#id-producto {
+    .cabecera-menu > input#id-producto,
+    .cabecera-menu > input#id-producto-corto {
         width: auto;
         field-sizing: content;
         padding-right: 0;
     }
 
+    /* en móvil se muestra el nombre corto (SE10) en lugar de 'Sistema de elementos' */
+    .cabecera-menu > input#id-producto-corto {
+        display: none;
+    }
+
 @supports not (field-sizing: content) {
     .cabecera-menu > input#id-producto {
         width: 13em;
+    }
+
+    .cabecera-menu > input#id-producto-corto {
+        width: 4em;
+    }
+}
+
+@media (max-width: 768px) {
+    .cabecera-menu > input#id-producto {
+        display: none;
+    }
+
+    .cabecera-menu > input#id-producto-corto {
+        display: block;
     }
 }
 
