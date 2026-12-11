@@ -492,6 +492,25 @@ que está cacheada; los `contexto.Set<...>` no lo están.
 - **Cuándo sí se usa `contexto.Set<...>`:** cuando la consulta no es «los detalles de esta cabecera», por
   ejemplo todas las líneas de devolución de una misma línea vendida (`Where(l => l.IdLineaDeVenta == id)`),
   o dentro de una expresión `IQueryable` que se traduce a SQL, como un filtro de `AplicarFiltros`.
+- **Leer los detalles desde la interfaz necesita el negocio y el elemento:** el controlador de un
+  `IDetalle` (`LineasDeUnaXxxController`) valida en `LeerElementos` el acceso a la cabecera con
+  `ApiController.ObtenerNegocioYelemento(filtros)`, que exige dos filtros: el negocio de la cabecera
+  (`enumNegocio`) y su id (`IdElemento`). Si falta el negocio da el error «Debe indicar el negocio»; si falta el
+  id, «Debe indicar el elemento». Por eso una lista de una modal de edición que se carga con un controlador
+  de detalles (por ejemplo la «Línea vendida» de la línea de una devolución de venta, que lee de
+  `LineasDeUnaVenta`) no se puede cargar entera al abrir la modal:
+  - se declara con `CargarBajoDemanda = true`, y en el `OnChange` del control del que depende se recarga
+    con los dos filtros:
+    ```typescript
+    const filtros = new Array<ClausulaDeFiltrado>();
+    filtros.push(new ClausulaDeFiltrado(literal.enumNegocio.toLowerCase(), atCriterio.igual, enumNegocio.Venta));
+    filtros.push(new ClausulaDeFiltrado(ltrPropiedades.Elemento.IdElemento, atCriterio.igual, idDeLaVenta));
+    ApiDeInicializacion.RecargarListaDeElementos(lista, filtros, 0);
+    ```
+  - al editar, el mapeo (`MapearAlPanel`) no la carga entera: lee por id sólo el elemento seleccionado
+    (`MapearAlControl.ElementoDeUnaListaBajoDemanda`), y `LeerPorId` no pide el negocio.
+  - la modal de edición del propio detalle se abre con `LeerPorId` y no necesita esos filtros; los necesitan
+    el grid de detalles y cualquier lista que lea del controlador de detalles.
 
 ## 9. Controlador MVC, Descriptor de crud, vista y TypeScript del CRUD básico
 
