@@ -316,6 +316,7 @@ body.resizing-en-progreso * {
             min-width: 100%;
             padding: 6px 0;
             border-bottom: 2px solid #ccc;
+            position: relative;
         }
 
         .tabla-en-vertical .div-tbody .div-td {
@@ -360,6 +361,29 @@ body.resizing-en-progreso * {
             .tabla-en-vertical .div-tbody .div-td > .suceso {
                 flex: 0 0 1em;
             }
+
+            /* la estrella de favorito (EntornoSe.MarcarFilaComoFavorita) va en la celda de selección, que en la ficha no sale: si la
+               lleva, la celda se muestra sola con la estrella, arriba a la izquierda de la ficha (siempre a la vista aunque la ficha se
+               desplace en horizontal), sin el check ni el título; la ficha baja su contenido para que no tape la primera línea */
+            .tabla-en-vertical .div-tbody .div-tr:has(.estrella-de-favorito) {
+                padding-top: 24px;
+            }
+
+            .tabla-en-vertical .div-tbody .div-td[propiedad="chksel"]:has(.estrella-de-favorito) {
+                display: block !important;
+                position: absolute;
+                left: 10px;
+                top: 6px;
+                padding: 0 !important;
+            }
+
+                .tabla-en-vertical .div-tbody .div-td[propiedad="chksel"]:has(.estrella-de-favorito)::before {
+                    content: none;
+                }
+
+                .tabla-en-vertical .div-tbody .div-td[propiedad="chksel"]:has(.estrella-de-favorito) > :not(.estrella-de-favorito) {
+                    display: none !important;
+                }
 }
 
 /* En el móvil los botones de los paneles de edición, creación e historial se ven como iconos, igual que los del mantenimiento: el botón
