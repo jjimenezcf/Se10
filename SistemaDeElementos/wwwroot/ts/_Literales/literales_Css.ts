@@ -285,6 +285,9 @@ const ltrCss = {
     soloLectura: 'solo-lectura',
     columnaOculta: 'columna-oculta',
     tablaEnVertical: 'tabla-en-vertical',
+    // celda de una columna de acción en la ficha del móvil, y la línea que las junta (ver ApiDeGrid.MostrarFilasEnVertical)
+    accionEnFicha: 'accion-en-ficha',
+    accionesDeLaFicha: 'acciones-de-la-ficha',
     columnaAccion: atGridDeDetalle.EsAccion,
     columnaCabecera: 'columna-cabecera',
     filaDelGrid: 'cuerpo-datos-tbody-tr',

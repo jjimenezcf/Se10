@@ -284,11 +284,36 @@
         tabla.classList.add(ltrCss.tablaEnVertical);
         tabla.querySelectorAll<HTMLDivElement>(`.${ltrCss.crud.tbody} .${ltrCss.crud.celda}`).forEach(celda => {
             const cabecera = document.getElementById(celda.getAttribute('headers'));
-            celda.setAttribute('data-etiqueta', Definido(cabecera) ? cabecera.getAttribute(atControl.EtiquetaEnMovil) || cabecera.textContent.trim() : '');
+            let etiqueta = Definido(cabecera) ? cabecera.getAttribute(atControl.EtiquetaEnMovil) || cabecera.textContent.trim() : '';
+            // las columnas de acción de los grids de detalle (espanes) pueden no tener título: se muestran igual, con su ayuda o en blanco
+            if (Definido(cabecera) && cabecera.classList.contains(ltrCss.columnaAccion))
+                celda.classList.add(ltrCss.accionEnFicha);
+            if (IsNullOrEmpty(etiqueta) && Definido(cabecera) && cabecera.classList.contains(ltrCss.columnaAccion))
+                etiqueta = cabecera.getAttribute(atControl.title) ||' ';
+            celda.setAttribute('data-etiqueta', etiqueta);
             // el valor ocupa lo que mide su texto, aunque no quepa en la pantalla: la ficha se desplaza en horizontal para leerlo
             const input = celda.querySelector('input');
             if (Definido(input) && input.type !== 'checkbox')
                 input.size = Math.max(input.value.length, 1);
+        });
+        JuntarLasAccionesDeLaFicha(tabla);
+    }
+
+    // Las acciones de una línea (editar, entregar, borrar...) son columnas sueltas: en la ficha se juntan en una sola línea al final, con sus
+    // iconos uno al lado del otro. Se mueven las celdas enteras, no sus enlaces, para que sigan valiendo los estilos que pintan cada icono
+    // según la propiedad de su celda (ver CrudEdicion.css) y lo que las busca dentro de la fila. Se puede llamar varias veces (al incluir filas)
+    function JuntarLasAccionesDeLaFicha(tabla: HTMLDivElement): void {
+        tabla.querySelectorAll<HTMLDivElement>(`.${ltrCss.crud.tbody} .${ltrCss.crud.fila}`).forEach(fila => {
+            const acciones = Array.from(fila.querySelectorAll<HTMLDivElement>(`:scope > .${ltrCss.accionEnFicha}`));
+            if (acciones.length === 0)
+                return;
+            let contenedor = fila.querySelector<HTMLDivElement>(`:scope > .${ltrCss.accionesDeLaFicha}`);
+            if (!Definido(contenedor)) {
+                contenedor = document.createElement('div');
+                contenedor.classList.add(ltrCss.accionesDeLaFicha);
+                fila.append(contenedor);
+            }
+            acciones.forEach(celda => contenedor.append(celda));
         });
     }
 

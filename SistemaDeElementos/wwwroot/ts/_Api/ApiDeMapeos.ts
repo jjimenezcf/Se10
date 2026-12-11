@@ -745,6 +745,10 @@ namespace MapearAlGrid {
         FormatarAlGridDeDetalle(grid);
         adjustColumnWidths(grid);
 
+        // en el móvil el grid del espan se ve como fichas, igual que el del mantenimiento (ver ApiDeGrid.MostrarFilasEnVertical)
+        if (EsDispositvoMovil())
+            ApiDeGrid.MostrarFilasEnVertical(document.getElementById(grid.id.replace('contenedor', 'tabla')) as HTMLDivElement);
+
         if (quitarBarra)
             ApiPanel.QuitarBarraDeCarga(grid);
 

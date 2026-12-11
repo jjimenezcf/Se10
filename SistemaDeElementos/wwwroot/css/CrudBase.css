@@ -362,6 +362,36 @@ body.resizing-en-progreso * {
                 flex: 0 0 1em;
             }
 
+            /* los iconos de acción se pintan como fondo de un enlace sin texto (font-size 0, 16px; ver CrudEdicion.css): con el width auto
+               de arriba se quedarían en 0px, así que no bajan de su tamaño */
+            .tabla-en-vertical .div-tbody .div-td > a {
+                min-width: 16px;
+                min-height: 16px;
+            }
+
+            /* las acciones de la línea, juntas en una sola línea al final de la ficha, sin título y con su icono a la vista */
+            .tabla-en-vertical .div-tbody .acciones-de-la-ficha {
+                display: flex;
+                align-items: center;
+                gap: 18px;
+                padding: 6px 10px 0 10px;
+            }
+
+                .tabla-en-vertical .div-tbody .acciones-de-la-ficha > .div-td:not(.columna-oculta) {
+                    display: flex;
+                    padding: 0 !important;
+                    min-width: 0 !important;
+                }
+
+                    .tabla-en-vertical .div-tbody .acciones-de-la-ficha > .div-td::before {
+                        content: none;
+                    }
+
+                    .tabla-en-vertical .div-tbody .acciones-de-la-ficha > .div-td > a {
+                        width: 22px !important;
+                        height: 22px;
+                    }
+
             /* la estrella de favorito (EntornoSe.MarcarFilaComoFavorita) va en la celda de selección, que en la ficha no sale: si la
                lleva, la celda se muestra sola con la estrella, arriba a la izquierda de la ficha (siempre a la vista aunque la ficha se
                desplace en horizontal), sin el check ni el título; la ficha baja su contenido para que no tape la primera línea */
