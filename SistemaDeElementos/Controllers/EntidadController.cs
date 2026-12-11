@@ -489,8 +489,8 @@ public class EntidadController<TContexto, TRegistro, TElemento> : BaseController
 
             if (preguntaEnBd != null)
             {
-                filtrosIaJson = preguntaEnBd.Respuesta;
-                cache[indice] = JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>((string)filtrosIaJson);
+                (var filtrosLeidos, filtrosIaJson) = ExtensorDeIa.LeerFiltrosDeIa(preguntaEnBd.Respuesta);
+                cache[indice] = filtrosLeidos;
             }
             else
             {
@@ -513,8 +513,9 @@ public class EntidadController<TContexto, TRegistro, TElemento> : BaseController
                 string etapas = $"Etapa|Descripción{Environment.NewLine}" + listaDeEtapas;
                 var iaUsada = ExtensorDeUsuarios.IaUsada(Contexto);
                 var ia = ExtensorDeIa.CrearIa(iaUsada);
-                filtrosIaJson = await ExtensorDeIa.AnalizarTextoParaFiltros(Contexto, negocio, ia, textoNatural, listaDeCgs, listaDeTipos, listaDeEstados, listaDeTransiciones, etapas, guid, nuevaPregunta);
-                cache[indice] = JsonConvert.DeserializeObject<List<ClausulaDeFiltrado>>((string)filtrosIaJson);
+                var respuestaDeIa = await ExtensorDeIa.AnalizarTextoParaFiltros(Contexto, negocio, ia, textoNatural, listaDeCgs, listaDeTipos, listaDeEstados, listaDeTransiciones, etapas, guid, nuevaPregunta);
+                (var filtrosLeidos, filtrosIaJson) = ExtensorDeIa.LeerFiltrosDeIa(respuestaDeIa);
+                cache[indice] = filtrosLeidos;
 
             }
 

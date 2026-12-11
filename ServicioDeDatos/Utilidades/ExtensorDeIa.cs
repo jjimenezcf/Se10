@@ -60,6 +60,28 @@ namespace ServicioDeDatos.Utilidades
 
         public static string IndicePregunta(string guid, string pregunta) => $"{guid}_{pregunta.ToLower().Replace(" ", "")}";
 
+        // El prompt de filtros pide un array de ClausulaDeFiltrado, pero la IA a veces lo envuelve en un objeto ({"filtros": [...]}, el formato del
+        // prompt de conteo, que puede estar en el historial de la sesión) o devuelve una única cláusula: se aceptan esas formas y se devuelve
+        // también el json normalizado (el array), que es el que se guarda como respuesta para no arrastrar el formato incorrecto al historial
+        public static (List<ClausulaDeFiltrado> filtros, string json) LeerFiltrosDeIa(string json)
+        {
+            var token = Newtonsoft.Json.Linq.JToken.Parse(string.IsNullOrWhiteSpace(json) ? "[]" : json);
+            if (token is Newtonsoft.Json.Linq.JObject objeto)
+            {
+                var propiedadConFiltros = objeto.Properties().FirstOrDefault(p => p.Name.Equals("filtros", StringComparison.OrdinalIgnoreCase) && p.Value is Newtonsoft.Json.Linq.JArray)
+                                       ?? objeto.Properties().FirstOrDefault(p => p.Value is Newtonsoft.Json.Linq.JArray);
+                if (propiedadConFiltros != null)
+                    token = propiedadConFiltros.Value;
+                else if (objeto.Properties().Any(p => p.Name.Equals(nameof(ClausulaDeFiltrado.Clausula), StringComparison.OrdinalIgnoreCase)))
+                    token = new Newtonsoft.Json.Linq.JArray(objeto);
+                else
+                    GestorDeErrores.Emitir($"La IA no ha devuelto los filtros en el formato esperado (un array de cláusulas): {json}");
+            }
+
+            var filtros = token.ToObject<List<ClausulaDeFiltrado>>() ?? new List<ClausulaDeFiltrado>();
+            return (filtros, token.ToString(Newtonsoft.Json.Formatting.None));
+        }
+
         public async static Task<string> AnalizarTextoParaFiltros(ContextoSe contexto, enumNegocio negocio, IIa ia, string texto, string listaDeCg, string listaDeTipos, string listaDeEstados,
             string listaDeTransiciones, string etapas, string guid, bool nuevaPregunta)
         {
