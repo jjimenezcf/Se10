@@ -242,6 +242,18 @@
             ApiControl.BloquearInput(restrictor);
     }
 
+    // Lista que se carga bajo demanda (al seleccionar otro control): al mapear un elemento sólo se lee por id el que está seleccionado y se
+    // deja como única opción
+    export function ElementoDeUnaListaBajoDemanda(lista: HTMLSelectElement, idQueHayQueSeleccionar: number): void {
+        ApiControl.QuitarOpcionesDeLalista(lista);
+        let controlador: string = lista.getAttribute(atControl.controlador);
+        let claseElemento: string = lista.getAttribute(atListas.claseElemento);
+        let datosDeEntrada: string = `{"ClaseDeElemento":"${claseElemento}", "IdLista":"${lista.id}", "IdFijar":${idQueHayQueSeleccionar}}`;
+        ApiDePeticiones.LeerElementoPorId(lista, controlador, idQueHayQueSeleccionar, new Array<Parametro>(), datosDeEntrada, null).
+            then((peticion) => FijarEnLaListaElElementoLeidoPorId(peticion)).
+            catch((peticion) => ApiDePeticiones.EmitirError(peticion));
+    }
+
     export function ListaDeElementos(lista: HTMLSelectElement, filtros: Array<ClausulaDeFiltrado>, idQueHayQueSeleccionar: number, trasMapear: Function = null, restringirPor: ClausulaDeFiltrado[] = null): void {
 
         if (EsTrue(lista.getAttribute(atListasDeElemento.Cargando)) && idQueHayQueSeleccionar === 0)

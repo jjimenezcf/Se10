@@ -157,6 +157,9 @@
                 let cargarBajoDemanda: boolean = EsTrue(control.getAttribute(atListasDeElemento.cargarBajoDemanda));
                 if (id === 0 && cargarBajoDemanda)
                     ApiControl.QuitarOpcionesDeLalista((control as HTMLSelectElement));
+                else if (cargarBajoDemanda)
+                    // su contenido depende de otro control: no se carga entera (sin sus restrictores el controlador puede rechazarlo), sólo el seleccionado
+                    MapearAlControl.ElementoDeUnaListaBajoDemanda((control as HTMLSelectElement), id);
                 else
                    MapearAlControl.ListaDeElementos((control as HTMLSelectElement), new Array<ClausulaDeFiltrado>(), id);
                 (control as HTMLSelectElement).disabled = (control as HTMLSelectElement).disabled || !ModoAcceso.EsGestor(modoDeAcceso);
